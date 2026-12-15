@@ -177,3 +177,22 @@ def test_concurrent_reservations_respect_limit(client, buyer, create_event):
         responses = list(executor.map(reserve, seats[5:]))
     assert sorted(response.status_code for response in responses) == [200, 409]
     assert sum(s["status"] == "HELD" for s in seats_for(client, event["id"])) == 6
+
+
+def test_concurrent_batch_checkout_creates_one_set_of_tickets(client, buyer, create_event):
+    event = create_event(capacity=2)
+    seats = seats_for(client, event["id"])
+    for seat in seats:
+        hold(client, buyer, seat)
+    payload = {"event_id": event["id"], "seat_ids": [s["id"] for s in seats], "expected_price": 20}
+    start = Barrier(2, timeout=5)
+
+    def checkout():
+        start.wait()
+        return client.post("/tickets/checkout/batch", headers=buyer, json=payload)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        responses = [executor.submit(checkout) for _ in range(2)]
+        assert sorted(response.result(timeout=10).status_code for response in responses) == [201, 409]
+    tickets = [t for t in client.get("/tickets/me", headers=buyer).json() if t["event_id"] == event["id"]]
+    assert len(tickets) == 2
