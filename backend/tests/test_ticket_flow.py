@@ -1,5 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor
+import os
+from pathlib import Path
+import subprocess
+import sys
 from threading import Barrier
+from uuid import uuid4
+
+import pymysql
+
+from auth.service import hash_password
 
 
 def seats_for(client, event_id):
@@ -44,6 +53,51 @@ def test_create_hold_buy_and_validate_ticket(client, organizer, buyer, create_ev
     assert client.post("/tickets/validate", headers=organizer, json=validation).json()["status"] == "AUTHORIZED"
     assert client.post("/tickets/validate", headers=organizer, json=validation).status_code == 400
     assert client.get(f"/tickets/{ticket['ticket_id']}", headers=buyer).json()["status"] == "USED"
+
+
+def test_gatekeeper_can_validate_only_assigned_sessions(client, buyer, create_event):
+    email = f"gate-{uuid4().hex}@example.com"
+    password = "test-only-password"
+    with pymysql.connect(
+        host="127.0.0.1", port=int(os.getenv("DB_PORT", "3306")),
+        user=os.environ["DB_USER"], password=os.environ["DB_PASSWORD"],
+        database="cinepass_test", autocommit=True,
+    ) as connection, connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO users (name, email, password, role) VALUES (%s, %s, %s, 'GATEKEEPER')",
+            ("Portaria de teste", email, hash_password(password)),
+        )
+    login = client.post("/auth/login", json={"email": email, "password": password})
+    assert login.status_code == 200
+    gatekeeper = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    def assignment(command, event):
+        cli = Path(__file__).parents[1] / "manage_gatekeeper.py"
+        subprocess.run([sys.executable, str(cli), command, "--email", email, "--event", str(event)], check=True)
+
+    def validate(ticket, headers=gatekeeper):
+        return client.post("/tickets/validate", headers=headers, json={"ticket_code": ticket["qr_code_hash"]})
+
+    event = create_event()["id"]
+    other_event = create_event()["id"]
+    first, second = seats_for(client, event)
+    other = seats_for(client, other_event)[0]
+    for seat in (first, second, other):
+        hold(client, buyer, seat)
+    ticket, after_revocation, other_ticket = [buy(client, buyer, seat) for seat in (first, second, other)]
+
+    assert validate(ticket, buyer).status_code == 403
+    assert validate(ticket).status_code == 404
+    assignment("grant", event)
+    assignment("grant", event)
+    assert validate(other_ticket).status_code == 404
+    assert validate(ticket).status_code == 200
+    assert validate(ticket).status_code == 400
+    assignment("revoke", event)
+    assert validate(after_revocation).status_code == 404
+    assert client.get("/events/mine", headers=gatekeeper).status_code == 403
+    assert client.get("/tickets/me", headers=gatekeeper).status_code == 403
+    assert client.post("/seats/hold", headers=gatekeeper, json={"seat_id": first["id"]}).status_code == 403
 
 
 def test_release_returns_seat_to_catalog(client, buyer, create_event):

@@ -31,8 +31,9 @@ export default function AppLayout() {
         { label: 'Gerenciar Eventos', path: '/manage-events', icon: <AddIcon /> },
         { label: 'Validar Ingressos', path: '/validate-tickets', icon: <QrCodeScannerIcon /> },
     ]
-    : 
-    [
+    : user?.role === 'GATEKEEPER'
+    ? [{ label: 'Validar Ingressos', path: '/validate-tickets', icon: <QrCodeScannerIcon /> }]
+    : [
         { label: 'Catálogo de Eventos', path: '/catalog', icon: <EventIcon /> },
         { label: 'Meus Ingressos', path: '/tickets', icon: <ConfirmationNumberIcon /> },
     ];
@@ -61,7 +62,7 @@ export default function AppLayout() {
           <Avatar>{user?.name?.charAt(0)?.toUpperCase() || 'U'}</Avatar>
           <Box className="app-user-info">
             <Typography noWrap>{user?.name || 'Usuário'}</Typography>
-            <Typography>{user?.role === 'ORGANIZER' ? 'Organizador' : 'Cliente'}</Typography>
+            <Typography>{user?.role === 'ORGANIZER' ? 'Organizador' : user?.role === 'GATEKEEPER' ? 'Porteiro' : 'Cliente'}</Typography>
           </Box>
         </Box>
         <ListItemButton className="app-logout" onClick={handleLogout}>

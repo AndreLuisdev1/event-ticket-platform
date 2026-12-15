@@ -44,6 +44,23 @@ test.describe('mobile', () => {
   });
 });
 
+test('conta de portaria abre a validação e não vê os menus de compra ou gestão', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/auth/me', (route) => route.fulfill({
+    json: { id: 10, name: 'Porteiro', email: 'portaria@example.com', role: 'GATEKEEPER' },
+  }));
+  await page.addInitScript(() => localStorage.setItem('access_token', 'gatekeeper-test-token'));
+  await page.goto('/catalog');
+  await expect(page).toHaveURL(/\/validate-tickets$/);
+  await expect(page.getByRole('heading', { name: 'Portaria & Validação' })).toBeVisible();
+  await page.getByRole('button', { name: 'Abrir menu' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Validar Ingressos' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Meus Ingressos' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Gerenciar Eventos' })).toHaveCount(0);
+  await page.goto('/tickets');
+  await expect(page).toHaveURL(/\/validate-tickets$/);
+});
+
 test('compra, ajusta a capacidade e mantém o ingresso cancelado no histórico', async ({ page, request, browser }) => {
   const title = `Sessão E2E ${randomUUID()}`;
   const login = await request.post(api + '/auth/login', { data: organizer });

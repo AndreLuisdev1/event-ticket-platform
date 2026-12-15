@@ -427,6 +427,20 @@ deploy antes da conclusão do CI da `main`; a verificação posterior não imped
 essa publicação. Para publicar somente após o CI, configure os hooks e desligue
 os deploys automáticos por Git nas duas plataformas.
 
+### Contas de portaria
+
+Uma conta de portaria valida por QR ou código manual apenas nas sessões às quais foi vinculada. A revogação vale para a próxima validação, inclusive se a conta ainda estiver conectada. O organizador continua validando os ingressos das próprias sessões.
+
+Com o ambiente administrativo configurado para o banco correto e a migração 4 aplicada, execute:
+
+```sh
+python backend/manage_gatekeeper.py create --name "Portaria" --email portaria@example.com
+python backend/manage_gatekeeper.py grant --email portaria@example.com --event 42
+python backend/manage_gatekeeper.py revoke --email portaria@example.com --event 42
+```
+
+Use o ID da sessão exibido em **Gerenciar Eventos**. A senha é solicitada no terminal e deve ser entregue à pessoa por um canal seguro. A criação usa uma conta dedicada com e-mail próprio. O cadastro público continua criando contas de cliente.
+
 ### Sessões e proteção de login
 
 O JWT atual expira após 24 horas e é armazenado no `localStorage`. Não existe

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from auth.dependencies import get_current_user
+from auth.dependencies import get_ticket_buyer
 from scr.schemas.seat import (
 	SeatHoldRequest,
 	SeatHoldResponse,
@@ -33,7 +33,7 @@ async def get_event_seats(event_id: int) -> list[SeatResponse]:
 
 
 @router.post("/seats/hold", response_model=SeatHoldResponse, status_code=status.HTTP_200_OK)
-async def hold_event_seat(payload: SeatHoldRequest, current_user: dict = Depends(get_current_user)) -> SeatHoldResponse:
+async def hold_event_seat(payload: SeatHoldRequest, current_user: dict = Depends(get_ticket_buyer)) -> SeatHoldResponse:
 	try:
 		return await hold_seat(payload.seat_id, current_user["id"])
 	except SeatNotFoundError as error:
@@ -50,7 +50,7 @@ async def hold_event_seat(payload: SeatHoldRequest, current_user: dict = Depends
 @router.post("/seats/release", response_model=SeatReleaseResponse,
 	status_code=status.HTTP_200_OK,
 )
-async def release_event_seat(payload: SeatHoldRequest, current_user: dict = Depends(get_current_user)) -> SeatReleaseResponse:
+async def release_event_seat(payload: SeatHoldRequest, current_user: dict = Depends(get_ticket_buyer)) -> SeatReleaseResponse:
 	try:
 		return await release_seat(payload.seat_id, current_user["id"])
 	except SeatNotFoundError as error:

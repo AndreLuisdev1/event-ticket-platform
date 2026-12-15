@@ -89,7 +89,9 @@ async def validate_ticket(ticket_code: str, organizer_id: int) -> dict[str, str 
 		)
 	if ticket["status"] == "CANCELLED":
 		raise TicketCancelledError("Este ingresso foi cancelado e não permite entrada")
-	result = await tickets_repository.mark_ticket_used(ticket["id"], ticket["event_id"])
+	result = await tickets_repository.mark_ticket_used(ticket["id"], ticket["event_id"], organizer_id)
+	if result == "NOT_FOUND":
+		raise TicketNotFoundError("QR Code inválido: Ingresso não encontrado no sistema")
 	if result == "CANCELLED":
 		raise TicketCancelledError("A sessão foi cancelada e não permite entrada")
 	if result == "ALREADY_USED":

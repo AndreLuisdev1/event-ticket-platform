@@ -112,7 +112,7 @@ async def find_ticket_to_share(ticket_code: str) -> dict[str, Any] | None:
 	)
 
 
-async def find_ticket_for_validation(ticket_code: str, organizer_id: int) -> dict[str, Any] | None:
+async def find_ticket_for_validation(ticket_code: str, validator_id: int) -> dict[str, Any] | None:
 	return await fetch_one(
 		"""
 		SELECT t.id, t.event_id, t.status, t.ticket_code, e.title AS event_title,
@@ -121,17 +121,32 @@ async def find_ticket_for_validation(ticket_code: str, organizer_id: int) -> dic
 		JOIN events e ON t.event_id = e.id
 		LEFT JOIN seats s ON t.seat_id = s.id
 		JOIN users u ON t.user_id = u.id
-		WHERE e.organizer_id = %s AND (t.ticket_code = %s OR t.qr_code_hash = %s)
+		JOIN users validator ON validator.id = %s
+		WHERE (t.ticket_code = %s OR t.qr_code_hash = %s)
+		  AND ((validator.role = 'ORGANIZER' AND e.organizer_id = validator.id)
+		       OR (validator.role = 'GATEKEEPER' AND EXISTS (
+		           SELECT 1 FROM event_gatekeepers
+		           WHERE event_id = e.id AND user_id = validator.id
+		       )))
 		""",
-		(organizer_id, ticket_code, ticket_code),
+		(validator_id, ticket_code, ticket_code),
 	)
 
 
-async def mark_ticket_used(ticket_id: int, event_id: int) -> str:
+async def mark_ticket_used(ticket_id: int, event_id: int, validator_id: int) -> str:
 	async with transaction() as cur:
 		event = await lock_event(cur, event_id)
 		if event is None or event.cancelled_at is not None:
 			return "CANCELLED"
+		await cur.execute("""
+			SELECT 1 FROM users
+			WHERE id = %s AND ((role = 'ORGANIZER' AND id = %s)
+			    OR (role = 'GATEKEEPER' AND EXISTS (
+			        SELECT 1 FROM event_gatekeepers WHERE event_id = %s AND user_id = users.id
+			    )))
+		""", (validator_id, event.organizer_id, event_id))
+		if await cur.fetchone() is None:
+			return "NOT_FOUND"
 		await cur.execute(
 			"UPDATE tickets SET status = 'USED', used_at = NOW() WHERE id = %s AND status = 'VALID'",
 			(ticket_id,),

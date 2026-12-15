@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ACCESS_TOKEN_KEY, apiFetch, SESSION_EXPIRED } from '../src/api';
 
 
-export type UserRole = 'CLIENT' | 'ORGANIZER';
+export type UserRole = 'CLIENT' | 'ORGANIZER' | 'GATEKEEPER';
 
 export interface User {
 	id: number;

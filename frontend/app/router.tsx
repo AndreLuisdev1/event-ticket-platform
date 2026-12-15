@@ -13,7 +13,13 @@ import ValidateTicketsPage from '../pages/organizer/ValidadeTicketsPage';
 function CatalogPage() {
 	const { user } = useAuth();
 
+	if (user?.role === 'GATEKEEPER') return <Navigate to="/validate-tickets" replace />;
 	return user?.role === 'ORGANIZER' ? <OrganizerCatalogPage /> : <ClientCatalogPage />;
+}
+
+function ClientTickets() {
+	const { user } = useAuth();
+	return user?.role === 'GATEKEEPER' ? <Navigate to="/validate-tickets" replace /> : <MyTicketsPage />;
 }
 
 export function AppRouter() {
@@ -25,7 +31,7 @@ export function AppRouter() {
 				<Route element={<AppLayout />}>
 					<Route path="/" element={<Navigate to="/catalog" replace />} />
 					<Route path="/catalog" element={<CatalogPage />} />
-					<Route path="/tickets" element={<MyTicketsPage />} />
+					<Route path="/tickets" element={<ClientTickets />} />
 					<Route path="/manage-events" element={<ManageEventsPage />} />
 					<Route path="/validate-tickets" element={<ValidateTicketsPage />} />
 				</Route>
