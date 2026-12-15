@@ -180,7 +180,8 @@ test('câmera negada mantém a entrada manual disponível', async ({ page }) => 
   });
   await signIn(page, organizer);
   await page.goto('/validate-tickets');
-  await page.getByRole('button', { name: 'Ativar câmera' }).click();
+  await page.getByRole('button', { name: 'Ativar câmera' }).focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('alert')).toContainText('Não foi possível acessar a câmera');
   await page.getByLabel('Código do ingresso').fill('INGRESSO-INEXISTENTE');
   await page.getByRole('button', { name: 'Validar', exact: true }).click();
