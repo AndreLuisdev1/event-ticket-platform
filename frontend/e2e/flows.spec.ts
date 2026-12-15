@@ -166,7 +166,7 @@ test('lê QR pela câmera e mantém validação manual', async ({ page, request,
     await operator.getByLabel('Código do ingresso').fill(code);
     await operator.getByRole('button', { name: 'Validar', exact: true }).click();
     await expect(operator.getByRole('status')).toContainText('Acesso Negado');
-    await expect(operator.getByRole('status')).toContainText(/já utilizado/i);
+    await expect(operator.getByRole('status')).toContainText(/já foi utilizado/i);
   } finally {
     await operator.close();
   }
