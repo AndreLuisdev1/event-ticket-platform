@@ -1,5 +1,5 @@
 import { toDateTimeInput } from './eventDate';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/Add';
@@ -70,6 +70,7 @@ export default function ManageEventsPage() {
   const [cancellingEvent, setCancellingEvent] = useState<EventItem | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState('');
+  const cancelBackButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -400,7 +401,10 @@ export default function ManageEventsPage() {
 
       {/* ── DIALOG DE CONFIRMAÇÃO DE CANCELAMENTO ── */}
       <Dialog aria-labelledby="cancel-session-title" open={cancellingEvent !== null} onClose={() => !isCancelling && setCancellingEvent(null)} maxWidth="xs"
-              slotProps={{ paper: { className: 'manage-dialog-paper' } }}>
+              slotProps={{
+                paper: { className: 'manage-dialog-paper' },
+                transition: { onEntered: () => cancelBackButton.current?.focus() },
+              }}>
         <DialogTitle className="manage-dialog-title" id="cancel-session-title">
           Cancelar sessão?
         </DialogTitle>
@@ -415,6 +419,7 @@ export default function ManageEventsPage() {
           <Button
             onClick={() => setCancellingEvent(null)}
             disabled={isCancelling}
+            ref={cancelBackButton}
             autoFocus
             className="btn-dialog-cancel"
           >
