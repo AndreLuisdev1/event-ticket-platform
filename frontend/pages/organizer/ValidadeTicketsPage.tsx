@@ -10,10 +10,11 @@ import CircularProgress from '@mui/material/CircularProgress';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { getAccessToken, useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext';
+import { apiFetch } from '../../src/api';
+import CameraScanner from './CameraScanner';
 import './validadeTickets.css';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
 type ValidationResult = {
   status: 'valid' | 'invalid';
@@ -43,11 +44,10 @@ export default function ValidateTicketsPage() {
     }).format(new Date());
 
     try {
-      const response = await fetch(`${API_URL}/tickets/validate`, {
+      const response = await apiFetch(`/tickets/validate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${getAccessToken()}`,
         },
         body: JSON.stringify({ ticket_code: cleanCode }),
       });
@@ -116,23 +116,13 @@ export default function ValidateTicketsPage() {
       <div className="validate-layout">
         {/* ── SCANNER E INPUT ── */}
         <div className="scanner-card">
-          <div className="scanner-viewport">
-            <div className="scanner-off-placeholder">
-              <QrCodeScannerIcon />
-              <span>Câmera desligada</span>
-            </div>
-          </div>
-
-          <div className="scanner-controls">
-            <Button variant="outlined" className="btn-camera-toggle" disabled>
-              Ativar Câmera (Soon)
-            </Button>
-          </div>
+          <CameraScanner onScan={(code) => void submitValidation(code)} />
 
           <form className="manual-input-form" onSubmit={handleManualSubmit}>
             <TextField
               fullWidth
               size="small"
+              label="Código do ingresso"
               placeholder="Código do ingresso (ex: TCK-84729)"
               value={ticketInput}
               onChange={(e) => setTicketInput(e.target.value)}
@@ -156,7 +146,7 @@ export default function ValidateTicketsPage() {
         {/* ── PAINEL DE FEEDBACK E HISTÓRICO ── */}
         <div className="validate-side">
           {latestResult ? (
-            <div className={`result-card ${latestResult.status === 'valid' ? 'result-valid' : 'result-invalid'}`}>
+            <div role="status" aria-live="polite" className={`result-card ${latestResult.status === 'valid' ? 'result-valid' : 'result-invalid'}`}>
               <div className="result-icon">
                 {latestResult.status === 'valid' ? <CheckCircleIcon /> : <ErrorIcon />}
               </div>

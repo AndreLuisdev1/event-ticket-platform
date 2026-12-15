@@ -17,7 +17,7 @@ import AuthHero from './AuthHero';
 import './auth.css';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, sessionExpired } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -57,6 +57,7 @@ export default function LoginPage() {
               <p className="auth-subtitle">Entre para ver as sessões e seus ingressos.</p>
 
               <Stack component="form" className="auth-form" onSubmit={handleSubmit}>
+                {sessionExpired && <Alert severity="info">Sua sessão expirou. Entre novamente para continuar.</Alert>}
                 <TextField label="E-mail" type="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} 
 						   placeholder="seu@email.com" required autoComplete="email" />
                 <TextField label="Senha" type={showPassword ? 'text' : 'password'} value={password}

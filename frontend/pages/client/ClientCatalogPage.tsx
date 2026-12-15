@@ -20,10 +20,9 @@ import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { getAccessToken } from '../../contexts/AuthContext';
+import { apiFetch } from '../../src/api';
 import './clientCatalog.css';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
 export type EventItem = {
   id: number;
@@ -65,17 +64,14 @@ export default function ClientCatalogPage() {
     setIsLoading(true);
     setError('');
     try {
-      const token = getAccessToken();
-      const headers: Record<string, string> = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
 
-      const response = await fetch(`${API_URL}/events`, { headers });
+      const response = await apiFetch(`/events`);
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new Error(body?.detail ?? 'Não foi possível carregar as sessões.');
       }
       const data = (await response.json()) as EventItem[];
-      setEvents(data);
+      setEvents(data.filter((event) => new Date(event.date).getTime() > Date.now()));
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -146,10 +142,7 @@ export default function ClientCatalogPage() {
 
   async function loadSeats(eventId: number) {
     try {
-      const token = getAccessToken();
-      const headers: Record<string, string> = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      const response = await fetch(`${API_URL}/events/${eventId}/seats`, { headers });
+      const response = await apiFetch(`/events/${eventId}/seats`);
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new Error(body?.detail ?? 'Não foi possível carregar os assentos.');
@@ -187,9 +180,9 @@ export default function ClientCatalogPage() {
     let checkoutStarted = false;
     try {
       for (const seatId of selectedSeatIds) {
-        const holdResponse = await fetch(`${API_URL}/seats/hold`, {
+        const holdResponse = await apiFetch(`/seats/hold`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}` },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ seat_id: seatId }),
         });
         if (!holdResponse.ok) {
@@ -200,9 +193,9 @@ export default function ClientCatalogPage() {
       }
 
       checkoutStarted = true;
-      const checkoutResponse = await fetch(`${API_URL}/tickets/checkout/batch`, {
+      const checkoutResponse = await apiFetch(`/tickets/checkout/batch`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ event_id: selectedEvent.id, seat_ids: heldSeatIds, expected_price: selectedEvent.price }),
       });
       if (!checkoutResponse.ok) {
@@ -216,9 +209,9 @@ export default function ClientCatalogPage() {
       await loadSeats(selectedEvent.id);
     } catch (requestError) {
       for (const seatId of checkoutStarted ? [] : heldSeatIds) {
-        await fetch(`${API_URL}/seats/release`, {
+        await apiFetch(`/seats/release`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}` },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ seat_id: seatId }),
         }).catch(() => undefined);
       }
@@ -312,6 +305,7 @@ export default function ClientCatalogPage() {
         </div>
 
         <TextField
+          label="Buscar sessões"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Buscar por filme ou cinema..."

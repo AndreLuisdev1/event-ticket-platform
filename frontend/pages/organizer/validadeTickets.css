@@ -83,6 +83,10 @@
   object-fit: cover;
 }
 
+.scanner-video[hidden] { display: none; }
+.scanner-error { color: #fca5a5; margin: 0; }
+.history-code, .result-detail-value { overflow-wrap: anywhere; min-width: 0; }
+
 /* Guia de Enquadramento e Linha de Laser */
 .scanner-target-box {
   position: absolute;
