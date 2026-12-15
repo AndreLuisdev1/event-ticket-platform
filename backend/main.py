@@ -3,6 +3,10 @@ import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException
+
+from error_logging import log_http_error, log_unhandled_error
+from migrate import apply_migrations
 
 from auth.auth import SECRET_KEY
 from db import close_db, init_db
@@ -18,8 +22,11 @@ async def lifespan(_: FastAPI):
     if not SECRET_KEY or len(SECRET_KEY.encode()) < 32 or SECRET_KEY == "replace-with-a-long-random-secret":
         raise RuntimeError("JWT_SECRET_KEY precisa ser um segredo aleatório de pelo menos 32 bytes")
     await init_db()
-    yield
-    await close_db()
+    try:
+        await apply_migrations()
+        yield
+    finally:
+        await close_db()
 
 
 app = FastAPI(
@@ -28,6 +35,9 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+app.add_exception_handler(HTTPException, log_http_error)
+app.middleware("http")(log_unhandled_error)
 
 origins = [origin.strip() for origin in os.getenv(
     "CORS_ORIGINS",

@@ -23,6 +23,8 @@ router = APIRouter(tags=["seats"])
 async def get_event_seats(event_id: int) -> list[SeatResponse]:
 	try:
 		return await list_event_seats(event_id)
+	except SeatNotFoundError as error:
+		raise HTTPException(status_code=404, detail=str(error)) from error
 	except Exception as error:
 		raise HTTPException(
 			status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

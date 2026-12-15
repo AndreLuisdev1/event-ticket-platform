@@ -1,6 +1,7 @@
 from typing import Any
 
-from db import execute_update, fetch_all, fetch_one, transaction
+from db import fetch_all, fetch_one, transaction
+from scr.repository.events_repository import lock_event
 
 
 TICKET_DETAILS_QUERY = """
@@ -18,15 +19,6 @@ TICKET_DETAILS_QUERY = """
 
 
 async def find_seat_for_checkout(seat_id: int, event_id: int) -> dict[str, Any] | None:
-	await execute_update(
-		"""
-		UPDATE seats
-		SET status = 'AVAILABLE', held_by_user_id = NULL, held_until = NULL
-		WHERE id = %s AND status = 'HELD'
-		  AND (held_until IS NULL OR held_until <= NOW())
-		""",
-		(seat_id,),
-	)
 	return await fetch_one(
 		"""
 		SELECT id, status, held_by_user_id
@@ -45,6 +37,9 @@ async def issue_ticket(
 	qr_code_hash: str,
 ) -> int | None:
 	async with transaction() as cur:
+		event = await lock_event(cur, event_id)
+		if event is None or event.cancelled_at is not None:
+			return None
 		await cur.execute(
 			"""
 			UPDATE seats
@@ -96,7 +91,7 @@ async def find_ticket_to_share(ticket_code: str) -> dict[str, Any] | None:
 async def find_ticket_for_validation(ticket_code: str, organizer_id: int) -> dict[str, Any] | None:
 	return await fetch_one(
 		"""
-		SELECT t.id, t.status, t.ticket_code, e.title AS event_title,
+		SELECT t.id, t.event_id, t.status, t.ticket_code, e.title AS event_title,
 			   s.seat_number, u.name AS user_name
 		FROM tickets t
 		JOIN events e ON t.event_id = e.id
@@ -108,13 +103,13 @@ async def find_ticket_for_validation(ticket_code: str, organizer_id: int) -> dic
 	)
 
 
-async def mark_ticket_used(ticket_id: int) -> bool:
-	affected_rows = await execute_update(
-		"""
-		UPDATE tickets
-		SET status = 'USED', used_at = NOW()
-		WHERE id = %s AND status = 'VALID'
-		""",
-		(ticket_id,),
-	)
-	return affected_rows == 1
+async def mark_ticket_used(ticket_id: int, event_id: int) -> str:
+	async with transaction() as cur:
+		event = await lock_event(cur, event_id)
+		if event is None or event.cancelled_at is not None:
+			return "CANCELLED"
+		await cur.execute(
+			"UPDATE tickets SET status = 'USED', used_at = NOW() WHERE id = %s AND status = 'VALID'",
+			(ticket_id,),
+		)
+		return "USED" if cur.rowcount == 1 else "ALREADY_USED"

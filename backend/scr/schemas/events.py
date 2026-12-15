@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -63,9 +63,16 @@ class EventResponse(BaseModel):
     poster_url: str | None = None
     organizer_id: int
     created_at: datetime | None = None
+    cancelled_at: datetime | None = None
 
 
     @field_validator("date")
     @classmethod
     def add_timezone(cls, value: datetime) -> datetime:
         return aware_event_time(value)
+
+
+    @field_validator("cancelled_at")
+    @classmethod
+    def add_cancellation_timezone(cls, value: datetime | None) -> datetime | None:
+        return value.replace(tzinfo=timezone.utc) if value is not None else None

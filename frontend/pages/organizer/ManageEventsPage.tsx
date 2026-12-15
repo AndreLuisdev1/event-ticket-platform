@@ -38,6 +38,7 @@ export type EventItem = {
   location: string;
   price: number;
   capacity: number;
+  cancelled_at: string | null;
   tmdb_id: number | null;
   poster_url: string | null;
   organizer_id: number;
@@ -65,13 +66,13 @@ export default function ManageEventsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [editError, setEditError] = useState('');
 
-  // Estados para Remoção
-  const [deletingEvent, setDeletingEvent] = useState<EventItem | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+  // Confirmação de cancelamento
+  const [cancellingEvent, setCancellingEvent] = useState<EventItem | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState('');
 
   useEffect(() => {
     if (!user?.id) return;
-    const organizerId = user.id;
 
     void fetchOrganizerEvents();
 
@@ -79,7 +80,7 @@ export default function ManageEventsPage() {
       setIsLoading(true);
       setError('');
       try {
-        const response = await fetch(`${API_URL}/events/organizer/${organizerId}`, {
+        const response = await fetch(`${API_URL}/events/mine`, {
           headers: { Authorization: `Bearer ${getAccessToken()}` },
         });
         if (!response.ok) {
@@ -128,7 +129,8 @@ export default function ManageEventsPage() {
       const payload = {
         title: editForm.title,
         description: editForm.description || null,
-        date: new Date(editForm.date).toISOString(),
+        ...(editForm.date !== toDateTimeInput(new Date(editingEvent.date))
+          ? { date: new Date(editForm.date).toISOString() } : {}),
         location: editForm.location,
         price: Number(editForm.price),
         capacity: Number(editForm.capacity),
@@ -159,28 +161,32 @@ export default function ManageEventsPage() {
     }
   }
 
-  async function handleDeleteEvent() {
-    if (!deletingEvent) return;
+  async function handleCancelEvent() {
+    if (!cancellingEvent) return;
 
-    setIsDeleting(true);
+    setIsCancelling(true);
+    setCancelError('');
     try {
-      const response = await fetch(`${API_URL}/events/${deletingEvent.id}`, {
+      const response = await fetch(`${API_URL}/events/${cancellingEvent.id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${getAccessToken()}` },
       });
 
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        throw new Error(body?.detail ?? 'Não foi possível excluir o evento.');
+        throw new Error(body?.detail ?? 'Não foi possível cancelar a sessão.');
       }
 
-      setEvents((prev) => prev.filter((ev) => ev.id !== deletingEvent.id));
-      setFeedbackSuccess('Evento removido com sucesso!');
-      setDeletingEvent(null);
+      const { cancelled_at } = await response.json() as { cancelled_at: string };
+      setEvents((prev) => prev.map((event) => (
+        event.id === cancellingEvent.id ? { ...event, cancelled_at } : event
+      )));
+      setFeedbackSuccess('Sessão cancelada. Os ingressos continuam no histórico.');
+      setCancellingEvent(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao excluir evento.');
+      setCancelError(err instanceof Error ? err.message : 'Erro ao cancelar sessão.');
     } finally {
-      setIsDeleting(false);
+      setIsCancelling(false);
     }
   }
 
@@ -301,6 +307,7 @@ export default function ManageEventsPage() {
                     {event.title}
                   </Typography>
                   <span className="manage-card-price">{formatPrice(event.price)}</span>
+                  {event.cancelled_at && <Typography color="#fda4af">Sessão cancelada</Typography>}
                 </div>
               </div>
 
@@ -324,14 +331,14 @@ export default function ManageEventsPage() {
                 )}
               </CardContent>
 
-              <div className="manage-card-actions">
+              {!event.cancelled_at && <div className="manage-card-actions">
                 <Button variant="outlined" className="btn-card-edit" startIcon={<EditIcon />} onClick={() => handleOpenEdit(event)}>
                   Editar
                 </Button>
-                <Button variant="outlined" className="btn-card-delete" startIcon={<DeleteIcon />} onClick={() => setDeletingEvent(event)}>
-                  Excluir
+                <Button variant="outlined" className="btn-card-delete" startIcon={<DeleteIcon />} onClick={() => { setCancelError(''); setCancellingEvent(event); }}>
+                  Cancelar sessão
                 </Button>
-              </div>
+              </div>}
             </Card>
           ))}
         </div>
@@ -364,7 +371,8 @@ export default function ManageEventsPage() {
                     required slotProps={{ htmlInput: { min: 0.01, step: 0.01 } }}/>
                   <TextField label="Capacidade" type="number" value={editForm.capacity}
                              onChange={(e) => setEditForm({ ...editForm, capacity: e.target.value })} required
-                             slotProps={{ htmlInput: { min: 1, max: 10000, step: 1 } }}/>
+                             helperText="Só assentos livres podem ser retirados."
+                             slotProps={{ htmlInput: { min: 1, max: Math.max(editingEvent.capacity, 100), step: 1 } }}/>
                 </div>
 
                 <TextField label="Descrição / Sinopse" multiline rows={3} value={editForm.description}
@@ -390,30 +398,31 @@ export default function ManageEventsPage() {
         )}
       </Dialog>
 
-      {/* ── DIALOG DE CONFIRMAÇÃO DE EXCLUSÃO ── */}
-      <Dialog open={deletingEvent !== null} onClose={() => !isDeleting && setDeletingEvent(null)} maxWidth="xs"
+      {/* ── DIALOG DE CONFIRMAÇÃO DE CANCELAMENTO ── */}
+      <Dialog aria-labelledby="cancel-session-title" open={cancellingEvent !== null} onClose={() => !isCancelling && setCancellingEvent(null)} maxWidth="xs"
               slotProps={{ paper: { className: 'manage-dialog-paper' } }}>
-        <DialogTitle className="manage-dialog-title">
-          <span>Remover Sessão?</span>
+        <DialogTitle className="manage-dialog-title" id="cancel-session-title">
+          Cancelar sessão?
         </DialogTitle>
         <DialogContent className="manage-dialog-content">
           <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.9rem' }}>
-            Tem certeza de que deseja apagar o evento{' '}
-            <strong style={{ color: '#fff' }}>"{deletingEvent?.title}"</strong>? Esta ação
-            não pode ser desfeita.
+            A sessão <strong style={{ color: '#fff' }}>{cancellingEvent?.title}</strong> sai do catálogo.
+            Os ingressos válidos serão cancelados e continuarão no histórico dos clientes.
           </Typography>
+          {cancelError && <Alert severity="error" sx={{ mt: 2 }}>{cancelError}</Alert>}
         </DialogContent>
         <DialogActions className="manage-dialog-actions">
           <Button
-            onClick={() => setDeletingEvent(null)}
-            disabled={isDeleting}
+            onClick={() => setCancellingEvent(null)}
+            disabled={isCancelling}
+            autoFocus
             className="btn-dialog-cancel"
           >
             Voltar
           </Button>
-          <Button onClick={handleDeleteEvent} disabled={isDeleting} sx={{ background: '#ef4444 !important', color: '#fff !important',
+          <Button onClick={handleCancelEvent} disabled={isCancelling} sx={{ background: '#ef4444 !important', color: '#fff !important',
                                                                           textTransform: 'none', fontWeight: 600, borderRadius: '9px', padding: '6px 18px'}}>
-            {isDeleting ? 'Excluindo...' : 'Sim, Excluir'}
+            {isCancelling ? 'Cancelando…' : 'Confirmar cancelamento'}
           </Button>
         </DialogActions>
       </Dialog>

@@ -31,3 +31,7 @@ dist-ssr
 
 # HyperFrames local history and reports
 .hyperframes/
+
+# Playwright
+frontend/playwright-report/
+frontend/test-results/

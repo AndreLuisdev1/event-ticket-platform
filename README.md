@@ -278,11 +278,12 @@ npm run preview
 | Método | Rota | Finalidade |
 | --- | --- | --- |
 | GET | `/events` | Lista eventos publicados |
-| GET | `/events/organizer/{organizer_id}` | Lista eventos do organizador |
+| GET | `/events/organizer/{organizer_id}` | Lista sessões públicas ativas do organizador |
+| GET | `/events/mine` | Lista as sessões do organizador autenticado, incluindo as canceladas |
 | GET | `/events/{event_id}` | Consulta um evento |
 | POST | `/events` | Cria um evento |
 | PUT | `/events/{event_id}` | Edita um evento |
-| DELETE | `/events/{event_id}` | Remove um evento |
+| DELETE | `/events/{event_id}` | Cancela uma sessão preservando o histórico |
 
 ### Assentos e ingressos
 
@@ -387,8 +388,11 @@ Este projeto está licenciado sob a [Licença MIT](LICENSE).
 
 ## Desenvolvimento, CI e publicação
 
-Abra um pull request para `main`. O CI roda lint, build, auditorias npm/Python e
-o fluxo login → sessão → reserva → compra → validação em um MySQL descartável.
+Abra um pull request para `main`. O CI roda lint, build, auditorias npm/Python, testes de API e testes Playwright
+em Chromium. Os testes usam um MySQL descartável e verificam autenticação,
+catálogo, migração de dados antigos, reservas, compra, validação, ajuste de
+capacidade e cancelamento. A navegação móvel e o histórico do comprador também
+são exercitados no navegador.
 As auditorias também rodam semanalmente. O merge em `main` exige autorização
 explícita do André.
 
@@ -410,6 +414,37 @@ Use uma `JWT_SECRET_KEY` aleatória de pelo menos 32 bytes no backend.
 (padrão `America/Sao_Paulo`). Configure o fuso que corresponde aos dados
 existentes antes de publicar. A API devolve o offset e aceita datas com ou sem
 offset. O banco mantém o horário local existente.
+
+### Migrações, testes e integridade
+
+O backend aplica as migrações antes de aceitar tráfego. Também é possível
+executá-las separadamente com `python backend/migrate.py`. Faça backup antes de
+atualizar um banco existente. A conta que executa a primeira migração precisa
+das permissões de criação/alteração de tabelas e acesso à tabela
+`schema_migrations`. MySQL 8 é o banco validado no CI.
+
+`backend/schemas.sql` é a base histórica da versão 1. O histórico e as instruções
+incrementais ficam em `backend/migrate.py`. A versão 2 cria
+`events.cancelled_at` como coluna opcional e preserva os registros existentes.
+A migração é repetível e usa um bloqueio por banco para coordenar inicializações.
+
+No banco **descartável** `cinepass_test` em `127.0.0.1`, configure `DB_PORT`,
+`DB_USER`, `DB_PASSWORD` e `JWT_SECRET_KEY` e use a mesma preparação do workflow
+[CI](.github/workflows/ci.yml). Carregue a base e `backend/tests/legacy_data.sql`
+em UTF-8 antes do primeiro teste, depois execute `python backend/seed.py`.
+Com pytest instalado, rode `cd backend && python -m pytest -q`. No frontend,
+instale o Chromium com `npx playwright install chromium` e rode `npm run test:e2e`
+com o ambiente Python ativo.
+
+Cancelar uma sessão a retira do catálogo, libera reservas temporárias e
+invalida ingressos ainda válidos. Sessão, ingressos e registros de entrada
+já efetuada permanecem no histórico. A capacidade pode aumentar até 100
+assentos e pode diminuir quando houver assentos livres suficientes. Reservas
+vigentes e assentos vinculados a ingressos são preservados.
+
+Falhas 5xx geram registros JSON com rota, método, status e tipo do erro.
+Os registros da aplicação usam o modelo da rota e omitem corpos, cabeçalhos
+e valores de parâmetros.
 
 ### Composição de autenticação
 

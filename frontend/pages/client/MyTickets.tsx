@@ -212,18 +212,24 @@ export default function MyTicketsPage() {
 
               {/* Lado Direito: Canhoto com QR Code */}
               <div className="ticket-stub">
-                <button type="button" className="ticket-qr-wrapper" aria-label="Ampliar QR Code"
-                        onClick={() => setSelectedTicketQr(ticket)}>
-                  <QRCodeCanvas value={ticket.qr_code_hash || ticket.ticket_code} size={120}
-                                marginSize={4} className="ticket-qr-img" aria-hidden="true" />
-                </button>
+                {ticket.status === 'CANCELLED' ? (
+                  <p>Ingresso mantido no histórico</p>
+                ) : (
+                  <>
+                    <button type="button" className="ticket-qr-wrapper" aria-label="Ampliar QR Code"
+                            onClick={() => setSelectedTicketQr(ticket)}>
+                      <QRCodeCanvas value={ticket.qr_code_hash || ticket.ticket_code} size={120}
+                                    marginSize={4} className="ticket-qr-img" aria-hidden="true" />
+                    </button>
 
-                <span className="ticket-stub-instruction">Toque para ampliar</span>
+                    <span className="ticket-stub-instruction">Toque para ampliar</span>
 
-                <Button size="small" variant="outlined" className="ticket-copy-btn" startIcon={<ContentCopyIcon sx={{ fontSize: 13 }} />}
-                        onClick={() => handleCopyCode(ticket.ticket_code)}>
-                  Copiar Código
-                </Button>
+                    <Button size="small" variant="outlined" className="ticket-copy-btn" startIcon={<ContentCopyIcon sx={{ fontSize: 13 }} />}
+                            onClick={() => handleCopyCode(ticket.ticket_code)}>
+                      Copiar Código
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           ))}
