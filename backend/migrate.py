@@ -28,7 +28,7 @@ async def apply_migrations():
                 """)
             await cursor.execute("SELECT version FROM schema_migrations ORDER BY version")
             versions = [row[0] for row in await cursor.fetchall()]
-            if versions not in ([], [1], [1, 2]):
+            if versions not in ([], [1], [1, 2], [1, 2, 3]):
                 raise RuntimeError(f"Histórico de migrações incompatível: {versions}")
 
             if 1 not in versions:
@@ -45,6 +45,11 @@ async def apply_migrations():
                 if await cursor.fetchone() is None:
                     await cursor.execute("ALTER TABLE events ADD COLUMN cancelled_at DATETIME NULL")
                 await cursor.execute("INSERT INTO schema_migrations (version) VALUES (2)")
+            if 3 not in versions:
+                await cursor.execute("SHOW COLUMNS FROM tickets LIKE 'price_paid'")
+                if await cursor.fetchone() is None:
+                    await cursor.execute("ALTER TABLE tickets ADD COLUMN price_paid DECIMAL(10, 2) NULL")
+                await cursor.execute("INSERT INTO schema_migrations (version) VALUES (3)")
         finally:
             await cursor.execute("SELECT RELEASE_LOCK(%s)", (lock,))
 

@@ -66,11 +66,15 @@ test('compra, ajusta a capacidade e mantém o ingresso cancelado no histórico',
   await listing.getByRole('button', { name: 'Garantir Ingresso' }).click();
   const purchase = page.getByRole('dialog');
   await purchase.getByRole('button', { name: 'Assento 1, available' }).click();
+  await purchase.getByRole('button', { name: 'Assento 2, available' }).click();
   await purchase.getByRole('button', { name: 'Confirmar compra' }).click();
-  await expect(purchase.getByText('1 ingresso comprado com sucesso!')).toBeVisible();
+  await expect(purchase.getByText('2 ingressos comprados com sucesso!')).toBeVisible();
   await purchase.getByRole('button', { name: 'Fechar', exact: true }).last().click();
   await page.getByRole('button', { name: 'Meus Ingressos', exact: true }).click();
-  const ticket = page.locator('.ticket-card').filter({ hasText: title });
+  const tickets = page.locator('.ticket-card').filter({ hasText: title });
+  await expect(tickets).toHaveCount(2);
+  const ticket = tickets.first();
+  await expect(ticket.getByText('R$ 25,00')).toBeVisible();
   await expect(ticket.getByText('Válido', { exact: true })).toBeVisible();
   await ticket.getByRole('button', { name: 'Ampliar QR Code' }).click();
   await expect(page.getByRole('dialog').locator('canvas')).toBeVisible();

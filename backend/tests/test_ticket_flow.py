@@ -138,3 +138,61 @@ def test_checkout_racing_cancellation_leaves_no_valid_ticket(client, buyer, orga
     history = client.get("/tickets/me", headers=buyer).json()
     sold = [ticket for ticket in history if ticket["event_id"] == event_id]
     assert [ticket["status"] for ticket in sold] == (["CANCELLED"] if purchase.status_code == 201 else [])
+
+
+def test_batch_checkout_rolls_back_and_keeps_purchase_price(client, buyer, organizer, create_event):
+    event = create_event(capacity=3)
+    a, b, c = seats_for(client, event["id"])
+    hold(client, buyer, a)
+    hold(client, buyer, b)
+    url = "/tickets/checkout/batch"
+    payload = {"event_id": event["id"], "seat_ids": [a["id"], b["id"], c["id"]], "expected_price": 20}
+    assert client.post(url, headers=buyer, json=payload).status_code == 409
+    assert [s["status"] for s in seats_for(client, event["id"])] == ["HELD", "HELD", "AVAILABLE"]
+    assert not [t for t in client.get("/tickets/me", headers=buyer).json() if t["event_id"] == event["id"]]
+    payload["seat_ids"] = [a["id"], b["id"]]
+    assert client.post(url, headers=buyer, json={**payload, "expected_price": 19}).status_code == 409
+    response = client.post(url, headers=buyer, json=payload)
+    assert response.status_code == 201
+    assert len(response.json()["ticket_ids"]) == 2
+    assert client.put(f"/events/{event['id']}", headers=organizer, json={"price": 42}).status_code == 200
+    tickets = [t for t in client.get("/tickets/me", headers=buyer).json() if t["event_id"] == event["id"]]
+    assert len(tickets) == 2 and all(float(t["price_paid"]) == 20 for t in tickets)
+    assert client.post(url, headers=buyer, json=payload).status_code == 409
+    assert client.post(url, headers=buyer, json={"event_id": event["id"], "seat_ids": [a["id"], a["id"]], "expected_price": 20}).status_code == 422
+
+
+def test_concurrent_reservations_respect_limit(client, buyer, create_event):
+    event = create_event(capacity=7)
+    seats = seats_for(client, event["id"])
+    for seat in seats[:5]:
+        hold(client, buyer, seat)
+    start = Barrier(2, timeout=5)
+
+    def reserve(seat):
+        start.wait()
+        return client.post("/seats/hold", headers=buyer, json={"seat_id": seat["id"]})
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        responses = list(executor.map(reserve, seats[5:]))
+    assert sorted(response.status_code for response in responses) == [200, 409]
+    assert sum(s["status"] == "HELD" for s in seats_for(client, event["id"])) == 6
+
+
+def test_concurrent_batch_checkout_creates_one_set_of_tickets(client, buyer, create_event):
+    event = create_event(capacity=2)
+    seats = seats_for(client, event["id"])
+    for seat in seats:
+        hold(client, buyer, seat)
+    payload = {"event_id": event["id"], "seat_ids": [s["id"] for s in seats], "expected_price": 20}
+    start = Barrier(2, timeout=5)
+
+    def checkout():
+        start.wait()
+        return client.post("/tickets/checkout/batch", headers=buyer, json=payload)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        responses = [executor.submit(checkout) for _ in range(2)]
+        assert sorted(response.result(timeout=10).status_code for response in responses) == [201, 409]
+    tickets = [t for t in client.get("/tickets/me", headers=buyer).json() if t["event_id"] == event["id"]]
+    assert len(tickets) == 2

@@ -292,7 +292,8 @@ npm run preview
 | GET | `/events/{event_id}/seats` | Lista os assentos do evento |
 | POST | `/seats/hold` | Reserva temporariamente um assento |
 | POST | `/seats/release` | Libera uma reserva |
-| POST | `/tickets/checkout` | Confirma a compra de um assento |
+| POST | `/tickets/checkout` | Confirma a compra de um assento (compatibilidade) |
+| POST | `/tickets/checkout/batch` | Confirma até seis reservas da mesma sessão em uma transação |
 | GET | `/tickets/me` | Lista os ingressos do usuário |
 | GET | `/tickets/{ticket_id}` | Consulta um ingresso |
 | GET | `/tickets/share/{ticket_code}` | Consulta dados compartilháveis |
@@ -313,11 +314,12 @@ A documentação interativa completa fica disponível em `/docs` quando a API es
 2. O frontend consulta `/events/{event_id}/seats`.
 3. O cliente seleciona um ou mais assentos disponíveis.
 4. Cada assento é reservado via `/seats/hold`.
-5. Cada reserva é confirmada via `/tickets/checkout`.
+5. As reservas são confirmadas juntas via `/tickets/checkout/batch`, informando o preço exibido.
 6. O assento muda para `SOLD` e um ingresso com QR Code é criado.
 7. Em caso de falha, as reservas temporárias ainda não finalizadas são liberadas.
 
 Os estados de assento são `AVAILABLE`, `HELD` e `SOLD`. Reservas temporárias expiram após o período configurado no backend.
+Cada cliente pode manter até seis reservas ativas por sessão. Se uma reserva ou o preço mudar, a compra inteira é recusada. Se a confirmação não chegar por falha de comunicação, consulte Meus Ingressos antes de tentar novamente.
 
 ## Organização do projeto
 
@@ -427,6 +429,7 @@ das permissões de criação/alteração de tabelas e acesso à tabela
 incrementais ficam em `backend/migrate.py`. A versão 2 cria
 `events.cancelled_at` como coluna opcional e preserva os registros existentes.
 A migração é repetível e usa um bloqueio por banco para coordenar inicializações.
+Na versão 3, `tickets.price_paid` guarda o preço no momento da emissão. Ingressos anteriores permanecem com valor desconhecido (`NULL`), pois o preço histórico não pode ser recuperado com segurança.
 
 No banco **descartável** `cinepass_test` em `127.0.0.1`, configure `DB_PORT`,
 `DB_USER`, `DB_PASSWORD` e `JWT_SECRET_KEY` e use a mesma preparação do workflow

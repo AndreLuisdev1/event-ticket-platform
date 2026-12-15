@@ -33,6 +33,7 @@ export type TicketItem = {
   seat_number?: string | null;
   created_at: string;
   used_at: string | null;
+  price_paid?: string | number | null;
   event_title?: string;
   event_date?: string;
   event_location?: string;
@@ -196,6 +197,15 @@ export default function MyTicketsPage() {
                       {formatDateTime(ticket.created_at)}
                     </span>
                   </div>
+
+                  {ticket.price_paid != null && (
+                    <div className="ticket-meta-block">
+                      <span className="ticket-meta-label">Valor pago</span>
+                      <span className="ticket-meta-value">
+                        {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(ticket.price_paid))}
+                      </span>
+                    </div>
+                  )}
 
                   {ticket.used_at && (
                     <div className="ticket-meta-block">
