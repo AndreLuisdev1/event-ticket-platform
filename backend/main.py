@@ -1,15 +1,18 @@
 from contextlib import asynccontextmanager
+import asyncio
 import os
+import re
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from error_logging import log_http_error, log_unhandled_error
+from error_logging import log_failure, log_http_error, log_unhandled_error
 from migrate import apply_migrations
 
 from auth.auth import SECRET_KEY
-from db import close_db, init_db
+from db import close_db, fetch_one, init_db
 from scr.routes.auth import router as auth_router
 from scr.routes.events import router as events_router
 from scr.routes.seats import router as seats_router
@@ -67,3 +70,15 @@ async def root() -> dict[str, str]:
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/ready")
+async def ready(request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        await asyncio.wait_for(fetch_one("SELECT 1 AS ok"), timeout=3)
+    except Exception as error:
+        log_failure(request, error, 503)
+        return JSONResponse({"status": "unavailable"}, status_code=503, headers={"Cache-Control": "no-store"})
+    revision = os.getenv("RENDER_GIT_COMMIT", "")
+    return {"status": "ok", "revision": revision if re.fullmatch(r"[0-9a-f]{40}", revision) else None}

@@ -47,6 +47,24 @@ def test_health_and_sanitized_database_error(client, caplog, monkeypatch):
     assert "exemplo-segredo" not in caplog.text
 
 
+def test_readiness_checks_database_without_leaking_details(client, monkeypatch, caplog):
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "a" * 40)
+    assert client.get("/ready").json() == {"status": "ok", "revision": "a" * 40}
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "invalid")
+    assert client.get("/ready").json()["revision"] is None
+
+    async def unavailable(*args):
+        raise RuntimeError("credencial secreta")
+
+    monkeypatch.setattr("main.fetch_one", unavailable)
+    response = client.get("/ready")
+    assert response.status_code == 503
+    assert response.json() == {"status": "unavailable"}
+    assert response.headers["cache-control"] == "no-store"
+    assert "credencial" not in response.text
+    assert "credencial" not in caplog.text
+
+
 def test_unhandled_error_uses_public_response(client, caplog, monkeypatch, organizer, create_event):
     event = create_event()
 

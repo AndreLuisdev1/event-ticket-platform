@@ -410,6 +410,34 @@ os deploys automáticos por Git nas duas plataformas para evitar duplicidade.
 O job confirma a aceitação dos hooks. O progresso do deploy fica em cada
 plataforma.
 
+Após um CI bem-sucedido em `main`, o workflow **Verificar produção** aguarda
+até 10 minutos pelo frontend e pela API. Ele exige que ambos informem o SHA do
+commit que passou no CI e que `/ready` consiga consultar o banco. O workflow
+falha se não puder confirmar a versão; isso não efetua rollback. A Vercel deve
+expor `VERCEL_GIT_COMMIT_SHA` no build e o Render deve fornecer
+`RENDER_GIT_COMMIT`. Caso as variáveis não estejam disponíveis, ou o deploy
+automático esteja desligado, confira as configurações das plataformas. Um
+deploy disparado por outro mecanismo precisa preservar essas informações de
+versão. O endpoint `/health` continua sendo apenas uma verificação de processo;
+`/ready` também testa a conexão com o banco, sem incluir credenciais.
+
+As plataformas podem fazer deploy diretamente pelo Git, independentemente do
+job opcional de hooks. Enquanto isso estiver ativo, um merge pode iniciar o
+deploy antes da conclusão do CI da `main`; a verificação posterior não impede
+essa publicação. Para publicar somente após o CI, configure os hooks e desligue
+os deploys automáticos por Git nas duas plataformas.
+
+### Sessões e proteção de login
+
+O JWT atual expira após 24 horas e é armazenado no `localStorage`. Não existe
+revogação no servidor ou limite de tentativas no login. Uma próxima melhoria
+de segurança deve usar uma limitação compartilhada entre instâncias e tratar
+endereços de proxy confiáveis, além de definir a política de expiração e
+revogação de sessão. Uma limitação apenas em memória não protege múltiplas
+instâncias. Não há como esta verificação de deploy validar backup ou recuperar
+dados: confirme o backup e as permissões de migração antes de publicar mudanças
+de banco.
+
 Use uma `JWT_SECRET_KEY` aleatória de pelo menos 32 bytes no backend.
 `EVENT_TIMEZONE` indica o fuso das sessões gravadas como `DATETIME` no banco
 (padrão `America/Sao_Paulo`). Configure o fuso que corresponde aos dados
