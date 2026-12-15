@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from auth.dependencies import get_current_organizer, get_current_user
+from auth.dependencies import get_ticket_buyer, get_ticket_validator
 from scr.schemas.tickets import (
     BatchCheckoutRequest,
     TicketCheckoutRequest,
@@ -27,7 +27,7 @@ router = APIRouter(prefix="/tickets", tags=["tickets"])
 
 
 @router.post("/checkout/batch", status_code=status.HTTP_201_CREATED)
-async def checkout_batch(payload: BatchCheckoutRequest, current_user: dict = Depends(get_current_user)):
+async def checkout_batch(payload: BatchCheckoutRequest, current_user: dict = Depends(get_ticket_buyer)):
     try:
         return await checkout_tickets(payload.event_id, payload.seat_ids, current_user["id"], payload.expected_price)
     except SeatNotHeldError as error:
@@ -35,7 +35,7 @@ async def checkout_batch(payload: BatchCheckoutRequest, current_user: dict = Dep
 
 
 @router.post("/checkout", response_model=TicketCheckoutResponse, status_code=status.HTTP_201_CREATED)
-async def checkout(payload: TicketCheckoutRequest, current_user: dict = Depends(get_current_user)) -> TicketCheckoutResponse:
+async def checkout(payload: TicketCheckoutRequest, current_user: dict = Depends(get_ticket_buyer)) -> TicketCheckoutResponse:
     try:
         return await checkout_ticket(payload.event_id, payload.seat_id, current_user["id"])
     except TicketNotFoundError as error:
@@ -50,7 +50,7 @@ async def checkout(payload: TicketCheckoutRequest, current_user: dict = Depends(
 
 
 @router.get("/me", response_model=list[TicketResponse])
-async def my_tickets(current_user: dict = Depends(get_current_user)) -> list[TicketResponse]:
+async def my_tickets(current_user: dict = Depends(get_ticket_buyer)) -> list[TicketResponse]:
     try:
         return await list_user_tickets(current_user["id"])
     except Exception as error:
@@ -75,7 +75,7 @@ async def shared_ticket(ticket_code: str) -> TicketShareResponse:
 
 @router.get("/{ticket_id}", response_model=TicketResponse)
 async def ticket_by_id(
-    ticket_id: int, current_user: dict = Depends(get_current_user)
+    ticket_id: int, current_user: dict = Depends(get_ticket_buyer)
 ) -> TicketResponse:
     try:
         return await get_ticket(ticket_id, current_user["id"])
@@ -89,7 +89,7 @@ async def ticket_by_id(
 
 
 @router.post("/validate", response_model=TicketValidationResponse)
-async def validate(payload: TicketValidateRequest, current_user: dict = Depends(get_current_organizer)) -> TicketValidationResponse:
+async def validate(payload: TicketValidateRequest, current_user: dict = Depends(get_ticket_validator)) -> TicketValidationResponse:
     try:
         return await validate_ticket(payload.ticket_code, current_user["id"])
     except TicketNotFoundError as error:

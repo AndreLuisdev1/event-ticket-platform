@@ -97,7 +97,7 @@ export default function ValidateTicketsPage() {
     void submitValidation(ticketInput);
   }
 
-  if (user?.role !== 'ORGANIZER') return <Navigate to="/" replace />;
+  if (user?.role !== 'ORGANIZER' && user?.role !== 'GATEKEEPER') return <Navigate to="/" replace />;
 
   return (
     <section className="validate-container">

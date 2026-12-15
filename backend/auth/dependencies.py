@@ -43,3 +43,14 @@ async def get_current_organizer(current_user: dict = Depends(get_current_user)) 
         )
 
     return current_user
+
+async def get_ticket_validator(current_user: dict = Depends(get_current_user)) -> dict:
+    if current_user["role"] not in {"ORGANIZER", "GATEKEEPER"}:
+        raise HTTPException(status_code=403, detail="Acesso restrito à portaria")
+    return current_user
+
+
+async def get_ticket_buyer(current_user: dict = Depends(get_current_user)) -> dict:
+    if current_user["role"] == "GATEKEEPER":
+        raise HTTPException(status_code=403, detail="Conta de portaria não pode comprar ingressos")
+    return current_user
