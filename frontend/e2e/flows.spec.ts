@@ -106,3 +106,84 @@ test('compra, ajusta a capacidade e mantém o ingresso cancelado no histórico',
   await expect(page.getByRole('heading', { name: 'Sessões Disponíveis' })).toBeVisible();
   await expect(listing).toHaveCount(0);
 });
+
+test('sessão expirada retorna ao login sem confundir senha inválida', async ({ page }) => {
+  await signIn(page, buyer);
+  await page.route('**/tickets/me', (route) => route.fulfill({ status: 401, json: { detail: 'Token expirado' } }));
+  await page.getByRole('button', { name: 'Meus Ingressos', exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByText('Sua sessão expirou. Entre novamente para continuar.')).toBeVisible();
+  await page.getByLabel('E-mail').fill(buyer.email);
+  await page.getByLabel(/^Senha/).fill('senha-incorreta');
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(page.getByRole('alert').last()).toContainText(/inválid|incorret/i);
+});
+
+test('lê QR pela câmera e mantém validação manual', async ({ page, request, browser }) => {
+  const title = `Leitura QR ${randomUUID()}`;
+  const login = await request.post(api + '/auth/login', { data: organizer });
+  const organizerToken = (await login.json()).access_token;
+  const created = await request.post(api + '/events', {
+    headers: { Authorization: `Bearer ${organizerToken}` },
+    data: { title, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala QR', capacity: 2, price: 25 },
+  });
+  expect(created.ok()).toBeTruthy();
+  await signIn(page, buyer);
+  await page.locator('.event-card').filter({ hasText: title }).getByRole('button', { name: 'Garantir Ingresso' }).click();
+  const purchase = page.getByRole('dialog');
+  await purchase.getByRole('button', { name: 'Assento 1, available' }).click();
+  await purchase.getByRole('button', { name: 'Confirmar compra' }).click();
+  await expect(purchase.getByText('1 ingresso comprado com sucesso!')).toBeVisible();
+  await purchase.getByRole('button', { name: 'Fechar', exact: true }).last().click();
+  await page.getByRole('button', { name: 'Meus Ingressos', exact: true }).click();
+  const ticket = page.locator('.ticket-card').filter({ hasText: title });
+  await ticket.getByRole('button', { name: 'Ampliar QR Code' }).click();
+  const qr = await page.getByRole('dialog').locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  const code = (await ticket.locator('.ticket-code-tag').textContent())!.replace('#', '').trim();
+
+  const operator = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await operator.addInitScript((dataUrl) => {
+      Object.defineProperty(navigator, 'mediaDevices', { value: {
+        getUserMedia: async () => {
+          const image = new Image();
+          image.src = dataUrl;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = 400; canvas.height = 400;
+          const context = canvas.getContext('2d')!;
+          context.fillStyle = 'white'; context.fillRect(0, 0, 400, 400);
+          context.drawImage(image, 40, 40, 320, 320);
+          return canvas.captureStream(5);
+        },
+      } });
+    }, qr);
+    await signIn(operator, organizer);
+    await operator.goto('/validate-tickets');
+    await operator.getByRole('button', { name: 'Ativar câmera' }).click();
+    await expect(operator.getByRole('status')).toContainText('Acesso Permitido', { timeout: 15000 });
+    await expect(operator.getByRole('button', { name: 'Ativar câmera' })).toBeVisible();
+    await operator.getByLabel('Código do ingresso').fill(code);
+    await operator.getByRole('button', { name: 'Validar', exact: true }).click();
+    await expect(operator.getByRole('status')).toContainText('Acesso Negado');
+    await expect(operator.getByRole('status')).toContainText(/já foi utilizado/i);
+  } finally {
+    await operator.close();
+  }
+});
+
+test('câmera negada mantém a entrada manual disponível', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'mediaDevices', { value: {
+      getUserMedia: async () => { throw new DOMException('Negado', 'NotAllowedError'); },
+    } });
+  });
+  await signIn(page, organizer);
+  await page.goto('/validate-tickets');
+  await page.getByRole('button', { name: 'Ativar câmera' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('Não foi possível acessar a câmera');
+  await page.getByLabel('Código do ingresso').fill('INGRESSO-INEXISTENTE');
+  await page.getByRole('button', { name: 'Validar', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Acesso Negado');
+});

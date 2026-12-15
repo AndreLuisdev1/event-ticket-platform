@@ -113,7 +113,7 @@ A aplicação está disponível em ambiente de produção:
 - Edição de dados da sessão.
 - Exclusão de sessões.
 - Validação manual de ingressos.
-- Interface preparada para futura leitura por câmera, atualmente desativada.
+- Leitura de QR Code pela câmera ou validação manual por código.
 
 ## Pré-requisitos
 
@@ -381,7 +381,6 @@ O projeto está em fase de MVP funcional. O fluxo principal de autenticação, c
 
 - Simulação de sistema de pagamento integrado com confirmação assíncrona;
 - Compartilhamento e envio de comprovantes de ingresso via e-mail;
-- Sistema de leitura e validação de QR Code em tempo real por meio da câmera do dispositivo;
 - Visualização de catálogo e sessões em formato de calendário interativo para o cliente.
 
 ## Licença

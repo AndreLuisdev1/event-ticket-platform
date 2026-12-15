@@ -17,10 +17,9 @@ import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
-import { getAccessToken } from '../../contexts/AuthContext';
+import { apiFetch } from '../../src/api';
 import './myTickets.css';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
 export type TicketItem = {
   id: number;
@@ -54,11 +53,7 @@ export default function MyTicketsPage() {
       setIsLoading(true);
       setError('');
       try {
-        const response = await fetch(`${API_URL}/tickets/me`, {
-          headers: {
-            Authorization: `Bearer ${getAccessToken()}`,
-          },
-        });
+        const response = await apiFetch('/tickets/me');
 
         if (!response.ok) {
           const body = await response.json().catch(() => null);

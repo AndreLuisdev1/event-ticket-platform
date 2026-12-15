@@ -26,10 +26,10 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
-import { getAccessToken, useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext';
+import { apiFetch } from '../../src/api';
 import './organizerCatalog.css';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
 type Movie = {
   tmdb_id: number;
@@ -71,7 +71,7 @@ export default function OrganizerCatalogPage() {
   }, [isSearching, featuredMovies.length]);
 
   async function request<T>(path: string): Promise<T> {
-    const response = await fetch(`${API_URL}${path}`, { headers: { Authorization: `Bearer ${getAccessToken()}` } });
+    const response = await apiFetch(path);
     if (!response.ok) {
       const body = await response.json().catch(() => null);
       throw new Error(body?.detail ?? 'Não foi possível carregar o catálogo.');
@@ -129,9 +129,9 @@ export default function OrganizerCatalogPage() {
     setEventError('');
     setEventSuccess('');
     try {
-      const response = await fetch(`${API_URL}/events`, {
+      const response = await apiFetch(`/events`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: selectedMovie.title,
           description: selectedMovie.overview,

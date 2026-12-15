@@ -25,10 +25,10 @@ import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { getAccessToken, useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext';
+import { apiFetch } from '../../src/api';
 import './manageEvents.css';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
 export type EventItem = {
   id: number;
@@ -81,9 +81,7 @@ export default function ManageEventsPage() {
       setIsLoading(true);
       setError('');
       try {
-        const response = await fetch(`${API_URL}/events/mine`, {
-          headers: { Authorization: `Bearer ${getAccessToken()}` },
-        });
+        const response = await apiFetch('/events/mine');
         if (!response.ok) {
           const body = await response.json().catch(() => null);
           throw new Error(body?.detail ?? 'Não foi possível carregar seus eventos.');
@@ -137,11 +135,10 @@ export default function ManageEventsPage() {
         capacity: Number(editForm.capacity),
       };
 
-      const response = await fetch(`${API_URL}/events/${editingEvent.id}`, {
+      const response = await apiFetch(`/events/${editingEvent.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${getAccessToken()}`,
         },
         body: JSON.stringify(payload),
       });
@@ -168,9 +165,8 @@ export default function ManageEventsPage() {
     setIsCancelling(true);
     setCancelError('');
     try {
-      const response = await fetch(`${API_URL}/events/${cancellingEvent.id}`, {
+      const response = await apiFetch(`/events/${cancellingEvent.id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${getAccessToken()}` },
       });
 
       if (!response.ok) {
