@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 from pydantic import BaseModel, Field, field_validator
 
 from scr.schemas.event_time import aware_event_time
@@ -25,6 +26,19 @@ class TicketEventDate(BaseModel):
 		return aware_event_time(value)
 
 
+class BatchCheckoutRequest(BaseModel):
+	event_id: int = Field(gt=0)
+	seat_ids: list[int] = Field(min_length=1, max_length=6)
+	expected_price: Decimal = Field(gt=0, max_digits=8, decimal_places=2)
+
+	@field_validator("seat_ids")
+	@classmethod
+	def validate_seats(cls, values):
+		if any(value <= 0 for value in values) or len(set(values)) != len(values):
+			raise ValueError("Selecione assentos válidos e sem duplicatas")
+		return values
+
+
 class TicketResponse(TicketEventDate):
 	id: int
 	event_id: int
@@ -39,6 +53,7 @@ class TicketResponse(TicketEventDate):
 	event_location: str
 	seat_number: str | None = None
 	user_name: str
+	price_paid: Decimal | None = None
 
 
 class TicketCheckoutResponse(BaseModel):

@@ -168,6 +168,11 @@ export default function ClientCatalogPage() {
 
   function toggleSeat(seat: Seat) {
     if (seat.status !== 'AVAILABLE' || isBuying) return;
+    if (!selectedSeatIds.includes(seat.id) && selectedSeatIds.length >= 6) {
+      setPurchaseError('Selecione até 6 assentos por sessão.');
+      return;
+    }
+    setPurchaseError('');
     setSelectedSeatIds((current) => current.includes(seat.id)
       ? current.filter((seatId) => seatId !== seat.id)
       : [...current, seat.id]);
@@ -179,6 +184,7 @@ export default function ClientCatalogPage() {
     setPurchaseError('');
     setPurchaseMessage('');
     const heldSeatIds: number[] = [];
+    let checkoutStarted = false;
     try {
       for (const seatId of selectedSeatIds) {
         const holdResponse = await fetch(`${API_URL}/seats/hold`, {
@@ -193,30 +199,32 @@ export default function ClientCatalogPage() {
         heldSeatIds.push(seatId);
       }
 
-      for (const seatId of heldSeatIds) {
-        const checkoutResponse = await fetch(`${API_URL}/tickets/checkout`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}` },
-          body: JSON.stringify({ event_id: selectedEvent.id, seat_id: seatId }),
-        });
-        if (!checkoutResponse.ok) {
-          const body = await checkoutResponse.json().catch(() => null);
-          throw new Error(body?.detail ?? 'Não foi possível confirmar um dos ingressos.');
-        }
+      checkoutStarted = true;
+      const checkoutResponse = await fetch(`${API_URL}/tickets/checkout/batch`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}` },
+        body: JSON.stringify({ event_id: selectedEvent.id, seat_ids: heldSeatIds, expected_price: selectedEvent.price }),
+      });
+      if (!checkoutResponse.ok) {
+        const body = await checkoutResponse.json().catch(() => null);
+        if (checkoutResponse.status < 500) checkoutStarted = false;
+        throw new Error(body?.detail ?? 'Não foi possível confirmar a compra. Consulte seus ingressos antes de tentar novamente.');
       }
 
       setPurchaseMessage(`${heldSeatIds.length} ${heldSeatIds.length === 1 ? 'ingresso comprado' : 'ingressos comprados'} com sucesso!`);
       setSelectedSeatIds([]);
       await loadSeats(selectedEvent.id);
     } catch (requestError) {
-      for (const seatId of heldSeatIds) {
+      for (const seatId of checkoutStarted ? [] : heldSeatIds) {
         await fetch(`${API_URL}/seats/release`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}` },
           body: JSON.stringify({ seat_id: seatId }),
         }).catch(() => undefined);
       }
-      setPurchaseError(requestError instanceof Error ? requestError.message : 'Não foi possível concluir a compra.');
+      setPurchaseError(checkoutStarted
+        ? 'Não foi possível confirmar o resultado. Consulte seus ingressos antes de tentar novamente.'
+        : requestError instanceof Error ? requestError.message : 'Não foi possível concluir a compra.');
     } finally {
       setIsBuying(false);
     }

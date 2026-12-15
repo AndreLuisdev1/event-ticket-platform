@@ -34,7 +34,7 @@ async def hold_seat(seat_id: int, user_id: int) -> dict[str, Any]:
 
     held_until = await seat_repository.hold_if_available(seat_id, seat["event_id"], user_id)
     if held_until is None:
-        raise SeatUnavailableError("Assento indisponível para reserva")
+        raise SeatUnavailableError("Assento indisponível ou limite de 6 reservas por sessão atingido")
 
     return {
         "message": "Assento reservado temporariamente com sucesso",

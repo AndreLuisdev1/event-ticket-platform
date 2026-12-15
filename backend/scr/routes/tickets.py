@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from auth.dependencies import get_current_organizer, get_current_user
 from scr.schemas.tickets import (
+    BatchCheckoutRequest,
     TicketCheckoutRequest,
     TicketCheckoutResponse,
     TicketResponse,
@@ -14,6 +15,7 @@ from scr.services.tickets_service import (
     TicketCancelledError,
     TicketNotFoundError,
     checkout_ticket,
+    checkout_tickets,
     get_ticket,
     list_user_tickets,
     share_ticket,
@@ -22,6 +24,14 @@ from scr.services.tickets_service import (
 
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
+
+
+@router.post("/checkout/batch", status_code=status.HTTP_201_CREATED)
+async def checkout_batch(payload: BatchCheckoutRequest, current_user: dict = Depends(get_current_user)):
+    try:
+        return await checkout_tickets(payload.event_id, payload.seat_ids, current_user["id"], payload.expected_price)
+    except SeatNotHeldError as error:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error)) from error
 
 
 @router.post("/checkout", response_model=TicketCheckoutResponse, status_code=status.HTTP_201_CREATED)

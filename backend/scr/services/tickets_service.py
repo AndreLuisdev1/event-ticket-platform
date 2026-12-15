@@ -1,5 +1,6 @@
 import hashlib
 import uuid
+from decimal import Decimal
 from typing import Any
 
 from scr.repository import tickets_repository
@@ -19,6 +20,18 @@ class TicketAlreadyUsedError(Exception):
 
 class TicketCancelledError(Exception):
 	pass
+
+
+async def checkout_tickets(event_id: int, seat_ids: list[int], user_id: int, expected_price: Decimal) -> dict[str, Any]:
+	tickets = []
+	for seat_id in sorted(seat_ids):
+		code = f"TKT-{uuid.uuid4().hex[:10].upper()}"
+		qr_hash = hashlib.sha256(f"{code}-{event_id}-{user_id}".encode()).hexdigest()
+		tickets.append((seat_id, code, qr_hash))
+	ids = await tickets_repository.issue_tickets(event_id, user_id, tickets, expected_price)
+	if ids is None:
+		raise SeatNotHeldError("Uma reserva ou o preço mudou; nenhuma compra foi concluída. Atualize o catálogo e tente novamente")
+	return {"message": "Compra confirmada com sucesso!", "ticket_ids": ids}
 
 
 async def checkout_ticket(event_id: int, seat_id: int, user_id: int) -> dict[str, Any]:

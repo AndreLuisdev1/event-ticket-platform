@@ -1,4 +1,5 @@
 from typing import Any
+from decimal import Decimal
 
 from db import fetch_all, fetch_one, transaction
 from scr.repository.events_repository import lock_event
@@ -7,7 +8,7 @@ from scr.repository.events_repository import lock_event
 TICKET_DETAILS_QUERY = """
 	SELECT t.id, t.event_id, t.seat_id, t.user_id, t.ticket_code,
 		   t.qr_code_hash,
-		   t.status, t.created_at, t.used_at,
+		   t.status, t.created_at, t.used_at, t.price_paid,
 		   e.title AS event_title, e.date AS event_date,
 		   e.location AS event_location, s.seat_number,
 		   u.name AS user_name
@@ -36,30 +37,53 @@ async def issue_ticket(
 	ticket_code: str,
 	qr_code_hash: str,
 ) -> int | None:
+	result = await issue_tickets(event_id, user_id, [(seat_id, ticket_code, qr_code_hash)])
+	return result[0] if result else None
+
+
+class CheckoutConflict(Exception):
+	pass
+
+
+async def issue_tickets(event_id: int, user_id: int, tickets: list[tuple[int, str, str]], expected_price: Decimal | None = None) -> list[int] | None:
+	try:
+		return await _issue_tickets(event_id, user_id, tickets, expected_price)
+	except CheckoutConflict:
+		return None
+
+
+async def _issue_tickets(event_id: int, user_id: int, tickets: list[tuple[int, str, str]], expected_price: Decimal | None) -> list[int]:
 	async with transaction() as cur:
 		event = await lock_event(cur, event_id)
 		if event is None or event.cancelled_at is not None:
-			return None
-		await cur.execute(
-			"""
-			UPDATE seats
-			SET status = 'SOLD', held_by_user_id = NULL, held_until = NULL
-			WHERE id = %s AND event_id = %s AND status = 'HELD'
-			  AND held_by_user_id = %s AND held_until > NOW()
-			""",
-			(seat_id, event_id, user_id),
-		)
-		if cur.rowcount != 1:
-			return None
-		await cur.execute(
-			"""
-			INSERT INTO tickets
-				(event_id, seat_id, user_id, ticket_code, qr_code_hash, status)
-			VALUES (%s, %s, %s, %s, %s, 'VALID')
-			""",
-			(event_id, seat_id, user_id, ticket_code, qr_code_hash),
-		)
-		return cur.lastrowid
+			raise CheckoutConflict()
+		await cur.execute("SELECT price FROM events WHERE id = %s", (event_id,))
+		(price,) = await cur.fetchone()
+		if expected_price is not None and price != expected_price:
+			raise CheckoutConflict()
+		ids = []
+		for seat_id, ticket_code, qr_code_hash in sorted(tickets):
+			await cur.execute(
+				"""
+				UPDATE seats
+				SET status = 'SOLD', held_by_user_id = NULL, held_until = NULL
+				WHERE id = %s AND event_id = %s AND status = 'HELD'
+				  AND held_by_user_id = %s AND held_until > NOW()
+				""",
+				(seat_id, event_id, user_id),
+			)
+			if cur.rowcount != 1:
+				raise CheckoutConflict()
+			await cur.execute(
+				"""
+				INSERT INTO tickets
+					(event_id, seat_id, user_id, ticket_code, qr_code_hash, status, price_paid)
+				VALUES (%s, %s, %s, %s, %s, 'VALID', %s)
+				""",
+				(event_id, seat_id, user_id, ticket_code, qr_code_hash, price),
+			)
+			ids.append(cur.lastrowid)
+		return ids
 
 
 async def find_user_tickets(user_id: int) -> list[dict[str, Any]]:
