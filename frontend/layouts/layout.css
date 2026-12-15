@@ -29,7 +29,6 @@
   background-attachment: fixed;
   position: relative;
   isolation: isolate;
-  background-attachment: fixed;
   color: var(--text-primary);
 }
 
@@ -195,17 +194,25 @@
 /* ============================================================================
   RESPONSIVIDADE
   ============================================================================ */
+.app-header {
+  display: none;
+}
+
 @media (max-width: 899px) {
   .app-header {
-    width: 100%;
-    margin-left: 0;
+    display: flex;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1100;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 8px 16px;
+    background: #231437;
+    border-bottom: 1px solid var(--border-glass);
+    font-weight: 700;
   }
-  
-  .app-menu-button {
-    display: inline-flex;
-    margin-right: 16px;
-  }
-  
+
   .app-drawer-desktop {
     display: none;
   }

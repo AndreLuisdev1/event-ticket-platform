@@ -25,14 +25,14 @@ def verify_password(password: str, hashed_password: str) -> bool:
     return pwd_context.verify(password, hashed_password)
 
 
-async def register_user(name: str, email: str, password: str, role: str = "CLIENT") -> dict:
+async def register_user(name: str, email: str, password: str) -> dict:
     existing_user = await get_user_by_email(email)
 
     if existing_user:
         raise UserAlreadyExistsError("Usuário já cadastrado")
 
     hashed_password = hash_password(password)
-    user_id = await create_user(name=name, email=email, password=hashed_password, role=role)
+    user_id = await create_user(name=name, email=email, password=hashed_password, role="CLIENT")
 
     user = await get_user_by_id(user_id)
     if user is None:

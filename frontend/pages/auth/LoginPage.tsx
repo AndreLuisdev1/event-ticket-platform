@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Alert from '@mui/material/Alert';
@@ -13,20 +13,14 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { ThemeProvider } from '@mui/material/styles';
 import { useAuth } from '../../contexts/AuthContext';
 import { authTheme } from './authTheme';
+import AuthHero from './AuthHero';
 import './auth.css';
-
-const HERO_SLIDES = [
-  { url: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1200&auto=format&fit=crop' },
-  { url: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=1200&auto=format&fit=crop' },
-  { url: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=1200&auto=format&fit=crop' },
-];
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [activeSlide, setActiveSlide] = useState(0);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -34,13 +28,6 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const destination = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/catalog';
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,35 +49,12 @@ export default function LoginPage() {
     <ThemeProvider theme={authTheme}>
       <main className="auth-page">
         <div className="auth-layout">
-          <section className="auth-hero">
-            <div className="hero-slides-wrapper" aria-hidden="true">
-              {HERO_SLIDES.map((slide, index) => (
-                <img key={slide.url} src={slide.url} className={`hero-slide-img ${index === activeSlide ? 'active' : ''}`} />
-              ))}
-              <div className="hero-backdrop-overlay" />
-            </div>
-
-            <div className="auth-brand">
-              cine<span>.</span>pass
-            </div>
-
-            <div className="auth-hero-copy">
-              <h1>Viva o cinema,<br /><em>evento a evento.</em></h1>
-              <p>Descubra experiências únicas e acompanhe tudo que está por vir.</p>
-
-              <div className="hero-indicators">
-                {HERO_SLIDES.map((_, index) => (
-                  <span key={index} className={`hero-indicator-dot ${index === activeSlide ? 'active' : ''}`} />
-                ))}
-              </div>
-            </div>
-          </section>
+          <AuthHero />
 
           <section className="auth-form-panel">
             <div className="auth-form-content">
-              <p className="auth-kicker">Acesso ao sistema</p>
-              <h2>Boas-vindas<br /><em>de volta.</em></h2>
-              <p className="auth-subtitle">Entre com suas credenciais para acessar o catálogo.</p>
+              <h1>Entrar</h1>
+              <p className="auth-subtitle">Entre para ver as sessões e seus ingressos.</p>
 
               <Stack component="form" className="auth-form" onSubmit={handleSubmit}>
                 <TextField label="E-mail" type="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} 
@@ -103,7 +67,7 @@ export default function LoginPage() {
 						   edge="end">{showPassword ? <VisibilityOff /> : <Visibility />}</IconButton></InputAdornment>) } }} />
                 {error && <Alert className="auth-error" severity="error">{error}</Alert>}
                 <Button variant="contained" color="primary" type="submit" disabled={isLoading}>
-                  {isLoading ? 'Entrando...' : 'Entrar'} <span aria-hidden="true"></span>
+                  {isLoading ? 'Entrando...' : 'Entrar'}
                 </Button>
               </Stack>
 

@@ -18,7 +18,6 @@ async def register_route(payload: RegisterRequest):
             name=payload.name,
             email=str(payload.email),
             password=payload.password,
-            role=payload.role
         )
     except UserAlreadyExistsError as exc:
         raise HTTPException(

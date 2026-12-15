@@ -1,6 +1,6 @@
 from typing import Any
 
-from db import execute_query, execute_update, fetch_all, fetch_one
+from db import execute_update, fetch_all, fetch_one, transaction
 
 
 async def list_events() -> list[dict[str, Any]]:
@@ -50,27 +50,40 @@ async def create_event(
     tmdb_id: int | None,
     poster_url: str | None,
 ) -> int:
-    return await execute_query(
-        """
-        INSERT INTO events (
-            title, description, date, location, price, capacity,
-            tmdb_id, poster_url, organizer_id
+    async with transaction() as cur:
+        await cur.execute(
+            """
+            INSERT INTO events (
+                title, description, date, location, price, capacity,
+                tmdb_id, poster_url, organizer_id
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            (title, description, date, location, price, capacity, tmdb_id, poster_url, organizer_id),
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+        event_id = cur.lastrowid
+        await insert_event_seats(cur, event_id, capacity)
+        return event_id
+
+
+async def insert_event_seats(cur, event_id: int, capacity: int) -> None:
+    await cur.executemany(
+        """
+        INSERT INTO seats (event_id, seat_number, status)
+        VALUES (%s, %s, 'AVAILABLE')
         """,
-        (title, description, date, location, price, capacity, tmdb_id, poster_url, organizer_id),
+        [(event_id, str(number)) for number in range(1, capacity + 1)],
     )
 
 
 async def create_event_seats(event_id: int, capacity: int) -> None:
-    for seat_number in range(1, capacity + 1):
-        await execute_query(
-            """
-            INSERT INTO seats (event_id, seat_number, status)
-            VALUES (%s, %s, 'AVAILABLE')
-            """,
-            (event_id, str(seat_number)),
-        )
+    async with transaction() as cur:
+        await cur.execute("SELECT id FROM events WHERE id = %s FOR UPDATE", (event_id,))
+        if await cur.fetchone() is None:
+            return
+        await cur.execute("SELECT 1 FROM seats WHERE event_id = %s LIMIT 1", (event_id,))
+        if await cur.fetchone() is None:
+            await insert_event_seats(cur, event_id, capacity)
 
 
 async def update_event(event_id: int, data: dict[str, Any]) -> int:

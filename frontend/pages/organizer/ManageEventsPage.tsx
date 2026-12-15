@@ -1,3 +1,4 @@
+import { toDateTimeInput } from './eventDate';
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -95,23 +96,14 @@ export default function ManageEventsPage() {
     }
   }, [user?.id]);
 
-  // Prepara o formato ISO para o input datetime-local (YYYY-MM-DDTHH:mm)
-  function formatIsoForInput(isoString: string): string {
-    try {
-      const d = new Date(isoString);
-      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-      return d.toISOString().slice(0, 16);
-    } catch {
-      return '';
-    }
-  }
+
 
   function handleOpenEdit(event: EventItem) {
     setEditingEvent(event);
     setEditForm({
       title: event.title,
       description: event.description || '',
-      date: formatIsoForInput(event.date),
+      date: toDateTimeInput(new Date(event.date)),
       location: event.location,
       price: String(event.price),
       capacity: String(event.capacity),
@@ -136,7 +128,7 @@ export default function ManageEventsPage() {
       const payload = {
         title: editForm.title,
         description: editForm.description || null,
-        date: editForm.date,
+        date: new Date(editForm.date).toISOString(),
         location: editForm.location,
         price: Number(editForm.price),
         capacity: Number(editForm.capacity),

@@ -8,8 +8,6 @@ class SeatResponse(BaseModel):
     event_id: int
     seat_number: str
     status: str
-    held_by_user_id: int | None = None
-    held_until: datetime | None = None
 
 
 class SeatHoldRequest(BaseModel):

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Cine.Pass</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <style>
+    body { margin: 0; }
+    #cinema { width: 640px; height: 480px; background: #140e1e; overflow: hidden; }
+    .beam { position: absolute; inset: -70%; background: conic-gradient(from 245deg at 50% 50%, transparent 0deg, #f5aae322 30deg, #ecd1ff55 48deg, transparent 75deg); }
+    .frame { position: absolute; inset: 17%; border: 1px solid #f4cbff65; border-radius: 12px; }
+    .inner { inset: 22%; border-color: #f4cbff28; }
+    .glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 56% 45%, #ad62c44d, transparent 65%); }
+  </style>
+</head>
+<body>
+  <div id="cinema" data-composition-id="cinema" data-start="0" data-duration="3" data-width="640" data-height="480">
+    <div class="glow"></div>
+    <div class="beam"></div>
+    <div class="frame"></div>
+    <div class="frame inner"></div>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines.cinema = gsap.timeline({ paused: true })
+      .fromTo('.beam', { rotation: -28 }, { rotation: 25, duration: 3, ease: 'sine.inOut' }, 0)
+      .fromTo('.frame', { scale: 0.94, opacity: 0.65 }, { scale: 1, opacity: 1, duration: 1.15, ease: 'power2.out' }, 0);
+  </script>
+</body>
+</html>

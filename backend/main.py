@@ -4,6 +4,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from auth.auth import SECRET_KEY
 from db import close_db, init_db
 from scr.routes.auth import router as auth_router
 from scr.routes.events import router as events_router
@@ -14,13 +15,15 @@ from scr.routes.tmdb import router as tmdb_router
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    if not SECRET_KEY or len(SECRET_KEY.encode()) < 32 or SECRET_KEY == "replace-with-a-long-random-secret":
+        raise RuntimeError("JWT_SECRET_KEY precisa ser um segredo aleatório de pelo menos 32 bytes")
     await init_db()
     yield
     await close_db()
 
 
 app = FastAPI(
-    title="Projeto-1 - Plataforma de Eventos e Ingressos",
+    title="Cine.Pass",
     description="API para Plataforma de Eventos e Ingressos",
     version="1.0.0",
     lifespan=lifespan,
@@ -48,7 +51,7 @@ app.include_router(tmdb_router)
 
 @app.get("/")
 async def root() -> dict[str, str]:
-    return {"message": "Elite Dev API is running"}
+    return {"message": "Cine.Pass API"}
 
 
 @app.get("/health")

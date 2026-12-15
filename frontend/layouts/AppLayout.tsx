@@ -4,6 +4,8 @@ import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
+import MenuIcon from '@mui/icons-material/Menu';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -72,6 +74,13 @@ export default function AppLayout() {
 
   return (
     <Box className="app-layout">
+      <Box component="header" className="app-header">
+        <IconButton className="app-menu-button" color="inherit" aria-label="Abrir menu"
+                    aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
+          <MenuIcon />
+        </IconButton>
+        <span>Cine.Pass</span>
+      </Box>
       <Box component="nav" className="app-nav">
         <Drawer className="app-drawer app-drawer-mobile" variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} 
                 ModalProps={{ keepMounted: true }}>{drawer}</Drawer>

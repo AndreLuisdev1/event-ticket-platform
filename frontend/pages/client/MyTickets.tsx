@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { useNavigate } from 'react-router-dom';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -119,12 +120,6 @@ export default function MyTicketsPage() {
     );
   }
 
-  function getQrCodeUrl(value: string, size = 160): string {
-    return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(
-      value
-    )}`;
-  }
-
   return (
     <section className="tickets-container">
       {/* ── CABEÇALHO ── */}
@@ -217,10 +212,11 @@ export default function MyTicketsPage() {
 
               {/* Lado Direito: Canhoto com QR Code */}
               <div className="ticket-stub">
-                <div className="ticket-qr-wrapper" title="Clique para ampliar o QR Code" onClick={() => setSelectedTicketQr(ticket)}>
-                  <img src={getQrCodeUrl(ticket.qr_code_hash || ticket.ticket_code, 120)} alt={`QR Code do ingresso ${ticket.ticket_code}`}
-                       className="ticket-qr-img"/>
-                </div>
+                <button type="button" className="ticket-qr-wrapper" aria-label="Ampliar QR Code"
+                        onClick={() => setSelectedTicketQr(ticket)}>
+                  <QRCodeCanvas value={ticket.qr_code_hash || ticket.ticket_code} size={120}
+                                marginSize={4} className="ticket-qr-img" aria-hidden="true" />
+                </button>
 
                 <span className="ticket-stub-instruction">Toque para ampliar</span>
 
@@ -247,8 +243,8 @@ export default function MyTicketsPage() {
 
             <DialogContent className="qr-dialog-content">
               <div className="qr-big-box">
-                <img src={getQrCodeUrl(selectedTicketQr.qr_code_hash || selectedTicketQr.ticket_code, 240)} alt="QR Code ampliado"
-                />
+                <QRCodeCanvas value={selectedTicketQr.qr_code_hash || selectedTicketQr.ticket_code}
+                              size={240} marginSize={4} title="QR Code do ingresso" />
               </div>
 
               <Typography className="qr-dialog-title">

@@ -235,6 +235,7 @@
 }
 
 .ticket-qr-wrapper {
+  border: 0;
   background: #ffffff;
   padding: 8px;
   border-radius: 12px;
@@ -314,7 +315,7 @@
   margin-bottom: 20px;
 }
 
-.qr-big-box img {
+.qr-big-box canvas {
   width: 220px;
   height: 220px;
   display: block;
@@ -429,5 +430,14 @@
   .ticket-stub {
     width: 100%;
     padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket-qr-wrapper {
+    transition: none;
+  }
+
+  .ticket-qr-wrapper:hover {
+    transform: none;
   }
 }
