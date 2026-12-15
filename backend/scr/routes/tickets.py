@@ -64,9 +64,11 @@ async def shared_ticket(ticket_code: str) -> TicketShareResponse:
 
 
 @router.get("/{ticket_id}", response_model=TicketResponse)
-async def ticket_by_id(ticket_id: int) -> TicketResponse:
+async def ticket_by_id(
+    ticket_id: int, current_user: dict = Depends(get_current_user)
+) -> TicketResponse:
     try:
-        return await get_ticket(ticket_id)
+        return await get_ticket(ticket_id, current_user["id"])
     except TicketNotFoundError as error:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error)) from error
     except Exception as error:
@@ -79,7 +81,7 @@ async def ticket_by_id(ticket_id: int) -> TicketResponse:
 @router.post("/validate", response_model=TicketValidationResponse)
 async def validate(payload: TicketValidateRequest, current_user: dict = Depends(get_current_organizer)) -> TicketValidationResponse:
     try:
-        return await validate_ticket(payload.ticket_code)
+        return await validate_ticket(payload.ticket_code, current_user["id"])
     except TicketNotFoundError as error:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error)) from error
     except (TicketAlreadyUsedError, TicketCancelledError) as error:

@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
 
+from scr.schemas.event_time import aware_event_time, validate_future_event_time
+
 
 class EventCreateRequest(BaseModel):
     title: str = Field(min_length=1, max_length=255)
@@ -16,9 +18,7 @@ class EventCreateRequest(BaseModel):
     @field_validator("date")
     @classmethod
     def validate_date_future(cls, v):
-        if v <= datetime.now():
-            raise ValueError("Data do evento deve ser no futuro")
-        return v
+        return validate_future_event_time(v)
     
     @field_validator("title", "location")
     @classmethod
@@ -41,9 +41,7 @@ class EventUpdateRequest(BaseModel):
     @field_validator("date")
     @classmethod
     def validate_date_future(cls, v):
-        if v and v <= datetime.now():
-            raise ValueError("Data do evento deve ser no futuro")
-        return v
+        return validate_future_event_time(v) if v is not None else None
     
     @field_validator("title", "location")
     @classmethod
@@ -65,3 +63,9 @@ class EventResponse(BaseModel):
     poster_url: str | None = None
     organizer_id: int
     created_at: datetime | None = None
+
+
+    @field_validator("date")
+    @classmethod
+    def add_timezone(cls, value: datetime) -> datetime:
+        return aware_event_time(value)

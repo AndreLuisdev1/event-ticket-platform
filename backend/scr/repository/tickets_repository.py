@@ -1,6 +1,6 @@
 from typing import Any
 
-from db import execute_query, execute_update, fetch_all, fetch_one
+from db import execute_update, fetch_all, fetch_one, transaction
 
 
 TICKET_DETAILS_QUERY = """
@@ -37,33 +37,34 @@ async def find_seat_for_checkout(seat_id: int, event_id: int) -> dict[str, Any] 
 	)
 
 
-async def mark_seat_sold(seat_id: int, user_id: int) -> bool:
-	affected_rows = await execute_update(
-		"""
-		UPDATE seats
-		SET status = 'SOLD', held_by_user_id = NULL, held_until = NULL
-		WHERE id = %s AND status = 'HELD' AND held_by_user_id = %s
-		""",
-		(seat_id, user_id),
-	)
-	return affected_rows == 1
-
-
-async def create_ticket(
+async def issue_ticket(
 	event_id: int,
 	seat_id: int,
 	user_id: int,
 	ticket_code: str,
 	qr_code_hash: str,
-) -> int:
-	return await execute_query(
-		"""
-		INSERT INTO tickets
-			(event_id, seat_id, user_id, ticket_code, qr_code_hash, status)
-		VALUES (%s, %s, %s, %s, %s, 'VALID')
-		""",
-		(event_id, seat_id, user_id, ticket_code, qr_code_hash),
-	)
+) -> int | None:
+	async with transaction() as cur:
+		await cur.execute(
+			"""
+			UPDATE seats
+			SET status = 'SOLD', held_by_user_id = NULL, held_until = NULL
+			WHERE id = %s AND event_id = %s AND status = 'HELD'
+			  AND held_by_user_id = %s AND held_until > NOW()
+			""",
+			(seat_id, event_id, user_id),
+		)
+		if cur.rowcount != 1:
+			return None
+		await cur.execute(
+			"""
+			INSERT INTO tickets
+				(event_id, seat_id, user_id, ticket_code, qr_code_hash, status)
+			VALUES (%s, %s, %s, %s, %s, 'VALID')
+			""",
+			(event_id, seat_id, user_id, ticket_code, qr_code_hash),
+		)
+		return cur.lastrowid
 
 
 async def find_user_tickets(user_id: int) -> list[dict[str, Any]]:
@@ -73,8 +74,8 @@ async def find_user_tickets(user_id: int) -> list[dict[str, Any]]:
 	)
 
 
-async def find_ticket_by_id(ticket_id: int) -> dict[str, Any] | None:
-	return await fetch_one(TICKET_DETAILS_QUERY + " WHERE t.id = %s", (ticket_id,))
+async def find_ticket_by_id(ticket_id: int, user_id: int) -> dict[str, Any] | None:
+	return await fetch_one(TICKET_DETAILS_QUERY + " WHERE t.id = %s AND t.user_id = %s", (ticket_id, user_id))
 
 
 async def find_ticket_to_share(ticket_code: str) -> dict[str, Any] | None:
@@ -92,7 +93,7 @@ async def find_ticket_to_share(ticket_code: str) -> dict[str, Any] | None:
 	)
 
 
-async def find_ticket_for_validation(ticket_code: str) -> dict[str, Any] | None:
+async def find_ticket_for_validation(ticket_code: str, organizer_id: int) -> dict[str, Any] | None:
 	return await fetch_one(
 		"""
 		SELECT t.id, t.status, t.ticket_code, e.title AS event_title,
@@ -101,9 +102,9 @@ async def find_ticket_for_validation(ticket_code: str) -> dict[str, Any] | None:
 		JOIN events e ON t.event_id = e.id
 		LEFT JOIN seats s ON t.seat_id = s.id
 		JOIN users u ON t.user_id = u.id
-		WHERE t.ticket_code = %s OR t.qr_code_hash = %s
+		WHERE e.organizer_id = %s AND (t.ticket_code = %s OR t.qr_code_hash = %s)
 		""",
-		(ticket_code, ticket_code),
+		(organizer_id, ticket_code, ticket_code),
 	)
 
 

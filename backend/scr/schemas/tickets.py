@@ -1,6 +1,8 @@
 from datetime import datetime
 from pydantic import BaseModel, Field, field_validator
 
+from scr.schemas.event_time import aware_event_time
+
 
 class TicketCheckoutRequest(BaseModel):
     event_id: int = Field(gt=0)
@@ -14,7 +16,16 @@ class TicketCheckoutRequest(BaseModel):
         return v
 
 
-class TicketResponse(BaseModel):
+class TicketEventDate(BaseModel):
+	event_date: datetime
+
+	@field_validator("event_date")
+	@classmethod
+	def add_timezone(cls, value: datetime) -> datetime:
+		return aware_event_time(value)
+
+
+class TicketResponse(TicketEventDate):
 	id: int
 	event_id: int
 	seat_id: int | None
@@ -25,7 +36,6 @@ class TicketResponse(BaseModel):
 	created_at: datetime
 	used_at: datetime | None = None
 	event_title: str
-	event_date: datetime
 	event_location: str
 	seat_number: str | None = None
 	user_name: str
@@ -50,11 +60,10 @@ class TicketValidateRequest(BaseModel):
         return v
 
 
-class TicketShareResponse(BaseModel):
+class TicketShareResponse(TicketEventDate):
 	ticket_code: str
 	status: str
 	event_title: str
-	event_date: datetime
 	event_location: str
 	seat_number: str | None = None
 

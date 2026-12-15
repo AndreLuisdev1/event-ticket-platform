@@ -39,8 +39,6 @@ A compra não possui integração de pagamento neste MVP. Ao confirmar, o sistem
 
 ## Demo
 
-## Demo
-
 A aplicação está disponível em ambiente de produção:
 
 - **Frontend (Web):** [Cine.Pass na Vercel](https://event-ticket-platform-flax.vercel.app)
@@ -84,7 +82,7 @@ A aplicação está disponível em ambiente de produção:
 
 ### Autenticação e autorização
 
-- Cadastro de usuários como cliente ou organizador.
+- Cadastro público como cliente. Contas de organizador são provisionadas pela operação.
 - Login com token JWT.
 - Persistência do token no navegador.
 - Verificação do usuário autenticado em `/auth/me`.
@@ -386,3 +384,40 @@ O projeto está em fase de MVP funcional. O fluxo principal de autenticação, c
 ## Licença
 
 Este projeto está licenciado sob a [Licença MIT](LICENSE).
+
+## Desenvolvimento, CI e publicação
+
+Abra um pull request para `main`. O CI roda lint, build, auditorias npm/Python e
+o fluxo login → sessão → reserva → compra → validação em um MySQL descartável.
+As auditorias também rodam semanalmente. O merge em `main` exige autorização
+explícita do André.
+
+Em **Settings → Branches** do GitHub, a proteção de `main` deve exigir pull
+request, branch atualizada e os checks **Frontend**, **API e MySQL** e
+**Auditoria Python**. Habilite a resolução de conversas, aplique a regra a
+administradores e mantenha force push e exclusão desabilitados.
+
+O workflow publica o build do frontend como artefato após um push em `main`.
+Para usar o job de deploy após o CI, configure `CINEPASS_DEPLOY_HOOKS=true` nas
+variáveis do repositório e cadastre `RENDER_DEPLOY_HOOK` e `VERCEL_DEPLOY_HOOK`
+nos segredos do ambiente GitHub `production`. Se migrar para esse job, desligue
+os deploys automáticos por Git nas duas plataformas para evitar duplicidade.
+O job confirma a aceitação dos hooks. O progresso do deploy fica em cada
+plataforma.
+
+Use uma `JWT_SECRET_KEY` aleatória de pelo menos 32 bytes no backend.
+`EVENT_TIMEZONE` indica o fuso das sessões gravadas como `DATETIME` no banco
+(padrão `America/Sao_Paulo`). Configure o fuso que corresponde aos dados
+existentes antes de publicar. A API devolve o offset e aceita datas com ou sem
+offset. O banco mantém o horário local existente.
+
+### Composição de autenticação
+
+O vídeo e o quadro estático são servidos localmente. Para editar, use
+`frontend/motion/cinema/index.html` e, a partir desse diretório, rode:
+
+```sh
+npx --yes hyperframes@0.10.45 check --json
+npx --yes hyperframes@0.10.45 render --fps 24 --quality standard -o ../../public/motion/cinema.mp4
+ffmpeg -ss 2 -i ../../public/motion/cinema.mp4 -frames:v 1 ../../public/motion/cinema.webp
+```

@@ -1,3 +1,4 @@
+import { toDateTimeInput } from './eventDate';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -103,7 +104,7 @@ export default function OrganizerCatalogPage() {
   function getMinDateTime(): string {
     const now = new Date();
     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-    return now.toISOString().slice(0, 16);
+    return toDateTimeInput(now);
   }
 
   function openEventDialog(movie: Movie) {
@@ -134,7 +135,7 @@ export default function OrganizerCatalogPage() {
         body: JSON.stringify({
           title: selectedMovie.title,
           description: selectedMovie.overview,
-          date: eventForm.date,
+          date: new Date(eventForm.date).toISOString(),
           location: eventForm.location,
           price: Number(eventForm.price),
           capacity: Number(eventForm.capacity),

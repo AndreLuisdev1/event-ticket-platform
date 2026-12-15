@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 import os
 import aiomysql
 import ssl
@@ -65,3 +66,16 @@ async def execute_update(query: str, params: tuple = ()):
         async with conn.cursor() as cur:
             await cur.execute(query, params)
             return cur.rowcount
+
+
+@asynccontextmanager
+async def transaction():
+    async with pool.acquire() as conn:
+        await conn.begin()
+        try:
+            async with conn.cursor() as cursor:
+                yield cursor
+            await conn.commit()
+        except BaseException:
+            await conn.rollback()
+            raise

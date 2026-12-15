@@ -30,16 +30,15 @@ async def checkout_ticket(event_id: int, seat_id: int, user_id: int) -> dict[str
 	if seat["status"] != "HELD" or seat["held_by_user_id"] != user_id:
 		raise SeatNotHeldError("Selecione e reserve este assento antes de finalizar a compra")
 
-	if not await tickets_repository.mark_seat_sold(seat_id, user_id):
-		raise SeatNotHeldError("O assento não está mais reservado por este usuário")
-
 	ticket_code = f"TKT-{uuid.uuid4().hex[:10].upper()}"
 	qr_code_hash = hashlib.sha256(
 		f"{ticket_code}-{event_id}-{user_id}".encode()
 	).hexdigest()
-	ticket_id = await tickets_repository.create_ticket(
+	ticket_id = await tickets_repository.issue_ticket(
 		event_id, seat_id, user_id, ticket_code, qr_code_hash
 	)
+	if ticket_id is None:
+		raise SeatNotHeldError("O assento não está mais reservado por este usuário")
 	return {
 		"message": "Compra confirmada com sucesso!",
 		"ticket_id": ticket_id,
@@ -53,8 +52,8 @@ async def list_user_tickets(user_id: int) -> list[dict[str, Any]]:
 	return await tickets_repository.find_user_tickets(user_id)
 
 
-async def get_ticket(ticket_id: int) -> dict[str, Any]:
-	ticket = await tickets_repository.find_ticket_by_id(ticket_id)
+async def get_ticket(ticket_id: int, user_id: int) -> dict[str, Any]:
+	ticket = await tickets_repository.find_ticket_by_id(ticket_id, user_id)
 	if not ticket:
 		raise TicketNotFoundError("Ingresso não encontrado")
 	return ticket
@@ -67,8 +66,8 @@ async def share_ticket(ticket_code: str) -> dict[str, Any]:
 	return ticket
 
 
-async def validate_ticket(ticket_code: str) -> dict[str, str | None]:
-	ticket = await tickets_repository.find_ticket_for_validation(ticket_code)
+async def validate_ticket(ticket_code: str, organizer_id: int) -> dict[str, str | None]:
+	ticket = await tickets_repository.find_ticket_for_validation(ticket_code, organizer_id)
 	if not ticket:
 		raise TicketNotFoundError("QR Code inválido: Ingresso não encontrado no sistema")
 	if ticket["status"] == "USED":
