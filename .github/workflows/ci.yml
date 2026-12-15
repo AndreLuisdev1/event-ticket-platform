@@ -46,14 +46,14 @@ jobs:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_RANDOM_ROOT_PASSWORD: '1'
+          MYSQL_ROOT_PASSWORD: local-ci-root-password
           MYSQL_DATABASE: cinepass_test
           MYSQL_USER: cinepass_test
           MYSQL_PASSWORD: local-ci-db-password
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping --silent"
+          --health-cmd="mysqladmin ping -h127.0.0.1 --silent"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=20
@@ -70,16 +70,49 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: python -m pip install -r requirements.txt 'PyMySQL[rsa]' 'pytest==9.0.3'
+      - name: Testar migrações em banco vazio
+        env:
+          DB_NAME: cinepass_empty
+        run: |
+          docker exec ${{ job.services.mysql.id }} sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e "
+            CREATE DATABASE cinepass_empty;
+            GRANT ALL PRIVILEGES ON cinepass_empty.* TO \"cinepass_test\"@\"%\";
+          "'
+          python backend/migrate.py
+          python backend/migrate.py
       - name: Inicializar o banco de teste
         run: |
-          docker exec -i -e MYSQL_PWD="$DB_PASSWORD" ${{ job.services.mysql.id }} \
-            mysql -u "$DB_USER" "$DB_NAME" < backend/schemas.sql
+          cat backend/schemas.sql backend/tests/legacy_data.sql | \
+            docker exec -i -e MYSQL_PWD="$DB_PASSWORD" ${{ job.services.mysql.id }} \
+              mysql --default-character-set=utf8mb4 -u "$DB_USER" "$DB_NAME"
           python backend/seed.py
       - name: Testar a API
         working-directory: backend
         run: |
           export JWT_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
           python -m pytest -q
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar navegador de teste
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Testar fluxos de navegador
+        working-directory: frontend
+        run: |
+          export JWT_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-test-results
+          path: frontend/test-results
+          if-no-files-found: ignore
 
   audit:
     name: Auditoria Python
