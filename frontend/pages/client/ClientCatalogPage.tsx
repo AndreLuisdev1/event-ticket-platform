@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import EventBusyIcon from '@mui/icons-material/EventBusy';
@@ -85,6 +85,11 @@ export default function ClientCatalogPage() {
   const [purchaseMessage, setPurchaseMessage] = useState('');
   const [purchaseError, setPurchaseError] = useState('');
   const [simulatedOrder, setSimulatedOrder] = useState<SimulatedOrder | null>(null);
+  const approveButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (simulatedOrder?.status === 'PENDING' && !isBuying) approveButton.current?.focus();
+  }, [simulatedOrder?.status, isBuying]);
 
   useEffect(() => {
     void fetchEvents();
@@ -552,7 +557,7 @@ export default function ClientCatalogPage() {
               {simulationEnabled && simulatedOrder?.status === 'PENDING' ? (
                 <>
                   <Button onClick={() => void simulatePayment('decline')} disabled={isBuying}>Simular recusa</Button>
-                  <Button variant="contained" autoFocus onClick={() => void simulatePayment('approve')} disabled={isBuying}>
+                  <Button variant="contained" ref={approveButton} onClick={() => void simulatePayment('approve')} disabled={isBuying}>
                     {isBuying ? 'Consultando…' : 'Simular aprovação'}
                   </Button>
                 </>

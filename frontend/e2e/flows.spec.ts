@@ -204,8 +204,17 @@ test('lê QR pela câmera e mantém validação manual', async ({ page, request,
           canvas.width = 400; canvas.height = 400;
           const context = canvas.getContext('2d')!;
           context.fillStyle = 'white'; context.fillRect(0, 0, 400, 400);
-          context.drawImage(image, 40, 40, 320, 320);
-          return canvas.captureStream(5);
+          const stream = canvas.captureStream(0);
+          const [track] = stream.getVideoTracks() as CanvasCaptureMediaStreamTrack[];
+          const frames = setInterval(() => {
+            if (track.readyState === 'ended') {
+              clearInterval(frames);
+              return;
+            }
+            context.drawImage(image, 40, 40, 320, 320);
+            track.requestFrame();
+          }, 100);
+          return stream;
         },
       } });
     }, qr);
