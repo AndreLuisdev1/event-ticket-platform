@@ -28,7 +28,7 @@ async def apply_migrations():
                 """)
             await cursor.execute("SELECT version FROM schema_migrations ORDER BY version")
             versions = [row[0] for row in await cursor.fetchall()]
-            if versions not in ([], [1], [1, 2], [1, 2, 3], [1, 2, 3, 4]):
+            if versions != list(range(1, len(versions) + 1)) or len(versions) > 5:
                 raise RuntimeError(f"Histórico de migrações incompatível: {versions}")
 
             if 1 not in versions:
@@ -61,6 +61,22 @@ async def apply_migrations():
                     )
                 """)
                 await cursor.execute("INSERT INTO schema_migrations (version) VALUES (4)")
+            if 5 not in versions:
+                await cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS simulated_orders (
+                        id CHAR(36) NOT NULL,
+                        user_id INT NOT NULL,
+                        event_id INT NOT NULL,
+                        seat_ids JSON NOT NULL,
+                        expected_price DECIMAL(10, 2) NOT NULL,
+                        status ENUM('PENDING', 'APPROVED', 'DECLINED', 'EXPIRED') NOT NULL DEFAULT 'PENDING',
+                        ticket_ids JSON NULL,
+                        PRIMARY KEY (user_id, id),
+                        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+                        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                    )
+                """)
+                await cursor.execute("INSERT INTO schema_migrations (version) VALUES (5)")
         finally:
             await cursor.execute("SELECT RELEASE_LOCK(%s)", (lock,))
 

@@ -377,9 +377,14 @@ Cada cliente pode manter até seis reservas ativas por sessão. Se uma reserva o
 
 O projeto está em fase de MVP funcional. O fluxo principal de autenticação, criação de sessões, assentos, compra e validação de ingressos está implementado.
 
+### Checkout simulado local
+
+Use um banco MySQL descartável em `127.0.0.1` com o nome `cinepass_sandbox` ou `cinepass_test`. Crie sessões fictícias e use as contas de demonstração do `backend/seed.py`. Com a API local apontando para esse banco, habilite `CINEPASS_SIMULATED_PAYMENTS=true` no backend e `VITE_SIMULATED_PAYMENTS=true` no frontend local.
+
+Ao selecionar os assentos, crie um pedido de teste. O pedido fica **pendente** até você escolher **Simular aprovação** ou **Simular recusa**. Se os assentos ou o preço mudarem, o pedido passa para **expirado**. A aprovação gera os ingressos fictícios em uma única transação. A simulação não solicita dados de pagamento, não se conecta a um provedor e não registra valor pago nos ingressos.
+
 ## O que pretendo adicionar no futuro
 
-- Simulação de sistema de pagamento integrado com confirmação assíncrona;
 - Compartilhamento e envio de comprovantes de ingresso via e-mail;
 - Visualização de catálogo e sessões em formato de calendário interativo para o cliente.
 

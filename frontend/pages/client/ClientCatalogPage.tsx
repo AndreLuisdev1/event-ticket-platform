@@ -42,6 +42,35 @@ type Seat = {
   status: 'AVAILABLE' | 'HELD' | 'SOLD';
 };
 
+const simulationEnabled = import.meta.env.VITE_SIMULATED_PAYMENTS === 'true';
+type SimulatedOrder = {
+  id: string;
+  status: 'CREATING' | 'PENDING' | 'APPROVED' | 'DECLINED' | 'EXPIRED';
+};
+
+async function sendSimulatedOrder(path: string, payload: object): Promise<SimulatedOrder> {
+  const response = await apiFetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new Error(body?.detail ?? 'Não foi possível consultar o pedido. Tente novamente.');
+  }
+  return response.json();
+}
+
+async function releaseSeats(seatIds: number[]) {
+  for (const seatId of seatIds) {
+    await apiFetch('/seats/release', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ seat_id: seatId }),
+    }).catch(() => undefined);
+  }
+}
+
 export default function ClientCatalogPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [featuredIndex, setFeaturedIndex] = useState(0);
@@ -55,6 +84,7 @@ export default function ClientCatalogPage() {
   const [isBuying, setIsBuying] = useState(false);
   const [purchaseMessage, setPurchaseMessage] = useState('');
   const [purchaseError, setPurchaseError] = useState('');
+  const [simulatedOrder, setSimulatedOrder] = useState<SimulatedOrder | null>(null);
 
   useEffect(() => {
     void fetchEvents();
@@ -136,6 +166,7 @@ export default function ClientCatalogPage() {
     setSelectedSeatIds([]);
     setPurchaseMessage('');
     setPurchaseError('');
+    setSimulatedOrder(null);
     setIsLoadingSeats(true);
     void loadSeats(event.id);
   }
@@ -160,7 +191,7 @@ export default function ClientCatalogPage() {
   }
 
   function toggleSeat(seat: Seat) {
-    if (seat.status !== 'AVAILABLE' || isBuying) return;
+    if (seat.status !== 'AVAILABLE' || isBuying || simulatedOrder) return;
     if (!selectedSeatIds.includes(seat.id) && selectedSeatIds.length >= 6) {
       setPurchaseError('Selecione até 6 assentos por sessão.');
       return;
@@ -179,7 +210,7 @@ export default function ClientCatalogPage() {
     const heldSeatIds: number[] = [];
     let checkoutStarted = false;
     try {
-      for (const seatId of selectedSeatIds) {
+      for (const seatId of simulatedOrder ? [] : selectedSeatIds) {
         const holdResponse = await apiFetch(`/seats/hold`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -190,6 +221,17 @@ export default function ClientCatalogPage() {
           throw new Error(body?.detail ?? 'Um dos assentos não está mais disponível.');
         }
         heldSeatIds.push(seatId);
+      }
+
+      if (simulationEnabled) {
+        const order = simulatedOrder ?? { id: crypto.randomUUID(), status: 'CREATING' };
+        setSimulatedOrder(order);
+        checkoutStarted = true;
+        const result = await sendSimulatedOrder('/simulated-orders', {
+          id: order.id, event_id: selectedEvent.id, seat_ids: selectedSeatIds, expected_price: selectedEvent.price,
+        });
+        await applySimulationResult(result, selectedEvent.id);
+        return;
       }
 
       checkoutStarted = true;
@@ -208,16 +250,43 @@ export default function ClientCatalogPage() {
       setSelectedSeatIds([]);
       await loadSeats(selectedEvent.id);
     } catch (requestError) {
-      for (const seatId of checkoutStarted ? [] : heldSeatIds) {
-        await apiFetch(`/seats/release`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ seat_id: seatId }),
-        }).catch(() => undefined);
-      }
-      setPurchaseError(checkoutStarted
+      if (!checkoutStarted) await releaseSeats(heldSeatIds);
+      setPurchaseError(checkoutStarted && !simulationEnabled
         ? 'Não foi possível confirmar o resultado. Consulte seus ingressos antes de tentar novamente.'
         : requestError instanceof Error ? requestError.message : 'Não foi possível concluir a compra.');
+    } finally {
+      setIsBuying(false);
+    }
+  }
+
+  async function applySimulationResult(order: SimulatedOrder, eventId: number) {
+    if (order.status === 'PENDING') {
+      setSimulatedOrder(order);
+      return;
+    }
+    if (order.status === 'APPROVED') {
+      const count = selectedSeatIds.length;
+      setPurchaseMessage(`Simulação aprovada. ${count} ${count === 1 ? 'ingresso de teste emitido' : 'ingressos de teste emitidos'}.`);
+    } else {
+      await releaseSeats(selectedSeatIds);
+      setPurchaseError(order.status === 'DECLINED'
+        ? 'Simulação recusada. Selecione os assentos para tentar de novo.'
+        : 'A reserva expirou ou a sessão mudou. Selecione os assentos novamente.');
+    }
+    setSimulatedOrder(null);
+    setSelectedSeatIds([]);
+    await loadSeats(eventId);
+  }
+
+  async function simulatePayment(outcome: 'approve' | 'decline') {
+    if (!selectedEvent || simulatedOrder?.status !== 'PENDING' || isBuying) return;
+    setIsBuying(true);
+    setPurchaseError('');
+    try {
+      const result = await sendSimulatedOrder(`/simulated-orders/${simulatedOrder.id}/simulate`, { outcome });
+      await applySimulationResult(result, selectedEvent.id);
+    } catch {
+      setPurchaseError('Resultado da simulação indisponível. Use um dos botões para consultar ou concluir o mesmo pedido.');
     } finally {
       setIsBuying(false);
     }
@@ -442,7 +511,7 @@ export default function ClientCatalogPage() {
                         key={seat.id}
                         type="button"
                         className={`seat-button seat-${seat.status.toLowerCase()}${isSelected ? ' seat-selected' : ''}`}
-                        disabled={seat.status !== 'AVAILABLE' || isBuying}
+                        disabled={seat.status !== 'AVAILABLE' || isBuying || simulatedOrder !== null}
                         aria-label={`Assento ${seat.seat_number}, ${isSelected ? 'selecionado' : seat.status.toLowerCase()}`}
                         aria-pressed={isSelected}
                         onClick={() => toggleSeat(seat)}
@@ -469,18 +538,34 @@ export default function ClientCatalogPage() {
 
               {purchaseError && <Alert className="purchase-alert" severity="error">{purchaseError}</Alert>}
               {purchaseMessage && <Alert className="purchase-alert" severity="success">{purchaseMessage}</Alert>}
+              {simulationEnabled && (
+                <Alert className="purchase-alert" severity="info" role="status">
+                  {simulatedOrder?.status === 'PENDING'
+                    ? 'Pedido de teste pendente. Escolha o resultado da simulação.'
+                    : 'Ambiente de teste. Use sessões e contas fictícias. Nenhuma cobrança será feita.'}
+                </Alert>
+              )}
             </DialogContent>
 
-            <DialogActions className="purchase-dialog-actions">
+            <DialogActions className="purchase-dialog-actions" sx={simulationEnabled ? { flexWrap: 'wrap' } : undefined}>
               <Button onClick={closePurchaseDialog} disabled={isBuying}>Fechar</Button>
-              <Button
+              {simulationEnabled && simulatedOrder?.status === 'PENDING' ? (
+                <>
+                  <Button onClick={() => void simulatePayment('decline')} disabled={isBuying}>Simular recusa</Button>
+                  <Button variant="contained" autoFocus onClick={() => void simulatePayment('approve')} disabled={isBuying}>
+                    {isBuying ? 'Consultando…' : 'Simular aprovação'}
+                  </Button>
+                </>
+              ) : <Button
                 variant="contained"
                 startIcon={<ConfirmationNumberIcon />}
                 onClick={() => void handlePurchase()}
                 disabled={isBuying || selectedSeatIds.length === 0 || isLoadingSeats}
               >
-                {isBuying ? 'Confirmando...' : 'Confirmar compra'}
-              </Button>
+                {isBuying ? 'Confirmando...' : simulationEnabled
+                  ? simulatedOrder ? 'Consultar pedido de teste' : 'Criar pedido de teste'
+                  : 'Confirmar compra'}
+              </Button>}
             </DialogActions>
           </>
         )}
