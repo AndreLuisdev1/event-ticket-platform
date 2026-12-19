@@ -47,43 +47,46 @@ class CheckoutConflict(Exception):
 
 async def issue_tickets(event_id: int, user_id: int, tickets: list[tuple[int, str, str]], expected_price: Decimal | None = None) -> list[int] | None:
 	try:
-		return await _issue_tickets(event_id, user_id, tickets, expected_price)
+		async with transaction() as cur:
+			return await issue_tickets_in_transaction(cur, event_id, user_id, tickets, expected_price)
 	except CheckoutConflict:
 		return None
 
 
-async def _issue_tickets(event_id: int, user_id: int, tickets: list[tuple[int, str, str]], expected_price: Decimal | None) -> list[int]:
-	async with transaction() as cur:
-		event = await lock_event(cur, event_id)
-		if event is None or event.cancelled_at is not None:
+async def issue_tickets_in_transaction(
+	cur, event_id: int, user_id: int, tickets: list[tuple[int, str, str]],
+	expected_price: Decimal | None, *, simulated: bool = False,
+) -> list[int]:
+	event = await lock_event(cur, event_id)
+	if event is None or event.cancelled_at is not None:
+		raise CheckoutConflict()
+	await cur.execute("SELECT price FROM events WHERE id = %s FOR UPDATE", (event_id,))
+	(price,) = await cur.fetchone()
+	if expected_price is not None and price != expected_price:
+		raise CheckoutConflict()
+	ids = []
+	for seat_id, ticket_code, qr_code_hash in sorted(tickets):
+		await cur.execute(
+			"""
+			UPDATE seats
+			SET status = 'SOLD', held_by_user_id = NULL, held_until = NULL
+			WHERE id = %s AND event_id = %s AND status = 'HELD'
+			  AND held_by_user_id = %s AND held_until > NOW()
+			""",
+			(seat_id, event_id, user_id),
+		)
+		if cur.rowcount != 1:
 			raise CheckoutConflict()
-		await cur.execute("SELECT price FROM events WHERE id = %s", (event_id,))
-		(price,) = await cur.fetchone()
-		if expected_price is not None and price != expected_price:
-			raise CheckoutConflict()
-		ids = []
-		for seat_id, ticket_code, qr_code_hash in sorted(tickets):
-			await cur.execute(
-				"""
-				UPDATE seats
-				SET status = 'SOLD', held_by_user_id = NULL, held_until = NULL
-				WHERE id = %s AND event_id = %s AND status = 'HELD'
-				  AND held_by_user_id = %s AND held_until > NOW()
-				""",
-				(seat_id, event_id, user_id),
-			)
-			if cur.rowcount != 1:
-				raise CheckoutConflict()
-			await cur.execute(
-				"""
-				INSERT INTO tickets
-					(event_id, seat_id, user_id, ticket_code, qr_code_hash, status, price_paid)
-				VALUES (%s, %s, %s, %s, %s, 'VALID', %s)
-				""",
-				(event_id, seat_id, user_id, ticket_code, qr_code_hash, price),
-			)
-			ids.append(cur.lastrowid)
-		return ids
+		await cur.execute(
+			"""
+			INSERT INTO tickets
+				(event_id, seat_id, user_id, ticket_code, qr_code_hash, status, price_paid)
+			VALUES (%s, %s, %s, %s, %s, 'VALID', %s)
+			""",
+			(event_id, seat_id, user_id, ticket_code, qr_code_hash, None if simulated else price),
+		)
+		ids.append(cur.lastrowid)
+	return ids
 
 
 async def find_user_tickets(user_id: int) -> list[dict[str, Any]]:

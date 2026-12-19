@@ -44,6 +44,40 @@ test.describe('mobile', () => {
   });
 });
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  test(`@simulation recusa e aprova um pedido fictício em ${viewport.width}px`, async ({ page, request }) => {
+    test.skip(process.env.VITE_SIMULATED_PAYMENTS !== 'true', 'Requer o checkout de simulação');
+    await page.setViewportSize(viewport);
+    const title = `Sessão fictícia ${randomUUID()}`;
+    const login = await request.post(api + '/auth/login', { data: organizer });
+    const { access_token } = await login.json();
+    const event = await request.post(api + '/events', {
+      headers: { Authorization: `Bearer ${access_token}` },
+      data: { title, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala fictícia', capacity: 2, price: 20 },
+    });
+    expect(event.ok()).toBeTruthy();
+    await signIn(page, buyer);
+    await page.locator('.event-card').filter({ hasText: title }).getByRole('button', { name: 'Garantir Ingresso' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/Nenhuma cobrança/)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Assento 1, available' }).press('Enter');
+    await dialog.getByRole('button', { name: 'Criar pedido de teste' }).press('Enter');
+    await expect(dialog.getByRole('status')).toContainText('Pedido de teste pendente');
+    await dialog.getByRole('button', { name: 'Simular recusa' }).press('Enter');
+    await expect(dialog.getByRole('alert')).toContainText('Simulação recusada');
+
+    await dialog.getByRole('button', { name: 'Assento 1, available' }).press('Enter');
+    await dialog.getByRole('button', { name: 'Assento 2, available' }).press('Enter');
+    await dialog.getByRole('button', { name: 'Criar pedido de teste' }).press('Enter');
+    await expect(dialog.getByRole('button', { name: 'Simular aprovação' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByText('Simulação aprovada. 2 ingressos de teste emitidos.')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Fechar', exact: true }).last().press('Enter');
+    await page.goto('/tickets');
+    await expect(page.locator('.ticket-card').filter({ hasText: title })).toHaveCount(2);
+  });
+}
+
 test('conta de portaria abre a validação e não vê os menus de compra ou gestão', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('**/auth/me', (route) => route.fulfill({
@@ -170,8 +204,17 @@ test('lê QR pela câmera e mantém validação manual', async ({ page, request,
           canvas.width = 400; canvas.height = 400;
           const context = canvas.getContext('2d')!;
           context.fillStyle = 'white'; context.fillRect(0, 0, 400, 400);
-          context.drawImage(image, 40, 40, 320, 320);
-          return canvas.captureStream(5);
+          const stream = canvas.captureStream(0);
+          const [track] = stream.getVideoTracks() as CanvasCaptureMediaStreamTrack[];
+          const frames = setInterval(() => {
+            if (track.readyState === 'ended') {
+              clearInterval(frames);
+              return;
+            }
+            context.drawImage(image, 40, 40, 320, 320);
+            track.requestFrame();
+          }, 100);
+          return stream;
         },
       } });
     }, qr);

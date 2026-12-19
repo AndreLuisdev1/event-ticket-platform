@@ -109,6 +109,14 @@ jobs:
         run: |
           export JWT_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
           npm run test:e2e
+      - name: Testar checkout simulado no navegador
+        working-directory: frontend
+        env:
+          CINEPASS_SIMULATED_PAYMENTS: 'true'
+          VITE_SIMULATED_PAYMENTS: 'true'
+        run: |
+          export JWT_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          npm run test:e2e -- --grep @simulation
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

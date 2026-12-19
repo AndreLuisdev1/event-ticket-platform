@@ -22,12 +22,17 @@ class TicketCancelledError(Exception):
 	pass
 
 
-async def checkout_tickets(event_id: int, seat_ids: list[int], user_id: int, expected_price: Decimal) -> dict[str, Any]:
+def build_ticket_codes(event_id: int, user_id: int, seat_ids: list[int]) -> list[tuple[int, str, str]]:
 	tickets = []
 	for seat_id in sorted(seat_ids):
 		code = f"TKT-{uuid.uuid4().hex[:10].upper()}"
 		qr_hash = hashlib.sha256(f"{code}-{event_id}-{user_id}".encode()).hexdigest()
 		tickets.append((seat_id, code, qr_hash))
+	return tickets
+
+
+async def checkout_tickets(event_id: int, seat_ids: list[int], user_id: int, expected_price: Decimal) -> dict[str, Any]:
+	tickets = build_ticket_codes(event_id, user_id, seat_ids)
 	ids = await tickets_repository.issue_tickets(event_id, user_id, tickets, expected_price)
 	if ids is None:
 		raise SeatNotHeldError("Uma reserva ou o preço mudou; nenhuma compra foi concluída. Atualize o catálogo e tente novamente")
