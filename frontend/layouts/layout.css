@@ -1,238 +1,87 @@
-/* ============================================================================
-  TOKENS DO LAYOUT
-  ============================================================================ */
-
-:root {
-  --sidebar-width: 260px;
-  --bg-gradient: linear-gradient(125deg, var(--color-surface) 0%, var(--color-surface-raised) 52%, var(--color-glow) 82%, var(--color-surface-raised) 100%);
-  --bg-surface: color-mix(in srgb, var(--color-surface-raised) 82%, transparent);
-  --border-glass: color-mix(in srgb, var(--color-text) 16%, transparent);
-  --border-glass-hover: color-mix(in srgb, var(--color-accent-soft) 65%, transparent);
-  --accent-purple: var(--color-primary-light);
-  --accent-pink: var(--color-accent-light);
-  --accent-gradient: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent-light) 100%);
-  --text-primary: var(--color-text);
-  --text-secondary: var(--color-text-muted);
-  --text-muted: var(--color-text-faint);
-}
-
-/* ============================================================================
-   BASE DA APLICACAO
-   ============================================================================ */
-
-.app-layout {
-  font-family: var(--font-body);
-  min-height: 100vh;
-  background: var(--bg-gradient);
-  background-attachment: fixed;
-  position: relative;
-  isolation: isolate;
-  color: var(--text-primary);
-}
-
-/* ============================================================================
-  SIDEBAR GLASSMORPHISM
-  ============================================================================ */
-
-.app-sidebar-content {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--color-surface-raised) 94%, transparent), color-mix(in srgb, var(--color-surface-raised) 94%, transparent));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-right: 1px solid var(--border-glass);
-  color: var(--text-primary);
-}
-
-/* ============================================================================
-  LOGOTIPO
-  ============================================================================ */
-
-.app-logo {
-  padding: 28px 24px 20px;
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  color: var(--text-primary);
-}
-
-.app-logo span {
-  background: var(--accent-gradient);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.app-sidebar-content .MuiDivider-root {
-  border-color: var(--border-glass);
-  margin: 0 16px;
-}
-
-/* ============================================================================
-  NAVEGACAO
-  ============================================================================ */
-
-.app-navigation {
-  padding: 20px 14px;
-}
-
-.app-navigation-item, 
-.app-logout {
-  min-height: 46px;
-  margin-bottom: 6px;
-  border-radius: 12px;
-  color: var(--text-secondary);
-  transition: all 0.2s ease-in-out;
-}
-
-.app-navigation-item .MuiListItemIcon-root,
-.app-logout .MuiListItemIcon-root {
-  min-width: 42px !important;
-  color: var(--color-primary-soft) !important;
-}
-
-.app-navigation-item .MuiListItemIcon-root .MuiSvgIcon-root,
-.app-logout .MuiListItemIcon-root .MuiSvgIcon-root {
-  color: inherit;
-}
-
-.app-navigation-item:hover .MuiListItemIcon,
-.app-logout:hover .MuiListItemIcon {
-  color: var(--color-accent-light);
-}
-
-.app-navigation-item.Mui-selected .MuiListItemIcon {
-  color: var(--color-text);
-}
-
-.app-navigation-item.Mui-selected:hover {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--color-primary-light) 28%, transparent) 0%, color-mix(in srgb, var(--color-accent-light) 18%, transparent) 100%);
-}
-
-/* ============================================================================
-  AREA DO USUARIO
-  ============================================================================ */
-
-.app-user-area {
-  margin-top: auto;
-  padding: 16px;
-}
-
-.app-user-area > .MuiDivider-root {
-  margin-bottom: 16px;
-}
-
-.app-user {
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--color-text) 2%, transparent);
-  border: 1px solid var(--border-glass);
-  margin-bottom: 12px;
+  gap: 32px;
+  height: var(--header-height);
+  padding: 0 var(--page-gap);
+  background: color-mix(in srgb, var(--color-background) 86%, transparent);
+  backdrop-filter: blur(12px);
 }
 
-.app-user .MuiAvatar-root {
-  width: 36px;
-  height: 36px;
-  background: var(--accent-gradient);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary-light) 40%, transparent);
-  font-weight: 700;
-  font-size: 14px;
-}
+.app-logo { font: 600 1.45rem/1 var(--font-title); letter-spacing: -0.02em; }
 
-.app-user-info {
-  min-width: 0;
-}
+.app-header .app-menu-button { display: none; }
 
-.app-user-info .MuiTypography-root:first-child {
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.app-topnav { display: flex; gap: 24px; }
 
-.app-user-info .MuiTypography-root:last-child {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.app-logout {
-  padding: 8px 12px;
-}
-
-/* ============================================================================
-  DRAWERS MUI
-  ============================================================================ */
-
-.app-drawer-desktop .MuiDrawer-paper {
-  width: var(--sidebar-width);
+.app-topnav button,
+.app-account button {
+  padding: 8px 2px;
   border: 0;
-  background: transparent;
+  background: none;
+  color: var(--color-text);
+  font: 500 0.95rem/1.2 var(--font-title);
+  cursor: pointer;
 }
 
-.app-drawer-mobile {
-  display: none;
+.app-topnav button {
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 0 1px no-repeat;
+  transition: background-size 0.3s ease;
 }
 
-/* ============================================================================
-  CONTEUDO PRINCIPAL
-  ============================================================================ */
+.app-topnav button:is(:hover, [aria-current]) { background-size: 100% 1px; }
 
-.app-main {
-  min-height: 100vh;
-  margin-left: var(--sidebar-width);
-  padding: 50px 36px 36px;
+.app-account {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+  font-size: 0.85rem;
 }
 
-/* ============================================================================
-  RESPONSIVIDADE
-  ============================================================================ */
-.app-header {
-  display: none;
+.app-account small {
+  display: block;
+  color: var(--color-text-muted);
+  font: 400 0.68rem/1.4 var(--font-mono);
+  text-transform: uppercase;
 }
+
+.app-account button {
+  padding: 8px 18px;
+  border: 1px solid var(--color-text);
+  border-radius: 99px;
+}
+
+.app-account button:hover { background: var(--color-primary); color: var(--color-on-primary); }
+
+.app-main { padding: 40px var(--page-gap) 64px; }
+
+/* A galeria ocupa a largura toda da página. */
+.app-main .hall { margin: -40px calc(var(--page-gap) * -1) 56px; }
+
+/* Menu do celular */
+.app-drawer .MuiDrawer-paper { width: 270px; background: var(--color-background); }
+.app-sidebar-content { display: flex; flex-direction: column; height: 100%; }
+.app-sidebar-content .app-logo { padding: 26px 24px 20px; }
+.app-navigation { padding: 16px 12px; }
+.app-navigation-item, .app-logout { min-height: 48px; border-radius: 12px; }
+.app-sidebar-content .MuiListItemIcon-root { min-width: 42px; color: inherit; }
+.app-user-area { margin-top: auto; padding: 16px; }
+.app-user { display: flex; align-items: center; gap: 12px; padding: 16px 8px; }
+.app-user .MuiAvatar-root { width: 36px; height: 36px; background: var(--color-primary); font-size: 14px; }
+.app-user-info { min-width: 0; }
+.app-user-info .MuiTypography-root { font-size: 14px; }
+.app-user-info .MuiTypography-root:last-child { color: var(--color-text-muted); font-size: 12px; }
 
 @media (max-width: 899px) {
-  .app-header {
-    display: flex;
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 1100;
-    align-items: center;
-    gap: 10px;
-    min-height: 64px;
-    padding: 8px 16px;
-    background: var(--color-surface-raised);
-    border-bottom: 1px solid var(--border-glass);
-    font-weight: 700;
-  }
-
-  .app-drawer-desktop {
-    display: none;
-  }
-  
-  .app-drawer-mobile {
-    display: block;
-  }
-  
-  .app-drawer-mobile .MuiDrawer-paper {
-    width: var(--sidebar-width);
-    background: transparent;
-    border: 0;
-  }
-  
-  .app-main {
-    margin-left: 0;
-    padding: 88px 20px 28px;
-  }
+  .app-header { gap: 8px; padding-inline: 8px; }
+  .app-header .app-menu-button { display: inline-flex; }
+  .app-topnav, .app-account { display: none; }
 }
 
-@media (max-width: 420px) {
-  .app-main {
-    padding-inline: 16px;
-  }
+@media (min-width: 900px) {
+  .app-drawer { display: none; }
 }

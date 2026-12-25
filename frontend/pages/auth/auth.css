@@ -1,176 +1,51 @@
-.auth-page {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 32px 20px;
-  font-family: var(--font-body);
-  color: var(--color-text-soft);
-  background: radial-gradient(ellipse at 25% 15%, var(--color-surface-raised), var(--color-surface) 68%);
-}
+.auth-page { min-height: 100vh; }
 
 .auth-layout {
-  position: relative;
-  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(360px, 460px);
-  width: min(100%, 1060px);
-  min-height: 650px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
-  border-radius: 28px;
-  background: color-mix(in srgb, var(--color-background) 72%, transparent);
-  box-shadow: 
-    0 32px 100px color-mix(in srgb, var(--color-shadow) 70%, transparent),
-    0 0 60px color-mix(in srgb, var(--color-primary) 15%, transparent);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 500px);
+  min-height: 100vh;
 }
 
-.auth-hero {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: flex-end;
-  padding: 44px 40px;
-  overflow: hidden;
-  background: var(--color-surface) url('/motion/cinema.webp') center / cover;
-}
-
-.auth-hero video {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+.auth-hero { position: relative; overflow: hidden; }
+.auth-hero .hall { height: 100%; min-height: 0; }
 
 .auth-brand {
+  position: absolute;
+  bottom: 24px;
+  left: var(--page-gap);
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.7rem, 5vw, 5rem);
-  line-height: 1;
-  letter-spacing: -0.045em;
-  color: var(--color-text-soft);
-}
-
-.auth-brand span {
-  color: var(--color-accent-soft);
+  font: 400 clamp(3.4rem, 11vw, 11rem)/1.05 var(--font-display);
+  text-transform: uppercase;
 }
 
 .auth-form-panel {
   display: flex;
   align-items: center;
   padding: 56px 52px;
-  background: color-mix(in srgb, var(--color-background) 58%, transparent);
+  background: var(--color-surface);
 }
 
-.auth-form-content {
-  width: 100%;
-}
+.auth-form-content { width: 100%; }
 
 .auth-form-content h1 {
   margin: 0 0 10px;
-  font: 400 clamp(2.1rem, 4vw, 2.75rem) / 1.1 var(--font-display);
+  font: 400 clamp(2.8rem, 5vw, 4rem)/1.05 var(--font-display);
+  text-transform: uppercase;
 }
 
-.auth-subtitle {
-  margin: 0 0 30px;
-  color: var(--color-text-muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
+.auth-subtitle { margin: 0 0 30px; color: var(--color-text-muted); font-size: 14px; line-height: 1.5; }
+.auth-form { display: flex; flex-direction: column; gap: 18px; }
+.auth-form .MuiButton-root { min-height: 52px; }
+.auth-register-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.auth-footer { margin: 24px 0 0; color: var(--color-text-muted); font-size: 13px; text-align: center; }
+.auth-footer a { color: var(--color-accent); font-weight: 700; }
 
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.auth-register-fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-/* ==========================================================================
-   MUI OVERRIDES
-   ========================================================================== */
-
-.auth-form .MuiInputBase-input {
-  color: var(--color-text-soft);
-}
-
-.auth-form .MuiSvgIcon-root {
-  color: var(--color-text-faint);
-}
-
-.auth-error {
-  border-radius: 12px !important;
-}
-
-/* ==========================================================================
-   FOOTER
-   ========================================================================== */
-
-.auth-footer {
-  margin: 24px 0 0;
-  color: var(--color-text-faint);
-  font-size: 13px;
-  text-align: center;
-}
-
-.auth-footer a {
-  color: var(--color-accent-soft);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.auth-footer a:hover {
-  text-decoration: underline;
-}
-
-/* ==========================================================================
-   RESPONSIVIDADE E ACESSIBILIDADE
-   ========================================================================== */
-
-@media (max-width: 760px) {
-  .auth-page {
-    padding: 0;
-    place-items: stretch;
-    overflow: auto;
-  }
-
-  .auth-layout {
-    display: block;
-    min-height: 100vh;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .auth-hero {
-    min-height: 182px;
-    padding: 32px 28px;
-  }
-
-  .auth-form-panel {
-    padding: 32px 28px 44px;
-  }
+@media (max-width: 860px) {
+  .auth-layout { display: block; }
+  .auth-hero { height: 38svh; min-height: 260px; }
+  .auth-form-panel { padding: 32px 24px 44px; }
 }
 
 @media (max-width: 500px) {
-  .auth-register-fields {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 420px) {
-  .auth-form-panel {
-    padding-inline: 20px;
-  }
-}
-
-.auth-page :is(a, button):focus-visible {
-  outline: 2px solid var(--color-accent-soft);
-  outline-offset: 4px;
+  .auth-register-fields { grid-template-columns: 1fr; }
 }

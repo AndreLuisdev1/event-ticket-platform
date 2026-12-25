@@ -26,6 +26,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useAuth } from '../../contexts/AuthContext';
+import { Poster } from '../../components/PosterHall';
 import { apiFetch } from '../../src/api';
 import './manageEvents.css';
 
@@ -239,7 +240,7 @@ export default function ManageEventsPage() {
                          input: {
                             startAdornment: (
                                 <InputAdornment position="start">
-                                    <SearchIcon sx={{ color: 'color-mix(in srgb, var(--color-text) 40%, transparent)' }} />
+                                    <SearchIcon sx={{ color: 'var(--color-text-muted)' }} />
                                 </InputAdornment>
                             ),
                          },
@@ -268,10 +269,10 @@ export default function ManageEventsPage() {
           <div className="manage-empty-icon">
             <EventBusyIcon />
           </div>
-          <Typography sx={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 600 }}>
+          <Typography sx={{ fontFamily: 'var(--font-title)', fontSize: '1.4rem', fontWeight: 600 }}>
             Nenhum evento encontrado
           </Typography>
-          <Typography sx={{ color: 'color-mix(in srgb, var(--color-text) 60%, transparent)', mt: 1, maxWidth: 440 }}>
+          <Typography sx={{ color: 'var(--color-text-muted)', mt: 1, maxWidth: 440 }}>
             {searchQuery
               ? `Nenhum resultado corresponde à busca "${searchQuery}".`
               : 'Você ainda não cadastrou nenhuma sessão. Escolha um filme no catálogo para criar um novo evento.'}
@@ -293,18 +294,14 @@ export default function ManageEventsPage() {
           {filteredEvents.map((event) => (
             <Card className="manage-card" key={event.id}>
               <div className="manage-card-top">
-                <img
-                  src={event.poster_url ?? '/placeholder-poster.svg'}
-                  alt={event.title}
-                  className="manage-poster"
-                />
+                <div className="manage-poster"><Poster title={event.title} url={event.poster_url} /></div>
                 <div className="manage-card-header-info">
                   <span className="manage-card-id">ID #{event.id}</span>
                   <Typography className="manage-card-title" title={event.title}>
                     {event.title}
                   </Typography>
                   <span className="manage-card-price">{formatPrice(event.price)}</span>
-                  {event.cancelled_at && <Typography color="var(--color-danger-soft)">Sessão cancelada</Typography>}
+                  {event.cancelled_at && <Typography color="var(--color-danger)">Sessão cancelada</Typography>}
                 </div>
               </div>
 
@@ -405,7 +402,7 @@ export default function ManageEventsPage() {
           Cancelar sessão?
         </DialogTitle>
         <DialogContent className="manage-dialog-content">
-          <Typography sx={{ color: 'color-mix(in srgb, var(--color-text) 70%, transparent)', fontSize: '0.9rem' }}>
+          <Typography sx={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
             A sessão <strong style={{ color: 'var(--color-text)' }}>{cancellingEvent?.title}</strong> sai do catálogo.
             Os ingressos válidos serão cancelados e continuarão no histórico dos clientes.
           </Typography>
@@ -421,7 +418,7 @@ export default function ManageEventsPage() {
           >
             Voltar
           </Button>
-          <Button onClick={handleCancelEvent} disabled={isCancelling} sx={{ background: 'var(--color-danger) !important', color: 'var(--color-text) !important',
+          <Button onClick={handleCancelEvent} disabled={isCancelling} sx={{ background: 'var(--color-danger) !important', color: 'var(--color-on-primary) !important',
                                                                           textTransform: 'none', fontWeight: 600, borderRadius: '9px', padding: '6px 18px'}}>
             {isCancelling ? 'Cancelando…' : 'Confirmar cancelamento'}
           </Button>

@@ -1,38 +1,41 @@
 // Fonte única de cores e fontes. main.tsx publica cada item como variável CSS:
-// colors.accentSoft vira --color-accent-soft; fonts.body vira --font-body.
+// colors.textMuted vira --color-text-muted; fonts.body vira --font-body.
 // Transparência no CSS: color-mix(in srgb, var(--color-text) 60%, transparent).
 export const colors = {
-  background: '#080114',
-  surface: '#120b21',
-  surfaceRaised: '#1f1035',
-  glow: '#711d68',
+  // Paredes e chão da galeria
+  background: '#fdf3e3',
+  surface: '#fffaf1',
+  surfaceRaised: '#ffffff',
+  floor: '#f0d6ad',
+  frame: '#cfa066',
 
-  text: '#ffffff',
-  textSoft: '#faf5ff',
-  textMuted: '#c4b5d4',
-  textFaint: '#a78bba',
+  text: '#3a2b4f',
+  textMuted: '#6a5a7d',
 
-  primary: '#7c3aed',
-  primaryLight: '#a855f7',
-  primarySoft: '#d8b4fe',
-  accent: '#ec4899',
-  accentLight: '#f472b6',
-  accentSoft: '#f0abfc',
+  primary: '#3a2b4f',
+  onPrimary: '#fffaf1',
+  accent: '#b8420f',
 
-  success: '#4ade80',
-  successSurface: '#10361d',
-  warning: '#fbbf24',
-  danger: '#ef4444',
-  dangerLight: '#f87171',
-  dangerSoft: '#fca5a5',
-  dangerSurface: '#3d101a',
+  success: '#1d6b3c',
+  successSurface: '#e2f2e0',
+  warning: '#8f4d00',
+  danger: '#ab1f2d',
+  dangerSurface: '#fbe3dd',
 
-  shadow: '#000000',
+  shadow: '#5b3d1a',
+
+  // Cartazes sem imagem
+  posterPink: '#f4a3b5',
+  posterYellow: '#fbd549',
+  posterBlue: '#8fb4f2',
+  posterOrange: '#f58a4b',
 };
 
 export const fonts = {
   body: "'Plus Jakarta Sans', system-ui, sans-serif",
-  display: "'Playfair Display', Georgia, serif",
+  display: "'Anton', 'Arial Narrow', sans-serif",
+  title: "'Fraunces', Georgia, serif",
+  mono: "'DM Mono', ui-monospace, monospace",
 };
 
 /** @param {string} name */

@@ -38,6 +38,8 @@ export default function AppLayout() {
         { label: 'Meus Ingressos', path: '/tickets', icon: <ConfirmationNumberIcon /> },
     ];
 
+  const roleLabel = user?.role === 'ORGANIZER' ? 'Organizador' : user?.role === 'GATEKEEPER' ? 'Porteiro' : 'Cliente';
+
   function handleLogout() {
     logout();
     navigate('/login', { replace: true });
@@ -45,7 +47,7 @@ export default function AppLayout() {
 
   const drawer = (
     <Box className="app-sidebar-content">
-      <Box className="app-logo">CINE<span>.</span>PASS</Box>
+      <Box className="app-logo">Cine.Pass</Box>
       <Divider />
       <List className="app-navigation">
         {navigation.map((item) => (
@@ -62,7 +64,7 @@ export default function AppLayout() {
           <Avatar>{user?.name?.charAt(0)?.toUpperCase() || 'U'}</Avatar>
           <Box className="app-user-info">
             <Typography noWrap>{user?.name || 'Usuário'}</Typography>
-            <Typography>{user?.role === 'ORGANIZER' ? 'Organizador' : user?.role === 'GATEKEEPER' ? 'Porteiro' : 'Cliente'}</Typography>
+            <Typography>{roleLabel}</Typography>
           </Box>
         </Box>
         <ListItemButton className="app-logout" onClick={handleLogout}>
@@ -80,13 +82,20 @@ export default function AppLayout() {
                     aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
           <MenuIcon />
         </IconButton>
-        <span>Cine.Pass</span>
+        <span className="app-logo">Cine.Pass</span>
+        <nav className="app-topnav" aria-label="Principal">
+          {navigation.map((item) => (
+            <button key={item.path} type="button" aria-current={location.pathname === item.path ? 'page' : undefined}
+                    onClick={() => navigate(item.path)}>{item.label}</button>
+          ))}
+        </nav>
+        <div className="app-account">
+          <span>{user?.name || 'Usuário'}<small>{roleLabel}</small></span>
+          <button type="button" onClick={handleLogout}>Sair</button>
+        </div>
       </Box>
-      <Box component="nav" className="app-nav">
-        <Drawer className="app-drawer app-drawer-mobile" variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} 
-                ModalProps={{ keepMounted: true }}>{drawer}</Drawer>
-        <Drawer className="app-drawer app-drawer-desktop" variant="permanent" open>{drawer}</Drawer>
-      </Box>
+      <Drawer className="app-drawer" variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} 
+              ModalProps={{ keepMounted: true }}>{drawer}</Drawer>
       <Box component="main" className="app-main"><Outlet /></Box>
     </Box>
   );

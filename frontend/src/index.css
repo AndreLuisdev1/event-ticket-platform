@@ -1,5 +1,37 @@
 * { box-sizing: border-box; }
 
+:root {
+  --header-height: 68px;
+  --page-gap: clamp(16px, 3vw, 40px);
+}
+
+html { scroll-padding-top: calc(var(--header-height) + 24px); }
+
 html, body, #root { min-height: 100%; margin: 0; }
 
-body { min-width: 320px; font-family: sans-serif; }
+body {
+  min-width: 320px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-synthesis: none;
+}
+
+:is(a, button):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* Os cartões surgem conforme a página rola. */
+  @supports (animation-timeline: view()) {
+    :is(.event-card, .movie-card, .manage-card, .ticket-card) {
+      animation: card-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    @keyframes card-in { from { opacity: 0; translate: 0 48px; } }
+  }
+}

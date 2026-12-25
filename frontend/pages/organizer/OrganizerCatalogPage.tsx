@@ -13,7 +13,6 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import CardMedia from '@mui/material/CardMedia';
 import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -27,6 +26,7 @@ import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import { useAuth } from '../../contexts/AuthContext';
+import { HallTitle, Poster, PosterHall } from '../../components/PosterHall';
 import { apiFetch } from '../../src/api';
 import './organizerCatalog.css';
 
@@ -45,7 +45,6 @@ type NowPlayingResponse = { results: Movie[]; page: number; total_pages: number 
 export default function OrganizerCatalogPage() {
   const { user } = useAuth();
   const [movies, setMovies] = useState<Movie[]>([]);
-  const [featuredIndex, setFeaturedIndex] = useState(0);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -57,18 +56,8 @@ export default function OrganizerCatalogPage() {
   const [isCreatingEvent, setIsCreatingEvent] = useState(false);
   const [eventError, setEventError] = useState('');
   const [eventSuccess, setEventSuccess] = useState('');
-  const featuredMovies = movies.slice(0, 5);
-  const currentHero = featuredMovies[featuredIndex] ?? null;
 
   useEffect(() => { void loadNowPlaying(1); }, []);
-
-  useEffect(() => {
-    if (isSearching || featuredMovies.length === 0) return;
-    const interval = setInterval(() => {
-      setFeaturedIndex((prev) => (prev + 1) % featuredMovies.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [isSearching, featuredMovies.length]);
 
   async function request<T>(path: string): Promise<T> {
     const response = await apiFetch(path);
@@ -84,7 +73,6 @@ export default function OrganizerCatalogPage() {
     try {
       const data = await request<NowPlayingResponse>(`/tmdb/now-playing?page=${nextPage}`);
       setMovies(data.results); setPage(data.page); setTotalPages(Math.min(data.total_pages, 500));
-      setFeaturedIndex(0);
     } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Não foi possível carregar o catálogo.'); }
     finally { setIsLoading(false); }
   }
@@ -160,46 +148,27 @@ export default function OrganizerCatalogPage() {
 
   return (
     <section className="organizer-catalog">
-      {/* ── HERO BANNER EM DESTAQUE ── */}
-      {!isSearching && currentHero && (
-        <div className="catalog-hero">
-          <div className="catalog-hero-bg">
-            <img src={currentHero.poster_url ?? '/placeholder-poster.svg'} alt={currentHero.title} className="catalog-hero-img" />
-            <div className="catalog-hero-overlay" />
-          </div>
-
-          <div className="catalog-hero-rating">
-            <StarIcon className="rating-star" />
-            <span>{currentHero.vote_average ? currentHero.vote_average.toFixed(1) : 'N/A'}</span>
-            <small>/ 10</small>
-          </div>
-
-          <div className="catalog-hero-content">
-            <div className="catalog-hero-tags">
-              <span className="badge-highlight">EM DESTAQUE</span>
-              <span className="badge-sub">{currentHero.release_date?.slice(0, 4) ?? 'ESTREIA'}</span>
-            </div>
-
-            <Typography component="h1" className="catalog-hero-title">{currentHero.title}</Typography>
-            <p className="catalog-hero-overview">{currentHero.overview || 'Sinopse não informada para este filme no TMDB.'}</p>
-
-            <div className="catalog-hero-actions">
-                    <Button variant="contained" className="hero-btn-primary" startIcon={<AddIcon />} onClick={() => openEventDialog(currentHero)}>
-                Criar Evento
-              </Button>
-            </div>
-
-            <div className="catalog-hero-dots">
-              {featuredMovies.map((item, idx) => (
-                <button key={item.tmdb_id} type="button" aria-label={`Slide ${idx + 1}`} className={`hero-dot ${idx === featuredIndex ? 'active' : ''}`} 
-                        onClick={() => setFeaturedIndex(idx)} />
-              ))}
-            </div>
-          </div>
-        </div>
+      {!isSearching && movies.length > 0 && (
+        <PosterHall items={movies.map((movie) => ({ id: movie.tmdb_id, title: movie.title, posterUrl: movie.poster_url, note: movie.release_date?.slice(0, 4) ?? 'Estreia' }))}
+                    onSelect={(id) => { const movie = movies.find((item) => item.tmdb_id === id); if (movie) openEventDialog(movie); }}>
+          {(index) => {
+            const movie = movies[index];
+            return (
+              <>
+                <p className="hall-kicker">Em cartaz para programar</p>
+                <HallTitle key={movie.tmdb_id} title={movie.title} />
+                <div className="hall-details">
+                  <span>{movie.release_date?.slice(0, 4) ?? 'Estreia'}</span>
+                  <span>Nota {movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A'}</span>
+                  <Button variant="contained" startIcon={<AddIcon />} onClick={() => openEventDialog(movie)}>Criar Evento</Button>
+                </div>
+              </>
+            );
+          }}
+        </PosterHall>
       )}
 
-      <div className="catalog-subhead">
+      <div className="catalog-subhead" id="lista">
         <div>
           <h2 className="catalog-grid-title">{isSearching ? 'Resultados da Busca' : 'Catálogo em Cartaz'}</h2>
           <span className="catalog-count">{movies.length} TÍTULOS DISPONÍVEIS</span>
@@ -222,8 +191,7 @@ export default function OrganizerCatalogPage() {
             {movies.map((movie) => (
               <Card className="movie-card" key={movie.tmdb_id}>
                 <div className="movie-poster-wrap">
-                  <CardMedia component="img" image={movie.poster_url ?? '/placeholder-poster.svg'} alt={`Pôster de ${movie.title}`} />
-                  <div className="movie-card-overlay" />
+                  <Poster title={movie.title} url={movie.poster_url} />
                   <span className="movie-rating-badge">
                     <StarIcon className="movie-card-star" />
                     {movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A'}
@@ -266,7 +234,7 @@ export default function OrganizerCatalogPage() {
             <DialogContent className="event-dialog-content">
               {/* Miniatura do filme selecionado */}
               <div className="dialog-movie-preview">
-                <img src={selectedMovie.poster_url ?? '/placeholder-poster.svg'} alt={selectedMovie.title} className="dialog-movie-thumb" />
+                <div className="dialog-movie-thumb"><Poster title={selectedMovie.title} url={selectedMovie.poster_url} /></div>
                 <div className="dialog-movie-details">
                   <Typography className="dialog-movie-name">{selectedMovie.title}</Typography>
                   <div className="dialog-movie-meta">

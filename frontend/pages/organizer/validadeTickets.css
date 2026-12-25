@@ -23,15 +23,14 @@
 }
 
 .validate-title {
-  font-family: var(--font-display) !important;
-  font-size: 2rem !important;
-  font-weight: 700 !important;
+  margin: 0 0 12px !important;
   color: var(--color-text) !important;
-  margin-bottom: 4px !important;
+  font: 400 clamp(2.4rem, 5vw, 4.2rem)/1.3 var(--font-display) !important;
+  text-transform: uppercase;
 }
 
 .validate-subtitle {
-  color: color-mix(in srgb, var(--color-text) 55%, transparent);
+  color: var(--color-text-muted);
   font-size: 0.85rem;
   margin: 0;
 }
@@ -55,7 +54,7 @@
   SEÇÃO DO SCANNER & INPUT MANUAL
   ============================================================================ */
 .scanner-card {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--color-surface-raised) 85%, transparent), color-mix(in srgb, var(--color-surface) 95%, transparent));
+  background: var(--color-surface);
   border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
   border-radius: 20px;
   padding: 24px;
@@ -71,7 +70,7 @@
   background: var(--color-background);
   border-radius: 16px;
   overflow: hidden;
-  border: 2px solid color-mix(in srgb, var(--color-primary-light) 30%, transparent);
+  border: 2px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -84,7 +83,7 @@
 }
 
 .scanner-video[hidden] { display: none; }
-.scanner-error { color: var(--color-danger-soft); margin: 0; }
+.scanner-error { color: var(--color-danger); margin: 0; }
 .history-code, .result-detail-value { overflow-wrap: anywhere; min-width: 0; }
 
 /* Guia de Enquadramento e Linha de Laser */
@@ -92,7 +91,7 @@
   position: absolute;
   width: 60%;
   aspect-ratio: 1;
-  border: 2px solid color-mix(in srgb, var(--color-accent-light) 60%, transparent);
+  border: 2px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
   border-radius: 14px;
   box-shadow: 0 0 0 9999px color-mix(in srgb, var(--color-shadow) 45%, transparent);
   display: flex;
@@ -104,8 +103,8 @@
   position: absolute;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--color-accent-light), var(--color-primary-light), transparent);
-  box-shadow: 0 0 12px var(--color-accent-light);
+  background: linear-gradient(90deg, transparent, var(--color-accent), var(--color-primary), transparent);
+  box-shadow: 0 0 12px var(--color-accent);
   animation: scanLaser 2.2s infinite ease-in-out;
 }
 
@@ -120,13 +119,13 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  color: color-mix(in srgb, var(--color-text) 45%, transparent);
+  color: var(--color-text-muted);
   font-size: 0.85rem;
 }
 
 .scanner-off-placeholder svg {
   font-size: 2.8rem;
-  color: var(--color-primary-light);
+  color: var(--color-primary);
 }
 
 .scanner-controls {
@@ -137,17 +136,17 @@
 }
 
 .btn-camera-toggle {
-  border-color: color-mix(in srgb, var(--color-accent-light) 40%, transparent) !important;
-  color: var(--color-accent-soft) !important;
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent) !important;
+  color: var(--color-accent) !important;
   text-transform: none !important;
   font-weight: 600 !important;
-  border-radius: 10px !important;
+  border-radius: 99px !important;
   font-size: 0.8rem !important;
 }
 
 .btn-camera-toggle:hover {
-  background: color-mix(in srgb, var(--color-accent-light) 12%, transparent) !important;
-  border-color: var(--color-accent-light) !important;
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent) !important;
+  border-color: var(--color-accent) !important;
 }
 
 /* Input Manual / Leitor Óptico */
@@ -167,17 +166,16 @@
 }
 
 .manual-input-form .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: var(--color-primary-light);
+  border-color: var(--color-primary);
 }
 
 .btn-validate-submit {
-  background: linear-gradient(135deg, var(--color-primary), var(--color-accent)) !important;
-  color: var(--color-text) !important;
+  background: var(--color-primary) !important;
+  color: var(--color-on-primary) !important;
   font-weight: 600 !important;
   text-transform: none !important;
   padding: 8px 22px !important;
-  border-radius: 12px !important;
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-primary) 35%, transparent) !important;
+  border-radius: 99px !important;
 }
 
 /* ============================================================================
@@ -213,12 +211,12 @@
 
 .result-invalid {
   background: linear-gradient(145deg, color-mix(in srgb, var(--color-danger-surface) 85%, transparent), color-mix(in srgb, var(--color-danger-surface) 95%, transparent));
-  border: 1px solid color-mix(in srgb, var(--color-danger-light) 40%, transparent);
-  box-shadow: 0 8px 30px color-mix(in srgb, var(--color-danger-light) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 40%, transparent);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--color-danger) 15%, transparent);
 }
 
 .result-idle {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--color-surface-raised) 50%, transparent), color-mix(in srgb, var(--color-surface) 60%, transparent));
+  background: var(--color-surface);
   border: 1px dashed color-mix(in srgb, var(--color-text) 16%, transparent);
   padding: 40px 20px;
 }
@@ -240,9 +238,9 @@
 }
 
 .result-invalid .result-icon {
-  background: color-mix(in srgb, var(--color-danger-light) 15%, transparent);
-  color: var(--color-danger-light);
-  border: 2px solid color-mix(in srgb, var(--color-danger-light) 40%, transparent);
+  background: color-mix(in srgb, var(--color-danger) 15%, transparent);
+  color: var(--color-danger);
+  border: 2px solid color-mix(in srgb, var(--color-danger) 40%, transparent);
 }
 
 .result-icon svg {
@@ -250,24 +248,24 @@
 }
 
 .result-status-title {
-  font-family: var(--font-display) !important;
+  font-family: var(--font-title) !important;
   font-size: 1.45rem !important;
   font-weight: 700 !important;
   margin-bottom: 6px !important;
 }
 
 .result-valid .result-status-title { color: var(--color-success); }
-.result-invalid .result-status-title { color: var(--color-danger-soft); }
+.result-invalid .result-status-title { color: var(--color-danger); }
 
 .result-message {
   font-size: 0.86rem;
-  color: color-mix(in srgb, var(--color-text) 75%, transparent);
+  color: var(--color-text-muted);
   margin-bottom: 16px;
 }
 
 .result-details-box {
   width: 100%;
-  background: color-mix(in srgb, var(--color-shadow) 30%, transparent);
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
   border-radius: 12px;
   padding: 14px 18px;
   display: flex;
@@ -283,7 +281,7 @@
 
 .result-detail-label {
   font-size: 0.65rem;
-  color: color-mix(in srgb, var(--color-text) 50%, transparent);
+  color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -298,14 +296,14 @@
   HISTÓRICO DA SESSÃO DE VALIDAÇÃO
   ============================================================================ */
 .history-card {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--color-surface-raised) 85%, transparent), color-mix(in srgb, var(--color-surface) 95%, transparent));
+  background: var(--color-surface);
   border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
   border-radius: 20px;
   padding: 20px;
 }
 
 .history-title {
-  font-family: var(--font-display) !important;
+  font-family: var(--font-title) !important;
   font-size: 1.15rem !important;
   font-weight: 600 !important;
   color: var(--color-text) !important;
@@ -335,9 +333,9 @@
 }
 
 .history-code {
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
-  color: var(--color-primary-soft);
+  color: var(--color-text-muted);
 }
 
 .history-badge {
@@ -353,6 +351,6 @@
 }
 
 .history-badge.error {
-  background: color-mix(in srgb, var(--color-danger-light) 15%, transparent);
-  color: var(--color-danger-light);
+  background: color-mix(in srgb, var(--color-danger) 15%, transparent);
+  color: var(--color-danger);
 }

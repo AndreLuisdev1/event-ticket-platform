@@ -247,3 +247,31 @@ test('câmera negada mantém a entrada manual disponível', async ({ page }) => 
   await page.getByRole('button', { name: 'Validar', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Acesso Negado');
 });
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`galeria de cartazes navega e abre a compra (movimento: ${reducedMotion})`, async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion });
+    const page = await context.newPage();
+    const event = (id: number, title: string) => ({
+      id, title, description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala Galeria',
+      price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+    });
+    await page.route('**/events', (route) => route.fulfill({ json: [event(1, 'Primeiro filme'), event(2, 'Segundo filme')] }));
+    await page.route('**/events/2/seats', (route) => route.fulfill({ json: [] }));
+    try {
+      await signIn(page, buyer);
+      const hall = page.getByRole('region', { name: 'Galeria de cartazes' });
+      await expect(hall.getByRole('heading', { name: 'Primeiro filme' })).toBeVisible();
+      const pause = hall.getByRole('button', { name: 'Pausar passeio' });
+      if (reducedMotion === 'reduce') await expect(pause).toHaveCount(0);
+      else await pause.click();
+      await hall.getByRole('button', { name: 'Próximo cartaz' }).click();
+      await expect(hall.getByRole('heading', { name: 'Segundo filme' })).toBeVisible();
+      await hall.getByRole('button', { name: 'Ver Segundo filme' }).focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('dialog').getByRole('heading', { name: 'Segundo filme' }).last()).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  });
+}

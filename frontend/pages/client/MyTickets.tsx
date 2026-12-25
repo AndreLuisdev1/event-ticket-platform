@@ -146,10 +146,10 @@ export default function MyTicketsPage() {
           <div className="tickets-empty-icon">
             <ConfirmationNumberIcon />
           </div>
-          <Typography sx={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 600 }}>
+          <Typography sx={{ fontFamily: 'var(--font-title)', fontSize: '1.4rem', fontWeight: 600 }}>
             Você ainda não possui ingressos
           </Typography>
-          <Typography sx={{ color: 'color-mix(in srgb, var(--color-text) 60%, transparent)', mt: 1, maxWidth: 420 }}>
+          <Typography sx={{ color: 'var(--color-text-muted)', mt: 1, maxWidth: 420 }}>
             Explore o catálogo de sessões e garanta seus lugares nos melhores eventos cinematográficos.
           </Typography>
           <Button
