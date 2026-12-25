@@ -354,6 +354,15 @@ test('liquid glass refrata a ficha e a janela, fica fora da barra, e limpa o fil
   await expect(filters).toHaveCount(before);
 });
 
+test('login mostra os cartazes reais e continua usável sem eles', async ({ page }) => {
+  let asked = 0;
+  await page.route('https://image.tmdb.org/**', (route) => { asked += 1; return route.abort(); });
+  await page.goto('/login');
+  await expect.poll(() => asked).toBe(15);
+  await expect(page.locator('.row-stage canvas')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled();
+});
+
 test('clicar em um cartaz da fileira 3D abre a compra', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
