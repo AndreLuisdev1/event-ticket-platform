@@ -1,6 +1,10 @@
 # Cine.Pass
 
-Plataforma web para criação de sessões de cinema, gerenciamento de assentos e compra/validação de ingressos. O projeto foi desenvolvido como um MVP full stack, com áreas diferentes para clientes e organizadores.
+Plataforma web para criação de sessões de cinema, gerenciamento de assentos e compra/validação de ingressos. O projeto foi desenvolvido como um MVP full stack, com áreas diferentes para clientes, organizadores e portaria.
+
+| Modo claro | Modo escuro |
+| --- | --- |
+| ![Catálogo no modo claro, com letreiro azul sobre creme e fileira 3D de cartazes](docs/img/catalogo-claro.webp) | ![Catálogo no modo escuro, com letreiro prateado sobre preto e fileira 3D de cartazes](docs/img/catalogo-escuro.webp) |
 
 ## Índice
 
@@ -20,7 +24,10 @@ Plataforma web para criação de sessões de cinema, gerenciamento de assentos e
 - [Boas práticas demonstradas](#boas-práticas-demonstradas)
 - [Estado do MVP](#estado-do-mvp)
 - [O que pretendo adicionar no futuro](#o-que-pretendo-adicionar-no-futuro)
+- [Desenvolvimento, CI e publicação](#desenvolvimento-ci-e-publicação)
 - [Licença](#licença)
+
+O visual, os temas e as animações estão em [docs/frontend.md](docs/frontend.md).
 
 ## Visão geral
 
@@ -30,9 +37,9 @@ O Cine.Pass permite que:
 - clientes escolham um ou mais assentos e confirmem a compra;
 - clientes visualizem seus ingressos e QR Codes;
 - organizadores consultem filmes em cartaz do TMDB;
-- organizadores criem, editem e removam sessões;
+- organizadores criem, editem e cancelem sessões;
 - organizadores acompanhem seus eventos;
-- organizadores validem ingressos por código manual;
+- organizadores e contas de portaria validem ingressos pela câmera ou por código manual;
 - o sistema controle assentos disponíveis, reservados temporariamente e vendidos.
 
 A compra não possui integração de pagamento neste MVP. Ao confirmar, o sistema reserva os assentos, cria os ingressos e informa o sucesso da operação.
@@ -43,7 +50,7 @@ A aplicação está disponível em ambiente de produção:
 
 - **Frontend (Web):** [Cine.Pass na Vercel](https://event-ticket-platform-flax.vercel.app)
 - **Backend (API & Documentação Swagger):** [Documentação OpenAPI no Render](https://cinepass-api.onrender.com/docs)
-- **Healthcheck da API:** [Status do Serviço](https://cinepass-api.onrender.com/health)
+- **Healthcheck da API:** [Status do Serviço](https://cinepass-api.onrender.com/health) e [conexão com o banco](https://cinepass-api.onrender.com/ready)
 
 > **Nota:** Em decorrência do plano gratuito de hospedagem do backend no Render, a instância pode entrar em repouso após períodos de inatividade. A primeira requisição pode levar aproximadamente 45 segundos para inicializar o contêiner (*cold start*).
 
@@ -68,8 +75,11 @@ A aplicação está disponível em ambiente de produção:
 - Vite
 - React Router
 - Material UI
+- Three.js na fileira 3D de cartazes
+- jsQR para ler ingressos pela câmera e qrcode.react para gerá-los
 - CSS responsivo
 - Oxlint
+- Playwright
 
 ### Infraestrutura
 
@@ -77,6 +87,8 @@ A aplicação está disponível em ambiente de produção:
 - Docker Compose
 - Volumes persistentes para o MySQL
 - Healthchecks para banco e API
+- GitHub Actions para CI e verificação do deploy
+- Vercel (frontend) e Render (API)
 
 ## Funcionalidades implementadas
 
@@ -94,11 +106,13 @@ A aplicação está disponível em ambiente de produção:
 
 - Catálogo de sessões publicadas.
 - Busca por filme ou local.
-- Banner com sessão em destaque.
+- Letreiro com fileira 3D de cartazes, que abre a compra ao clicar. Mostra as 15 primeiras sessões.
+- Lista completa das sessões abaixo da fileira.
+- Cartaz desenhado para sessões sem imagem.
 - Visualização do grid de assentos.
 - Seleção de múltiplos assentos.
 - Reserva temporária dos assentos.
-- Confirmação de compra sem pagamento simulado.
+- Confirmação de compra sem pagamento.
 - Consulta dos próprios ingressos.
 - QR Code individual para cada ingresso.
 - Cópia do código do ingresso.
@@ -111,9 +125,18 @@ A aplicação está disponível em ambiente de produção:
 - Listagem das sessões próprias.
 - Busca de sessões.
 - Edição de dados da sessão.
-- Exclusão de sessões.
-- Validação manual de ingressos.
+- Cancelamento de sessões, com o histórico preservado.
 - Leitura de QR Code pela câmera ou validação manual por código.
+
+### Portaria
+
+- Conta dedicada, criada pela operação, que valida ingressos só das sessões vinculadas a ela. Veja [Contas de portaria](#contas-de-portaria).
+
+### Aparência e acessibilidade
+
+- Modos claro e escuro. Sem escolha salva, vale a preferência do sistema.
+- Animações reduzidas quando o sistema pede menos movimento e vidro opaco quando pede menos transparência.
+- Navegação por teclado, inclusive na galeria.
 
 ## Pré-requisitos
 
@@ -125,7 +148,7 @@ Para executar com Docker:
 Para executar sem Docker:
 
 - Python 3.12 ou superior;
-- Node.js 22 ou superior;
+- Node.js 22.12 ou superior (o CI usa o 24);
 - MySQL 8;
 - npm.
 
@@ -146,9 +169,19 @@ DB_USER=devuser
 DB_PASSWORD=devpassword
 DB_NAME=cinema_db
 TMDB_API_KEY=sua-chave-do-tmdb
-JWT_SECRET_KEY=uma-chave-secreta-longa
+JWT_SECRET_KEY=cole-aqui-a-chave-gerada
 VITE_API_URL=http://localhost:8000
 ```
+
+A API não inicia com o valor de exemplo de `JWT_SECRET_KEY` nem com uma chave de menos de 32 bytes. Gere a sua com:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Sem `TMDB_API_KEY`, o catálogo de filmes do organizador não carrega. O restante funciona.
+
+O arquivo [.env.example](.env.example) traz também as opções de CORS, fuso e conexão TLS com o banco. Fora do Docker, o Vite lê variáveis `VITE_*` de `frontend/.env`, não do `.env` da raiz. Só é preciso criar esse arquivo se a API não estiver em `http://localhost:8000`.
 
 Não versionar o arquivo `.env`. As chaves e senhas devem permanecer apenas no ambiente local ou no gerenciador de secrets da infraestrutura.
 
@@ -256,12 +289,14 @@ npm run dev
 npm run build
 npm run lint
 npm run preview
+npm run test:e2e
 ```
 
 - `dev`: inicia o servidor de desenvolvimento;
 - `build`: executa o TypeScript e gera a versão de produção;
 - `lint`: verifica padrões e possíveis problemas no código;
-- `preview`: serve o build localmente.
+- `preview`: serve o build localmente;
+- `test:e2e`: roda os testes Playwright, que exigem o [banco descartável](#migrações-testes-e-integridade).
 
 ## Rotas principais da API
 
@@ -299,6 +334,22 @@ npm run preview
 | GET | `/tickets/share/{ticket_code}` | Consulta dados compartilháveis |
 | POST | `/tickets/validate` | Valida um ingresso |
 
+### Pedidos simulados
+
+Respondem 404 fora do [checkout simulado local](#checkout-simulado-local).
+
+| Método | Rota | Finalidade |
+| --- | --- | --- |
+| POST | `/simulated-orders` | Cria um pedido de teste |
+| POST | `/simulated-orders/{order_id}/simulate` | Simula aprovação ou recusa |
+
+### Estado do serviço
+
+| Método | Rota | Finalidade |
+| --- | --- | --- |
+| GET | `/health` | Confirma que o processo está no ar |
+| GET | `/ready` | Testa o banco e informa a revisão publicada |
+
 ### TMDB
 
 | Método | Rota | Finalidade |
@@ -318,7 +369,7 @@ A documentação interativa completa fica disponível em `/docs` quando a API es
 6. O assento muda para `SOLD` e um ingresso com QR Code é criado.
 7. Em caso de falha, as reservas temporárias ainda não finalizadas são liberadas.
 
-Os estados de assento são `AVAILABLE`, `HELD` e `SOLD`. Reservas temporárias expiram após o período configurado no backend.
+Os estados de assento são `AVAILABLE`, `HELD` e `SOLD`. Reservas temporárias expiram após 10 minutos.
 Cada cliente pode manter até seis reservas ativas por sessão. Se uma reserva ou o preço mudar, a compra inteira é recusada. Se a confirmação não chegar por falha de comunicação, consulte Meus Ingressos antes de tentar novamente.
 
 ## Organização do projeto
@@ -333,18 +384,28 @@ Cada cliente pode manter até seis reservas ativas por sessão. Se uma reserva o
 │   │   ├── services/         # regras de negócio
 │   │   ├── repository/       # acesso ao banco
 │   │   └── models/           # modelos de domínio
+│   ├── tests/                # testes da API e das migrações
 │   ├── db.py
 │   ├── main.py
+│   ├── manage_gatekeeper.py  # contas de portaria
+│   ├── migrate.py            # migrações do banco
 │   ├── seed.py
 │   ├── schemas.sql
 │   └── Dockerfile
 ├── frontend/
 │   ├── app/                  # roteamento
-│   ├── contexts/             # estado de autenticação
+│   ├── components/           # fileira 3D, cartazes, animações, vidro e botão de tema
+│   ├── contexts/             # autenticação e modo claro/escuro
+│   ├── e2e/                  # testes Playwright
 │   ├── layouts/              # estrutura compartilhada da aplicação
 │   ├── pages/                # telas de cliente, organizador e autenticação
-│   ├── src/                  # entrada do React e estilos globais
+│   ├── src/                  # entrada do React, tokens.js e estilos globais
+│   ├── vercel.json           # entrega as rotas do React na Vercel
 │   └── Dockerfile
+├── docs/                     # documentação do frontend e imagens
+├── scripts/                  # verificação do deploy
+├── .github/workflows/        # CI e verificação de produção
+├── AGENTS.md                 # regras para agentes de código
 ├── docker-compose.yml
 ├── .dockerignore
 ├── .env.example
@@ -359,7 +420,7 @@ Cada cliente pode manter até seis reservas ativas por sessão. Se uma reserva o
 - contratos tipados no frontend com TypeScript;
 - validação de dados no backend com Pydantic;
 - autenticação baseada em JWT;
-- autorização por função, distinguindo cliente e organizador;
+- autorização por função, distinguindo cliente, organizador e portaria;
 - proteção de operações sensíveis no servidor, sem confiar apenas no frontend;
 - tratamento de estados de carregamento, erro e sucesso na interface;
 - controle de concorrência básico para reserva de assentos com atualização condicional;
@@ -369,13 +430,15 @@ Cada cliente pode manter até seis reservas ativas por sessão. Se uma reserva o
 - CORS configurado para os ambientes locais;
 - interface responsiva e componentes reutilizáveis do Material UI;
 - documentação automática da API com OpenAPI/Swagger;
-- build e lint automatizados no frontend;
+- lint, build, auditorias e testes automatizados no CI;
 - ambiente reproduzível com Docker Compose;
 - commits e alterações mantidos em escopo funcional, evitando misturar responsabilidades.
 
 ## Estado do MVP
 
 O projeto está em fase de MVP funcional. O fluxo principal de autenticação, criação de sessões, assentos, compra e validação de ingressos está implementado.
+
+Limites conhecidos: a API ainda aceita a compra de uma sessão que já começou e não limita tentativas de login (veja [Sessões e proteção de login](#sessões-e-proteção-de-login)).
 
 ### Checkout simulado local
 
@@ -388,17 +451,14 @@ Ao selecionar os assentos, crie um pedido de teste. O pedido fica **pendente** a
 - Compartilhamento e envio de comprovantes de ingresso via e-mail;
 - Visualização de catálogo e sessões em formato de calendário interativo para o cliente.
 
-## Licença
-
-Este projeto está licenciado sob a [Licença MIT](LICENSE).
-
 ## Desenvolvimento, CI e publicação
 
 Abra um pull request para `main`. O CI roda lint, build, auditorias npm/Python, testes de API e testes Playwright
 em Chromium. Os testes usam um MySQL descartável e verificam autenticação,
 catálogo, migração de dados antigos, reservas, compra, validação, ajuste de
 capacidade e cancelamento. A navegação móvel e o histórico do comprador também
-são exercitados no navegador.
+são exercitados no navegador, assim como a fileira 3D, o modo escuro e o
+movimento reduzido.
 As auditorias também rodam semanalmente. O merge em `main` exige autorização
 explícita do André.
 
@@ -476,6 +536,7 @@ incrementais ficam em `backend/migrate.py`. A versão 2 cria
 `events.cancelled_at` como coluna opcional e preserva os registros existentes.
 A migração é repetível e usa um bloqueio por banco para coordenar inicializações.
 Na versão 3, `tickets.price_paid` guarda o preço no momento da emissão. Ingressos anteriores permanecem com valor desconhecido (`NULL`), pois o preço histórico não pode ser recuperado com segurança.
+A versão 4 cria `event_gatekeepers`, que vincula contas de portaria às sessões, e a versão 5 cria `simulated_orders`, usada só pelo checkout simulado.
 
 No banco **descartável** `cinepass_test` em `127.0.0.1`, configure `DB_PORT`,
 `DB_USER`, `DB_PASSWORD` e `JWT_SECRET_KEY` e use a mesma preparação do workflow
@@ -495,13 +556,6 @@ Falhas 5xx geram registros JSON com rota, método, status e tipo do erro.
 Os registros da aplicação usam o modelo da rota e omitem corpos, cabeçalhos
 e valores de parâmetros.
 
-### Composição de autenticação
+## Licença
 
-O vídeo e o quadro estático são servidos localmente. Para editar, use
-`frontend/motion/cinema/index.html` e, a partir desse diretório, rode:
-
-```sh
-npx --yes hyperframes@0.10.45 check --json
-npx --yes hyperframes@0.10.45 render --fps 24 --quality standard -o ../../public/motion/cinema.mp4
-ffmpeg -ss 2 -i ../../public/motion/cinema.mp4 -frames:v 1 ../../public/motion/cinema.webp
-```
+Este projeto está licenciado sob a [Licença MIT](LICENSE).
