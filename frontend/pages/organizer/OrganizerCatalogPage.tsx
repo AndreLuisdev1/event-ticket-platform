@@ -153,7 +153,7 @@ export default function OrganizerCatalogPage() {
   return (
     <section className="organizer-catalog">
       {!isSearching && movies.length > 0 && (
-        <PosterRow items={movies.map((movie) => ({ id: movie.tmdb_id, title: movie.title, posterUrl: movie.poster_url }))}
+        <PosterRow covered={selectedMovie !== null} items={movies.map((movie) => ({ id: movie.tmdb_id, title: movie.title, posterUrl: movie.poster_url }))}
                     onSelect={(id, origin) => { const movie = movies.find((item) => item.tmdb_id === id); if (movie) openEventDialog(movie, origin); }}>
           {(index, open) => {
             const movie = movies[index];

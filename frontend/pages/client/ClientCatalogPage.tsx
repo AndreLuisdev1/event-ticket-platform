@@ -301,7 +301,7 @@ export default function ClientCatalogPage() {
     <section className="client-catalog">
       {!isLoading && events.length > 0 && (
         <PosterRow items={events.map((event) => ({ id: event.id, title: event.title, posterUrl: event.poster_url }))}
-                    onSelect={handleSelectEvent}>
+                    onSelect={handleSelectEvent} covered={selectedEvent !== null}>
           {(index, open) => {
             const event = events[index];
             return (

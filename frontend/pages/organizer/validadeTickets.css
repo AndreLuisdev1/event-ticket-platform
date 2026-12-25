@@ -99,19 +99,28 @@
   justify-content: center;
 }
 
+/* A caixa tem a altura da mira, então a porcentagem do translateY vale a altura dela. */
 .scanner-laser-line {
   position: absolute;
-  width: 100%;
+  inset: 0;
+  transform: translateY(50%);
+}
+
+.scanner-laser-line::before {
+  display: block;
   height: 2px;
   background: linear-gradient(90deg, transparent, var(--color-primary), var(--color-primary), transparent);
   box-shadow: 0 0 12px var(--color-primary);
-  animation: scanLaser 2.2s infinite ease-in-out;
+  content: '';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scanner-laser-line { animation: scanLaser 2.2s infinite ease-in-out; }
 }
 
 @keyframes scanLaser {
-  0% { top: 5%; opacity: 0.2; }
-  50% { top: 95%; opacity: 1; }
-  100% { top: 5%; opacity: 0.2; }
+  0%, 100% { opacity: 0.2; transform: translateY(5%); }
+  50% { opacity: 1; transform: translateY(95%); }
 }
 
 .scanner-off-placeholder {
@@ -195,12 +204,13 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  animation: fadeIn 0.25s ease-out;
+  animation: fadeIn 0.25s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: scale(0.97); }
-  to { opacity: 1; transform: scale(1); }
+@keyframes fadeIn { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } }
 }
 
 .result-valid {
