@@ -27,6 +27,8 @@ export const colors = {
   dangerSurface: '#fbe3dd',
 
   shadow: '#5b3d1a',
+  // Reflexo do liquid glass: branco em qualquer paleta.
+  shine: '#ffffff',
 
   // Cartazes sem imagem
   posterPink: '#f4a3b5',

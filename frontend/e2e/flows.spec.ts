@@ -328,3 +328,27 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     }
   });
 }
+
+test('liquid glass refrata o cabeçalho e a janela, e limpa o filtro ao fechar', async ({ page }) => {
+  const session = {
+    id: 1, title: 'Sessão de vidro', description: null, date: new Date(Date.now() + 86400000).toISOString(),
+    location: 'Sala Vidro', price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+  };
+  await page.route('**/events', (route) => route.fulfill({ json: [session] }));
+  await page.route('**/events/1/seats', (route) => route.fulfill({ json: [] }));
+  await signIn(page, buyer);
+
+  const refracted = /url\("?#liquid-glass-\d+/;
+  await expect(page.locator('.app-header')).toHaveAttribute('style', /liquid-glass-\d+/);
+  const filters = page.locator('filter[id^="liquid-glass-"]');
+  await expect(page.locator('.event-card')).toHaveCount(1);
+  const before = await filters.count();
+
+  await page.locator('.event-card').getByRole('button', { name: 'Garantir Ingresso' }).click();
+  const paper = page.getByRole('dialog');
+  await expect.poll(() => paper.evaluate((element) => element.style.backdropFilter)).toMatch(refracted);
+  await expect(filters).toHaveCount(before + 1);
+  await page.keyboard.press('Escape');
+  await expect(paper).toHaveCount(0);
+  await expect(filters).toHaveCount(before);
+});
