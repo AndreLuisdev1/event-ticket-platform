@@ -56,11 +56,12 @@ No preço, os dígitos entram pela direita, como nos apps de banco: `2050` vira 
 
 ## Fileira 3D
 
-- A fileira tem 32 cartazes e mostra até 15 filmes, repetidos para preencher o espaço. A lista abaixo traz todos.
+- A fileira tem 32 cartazes e mostra até 15 filmes com cartaz, repetidos para preencher o espaço. A lista abaixo traz todos.
 - Só a ficha abre um filme: ela inteira recebe o clique, e os cartazes não. As setas da ficha trocam o filme.
 - Os cartazes perto do ponteiro sobem em onda, e o filme muda quando o ponteiro para em um cartaz. A caminho da ficha, o destaque não muda. Sem interação, um passeio troca o destaque a cada 4 segundos. Ele para com o botão de pausa, com o ponteiro ou o foco na ficha e com a janela de compra aberta.
 - As telas de login e cadastro usam a mesma fileira como decoração, com uma vitrine fixa de 15 cartazes do TMDB (`pages/auth/AuthHero.tsx`).
-- Um filme sem imagem, ou com imagem que não carrega, ganha um cartaz desenhado. O mesmo título sempre recebe o mesmo desenho.
+- Filme sem imagem, ou com imagem que não carrega, fica fora da fileira e continua na lista. Se nenhum tiver cartaz, a fileira não aparece.
+- Na lista, o filme sem imagem ganha um cartaz desenhado. Na fileira, o desenho só cobre a espera; no login, ele também fica se nenhuma imagem carregar. O mesmo título sempre recebe o mesmo desenho.
 - Sem WebGL, o letreiro, os botões e a lista continuam funcionando.
 
 ### Desempenho

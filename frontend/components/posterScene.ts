@@ -9,6 +9,8 @@ type Options = {
   reducedMotion: boolean;
   /** O filme em destaque mudou por causa do ponteiro ou do passeio. */
   onFront: (item: number) => void;
+  /** Avisa uma vez, com todas as respostas em mãos, quais imagens não carregaram. */
+  onMissing: (urls: string[]) => void;
 };
 
 const slots = 32;
@@ -26,7 +28,7 @@ const tourPause = 4000;
 const slowFrame = 24;
 const slowLimit = 20;
 
-export function createPosterScene(host: HTMLElement, { items, reducedMotion, onFront }: Options) {
+export function createPosterScene(host: HTMLElement, { items, reducedMotion, onFront, onMissing }: Options) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   let ratio = Math.min(window.devicePixelRatio, 2);
   renderer.setPixelRatio(ratio);
@@ -78,6 +80,8 @@ export function createPosterScene(host: HTMLElement, { items, reducedMotion, onF
   blankPixel.width = blankPixel.height = 1;
   const blank = toTexture(blankPixel);
 
+  const missing: string[] = [];
+  const arrivals: Promise<void>[] = [];
   const looks = items.map((item) => {
     const cover = new THREE.MeshPhysicalMaterial({ map: blank, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.35 });
     const edge = new THREE.MeshStandardMaterial({ roughness: 0.55 });
@@ -94,16 +98,18 @@ export function createPosterScene(host: HTMLElement, { items, reducedMotion, onF
       drawCover(canvas, item.title);
       wear(canvas);
     });
-    if (item.posterUrl) {
-      // createImageBitmap decodifica fora da thread principal. Sem CORS ou fora do ar, fica o cartaz desenhado.
-      void fetch(item.posterUrl)
+    const { posterUrl } = item;
+    if (posterUrl) {
+      // createImageBitmap decodifica fora da thread principal. O cartaz desenhado só cobre a espera.
+      arrivals.push(fetch(posterUrl)
         .then((response) => response.ok ? response.blob() : Promise.reject(new Error(response.statusText)))
         .then(createImageBitmap)
         .then((image) => { if (!disposed) wear(image); })
-        .catch(() => undefined);
+        .catch(() => { missing.push(posterUrl); }));
     }
     return { cover, edge };
   });
+  void Promise.all(arrivals).then(() => { if (!disposed && missing.length) onMissing(missing); });
 
   // Um desenho para as laterais e um para a capa, em vez de um por face; as costas nunca aparecem.
   const geometry = new THREE.BoxGeometry(1, 1.5, 0.12);
