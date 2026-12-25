@@ -206,12 +206,16 @@ test('lê QR pela câmera e mantém validação manual', async ({ page, request,
           context.fillStyle = 'white'; context.fillRect(0, 0, 400, 400);
           const stream = canvas.captureStream(0);
           const [track] = stream.getVideoTracks() as CanvasCaptureMediaStreamTrack[];
+          let tick = 0;
           const frames = setInterval(() => {
             if (track.readyState === 'ended') {
               clearInterval(frames);
               return;
             }
-            context.drawImage(image, 40, 40, 320, 320);
+            // A câmera real se move; parado em 320px, o jsQR não lê cerca de 1 em 8 códigos.
+            const size = [280, 300, 340][tick++ % 3];
+            context.fillRect(0, 0, 400, 400);
+            context.drawImage(image, (400 - size) / 2, (400 - size) / 2, size, size);
             track.requestFrame();
           }, 100);
           return stream;
