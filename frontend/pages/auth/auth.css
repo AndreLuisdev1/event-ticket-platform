@@ -12,6 +12,8 @@
   .auth-hero .row-wordmark { top: 12%; right: calc(440px + clamp(24px, 6vw, 110px)); }
 }
 
+.auth-credit { position: absolute; bottom: 16px; left: var(--page-gap); margin: 0; color: var(--color-text-muted); font-size: 0.8rem; }
+
 .auth-form-panel { position: relative; z-index: 3; width: min(440px, 100%); padding: 40px 36px; border-radius: 32px; }
 .auth-form-panel .mode-switch { position: absolute; top: 28px; right: 32px; }
 
@@ -28,6 +30,7 @@
   /* Os 32px a mais ficam por baixo do formulário, que sobe sobre a fileira. */
   .auth-hero { position: relative; height: calc(38svh + 32px); min-height: 292px; }
   .auth-hero .poster-row { min-height: 0; }
+  .auth-credit { display: none; }
   .auth-form-panel { width: 100%; margin-top: -32px; padding: 32px 24px 44px; border-radius: 32px 32px 0 0; }
 }
 

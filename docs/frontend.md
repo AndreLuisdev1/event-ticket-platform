@@ -45,7 +45,7 @@ No Chromium, as bordas da ficha, das janelas e do formulário de entrada também
 
 - A fileira tem 32 cartazes e mostra até 15 filmes, repetidos para preencher o espaço. A lista abaixo traz todos.
 - Os cartazes perto do ponteiro sobem em onda. Sem interação, um passeio troca o destaque a cada 4 segundos. Ele para com o botão de pausa, com o ponteiro ou o foco na ficha e com a janela de compra aberta.
-- As telas de login e cadastro usam a mesma fileira como decoração.
+- As telas de login e cadastro usam a mesma fileira como decoração, com uma vitrine fixa de 15 cartazes do TMDB (`pages/auth/AuthHero.tsx`).
 - Um filme sem imagem, ou com imagem que não carrega, ganha um cartaz desenhado. O mesmo título sempre recebe o mesmo desenho.
 - Sem WebGL, o letreiro, os botões e a lista continuam funcionando.
 
