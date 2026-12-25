@@ -27,7 +27,7 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import { useAuth } from '../../contexts/AuthContext';
 import { growFrom } from '../../components/motion';
-import { HallTitle, Poster, PosterHall } from '../../components/PosterHall';
+import { HallTitle, Poster, PosterRow } from '../../components/PosterRow';
 import { apiFetch } from '../../src/api';
 import './organizerCatalog.css';
 
@@ -153,29 +153,28 @@ export default function OrganizerCatalogPage() {
   return (
     <section className="organizer-catalog">
       {!isSearching && movies.length > 0 && (
-        <PosterHall items={movies.map((movie) => ({ id: movie.tmdb_id, title: movie.title, posterUrl: movie.poster_url, note: movie.release_date?.slice(0, 4) ?? 'Estreia' }))}
+        <PosterRow items={movies.map((movie) => ({ id: movie.tmdb_id, title: movie.title, posterUrl: movie.poster_url }))}
                     onSelect={(id, origin) => { const movie = movies.find((item) => item.tmdb_id === id); if (movie) openEventDialog(movie, origin); }}>
-          {(index) => {
+          {(index, open) => {
             const movie = movies[index];
             return (
               <>
-                <p className="hall-kicker">Em cartaz para programar</p>
                 <HallTitle key={movie.tmdb_id} title={movie.title} />
-                <div className="hall-details">
+                <div className="row-details">
                   <span>{movie.release_date?.slice(0, 4) ?? 'Estreia'}</span>
                   <span>Nota {movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A'}</span>
-                  <Button variant="contained" startIcon={<AddIcon />} onClick={(click) => openEventDialog(movie, click.currentTarget.closest('.hall')!.querySelector('.hall-poster-front'))}>Criar Evento</Button>
                 </div>
+                <Button variant="contained" startIcon={<AddIcon />} onClick={open}>Criar Evento</Button>
               </>
             );
           }}
-        </PosterHall>
+        </PosterRow>
       )}
 
       <div className="catalog-subhead" id="lista">
         <div>
           <h2 className="catalog-grid-title">{isSearching ? 'Resultados da Busca' : 'Catálogo em Cartaz'}</h2>
-          <span className="catalog-count">{movies.length} TÍTULOS DISPONÍVEIS</span>
+          <span className="catalog-count">{movies.length} títulos disponíveis</span>
         </div>
 
         <Stack component="form" className="catalog-search-form" direction="row" onSubmit={handleSearch}>
@@ -227,7 +226,6 @@ export default function OrganizerCatalogPage() {
           <form onSubmit={handleCreateEvent}>
             <DialogTitle className="event-dialog-title">
               <div>
-                <span className="event-dialog-kicker">Novo Evento</span>
                 <h2>Configurar Sessão</h2>
               </div>
               <IconButton aria-label="Fechar" className="event-dialog-close" onClick={closeEventDialog} disabled={isCreatingEvent}>

@@ -25,8 +25,7 @@
 .tickets-title {
   margin: 0 0 12px !important;
   color: var(--color-text) !important;
-  font: 400 clamp(2.4rem, 5vw, 4.2rem)/1.3 var(--font-display) !important;
-  text-transform: uppercase;
+  font: 400 clamp(2.4rem, 5vw, 4.2rem)/1.1 var(--font-display) !important;
 }
 
 .tickets-subtitle {
@@ -36,14 +35,12 @@
 }
 
 .tickets-count-badge {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-size: 0.8rem;
   color: var(--color-text-muted);
   background: color-mix(in srgb, var(--color-primary) 14%, transparent);
   padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
-  text-transform: uppercase;
   font-weight: 600;
 }
 
@@ -51,8 +48,8 @@
   LISTAGEM DE INGRESSOS (GRID DE TICKET PASSES)
   ============================================================================ */
 .tickets-grid {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 600px), 1fr));
   gap: 20px;
 }
 
@@ -68,7 +65,7 @@
 
 .ticket-card:hover {
   transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
 }
 
 /* ============================================================================
@@ -102,10 +99,8 @@
 }
 
 .ticket-status-badge {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   padding: 4px 10px;
   border-radius: 999px;
   display: inline-flex;
@@ -156,11 +151,9 @@
 }
 
 .ticket-meta-label {
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   margin-bottom: 4px;
 }
 
@@ -175,7 +168,7 @@
 
 .ticket-meta-value svg {
   font-size: 1rem;
-  color: var(--color-accent);
+  color: var(--color-primary);
 }
 
 /* ============================================================================
@@ -255,24 +248,24 @@
 }
 
 .ticket-stub-instruction {
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   color: var(--color-text-muted);
   margin-top: 10px;
   margin-bottom: 12px;
 }
 
 .ticket-copy-btn {
-  font-size: 0.72rem !important;
-  color: var(--color-accent) !important;
-  border-color: color-mix(in srgb, var(--color-accent) 30%, transparent) !important;
+  font-size: 0.8rem !important;
+  color: var(--color-primary) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 30%, transparent) !important;
   text-transform: none !important;
   border-radius: 99px !important;
   padding: 4px 10px !important;
 }
 
 .ticket-copy-btn:hover {
-  border-color: var(--color-accent) !important;
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent) !important;
+  border-color: var(--color-primary) !important;
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent) !important;
 }
 
 /* ============================================================================
@@ -280,7 +273,7 @@
   ============================================================================ */
 .qr-dialog-paper {
   background: var(--color-surface) !important;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent) !important;
   border-radius: 20px !important;
   text-align: center;
   color: var(--color-text);
@@ -328,8 +321,7 @@
 .qr-dialog-code {
   font-family: var(--font-mono);
   font-size: 0.95rem;
-  color: var(--color-accent);
-  letter-spacing: 0.08em;
+  color: var(--color-primary);
   margin-bottom: 6px;
 }
 
@@ -389,7 +381,7 @@
 }
 
 .tickets-loading .MuiCircularProgress-root {
-  color: var(--color-accent);
+  color: var(--color-primary);
 }
 
 /* ============================================================================

@@ -1,57 +1,33 @@
-.auth-page { min-height: 100vh; }
+.auth-page { min-height: 100svh; }
 
-/* A galeria ocupa a tela toda e o formulário flutua sobre ela, em vidro. */
-.auth-layout {
-  position: relative;
-  display: flex;
-  justify-content: flex-end;
-  min-height: 100vh;
-  padding: 16px;
-}
+/* O letreiro ocupa a tela toda e o formulário flutua sobre a fileira, em vidro. */
+.auth-layout { position: relative; display: flex; align-items: center; justify-content: flex-end; min-height: 100svh; padding: 24px clamp(24px, 6vw, 110px); }
 
 .auth-hero { position: absolute; inset: 0; overflow: hidden; }
-.auth-hero .hall { height: 100%; min-height: 0; }
+.auth-hero .poster-row { height: 100%; max-height: none; }
 
-.auth-brand {
-  position: absolute;
-  bottom: 24px;
-  left: var(--page-gap);
-  margin: 0;
-  font: 400 clamp(3.4rem, 11vw, 11rem)/1.05 var(--font-display);
-  text-transform: uppercase;
+@media (min-width: 861px) {
+  /* O letreiro cabe inteiro ao lado do formulário. */
+  .auth-hero .poster-row { --letters: min(36svh, 14vw); }
+  .auth-hero .row-wordmark { top: 12%; right: calc(440px + clamp(24px, 6vw, 110px)); }
 }
 
-.auth-form-panel {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: min(480px, 100%);
-  padding: 48px 44px;
-  border-radius: 32px;
-}
+.auth-form-panel { position: relative; z-index: 3; width: min(440px, 100%); padding: 40px 36px; border-radius: 32px; }
+.auth-form-panel .mode-switch { position: absolute; top: 28px; right: 32px; }
 
-.auth-form-panel .mode-switch { position: absolute; top: 20px; right: 24px; }
-
-.auth-form-content { width: 100%; }
-
-.auth-form-content h1 {
-  margin: 0 0 10px;
-  font: 400 clamp(2.8rem, 5vw, 4rem)/1.05 var(--font-display);
-  text-transform: uppercase;
-}
-
-.auth-subtitle { margin: 0 0 30px; color: var(--color-text-muted); font-size: 14px; line-height: 1.5; }
+.auth-form-content h1 { margin: 0 0 8px; font: 400 clamp(2.4rem, 4vw, 3.2rem)/1.1 var(--font-display); }
+.auth-subtitle { margin: 0 0 28px; color: var(--color-text-muted); font-size: 0.92rem; line-height: 1.5; }
 .auth-form { display: flex; flex-direction: column; gap: 18px; }
 .auth-form .MuiButton-root { min-height: 52px; }
 .auth-register-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.auth-footer { margin: 24px 0 0; color: var(--color-text-muted); font-size: 13px; text-align: center; }
-.auth-footer a { color: var(--color-accent); font-weight: 700; }
+.auth-footer { margin: 24px 0 0; color: var(--color-text-muted); font-size: 0.88rem; text-align: center; }
+.auth-footer a { color: var(--color-primary); font-weight: 600; }
 
 @media (max-width: 860px) {
   .auth-layout { display: block; padding: 0; }
-  /* Os 32px a mais ficam por baixo do formulário, que sobe sobre a galeria. */
+  /* Os 32px a mais ficam por baixo do formulário, que sobe sobre a fileira. */
   .auth-hero { position: relative; height: calc(38svh + 32px); min-height: 292px; }
-  .auth-brand { bottom: 56px; }
+  .auth-hero .poster-row { min-height: 0; }
   .auth-form-panel { width: 100%; margin-top: -32px; padding: 32px 24px 44px; border-radius: 32px 32px 0 0; }
 }
 

@@ -1,0 +1,164 @@
+/* Letreiro gigante, fileira de cartazes 3D na frente dele e a ficha do filme em destaque. */
+.poster-row {
+  --letters: min(44svh, 22.5vw);
+  position: relative;
+  height: calc(100svh - var(--header-height));
+  min-height: 560px;
+  max-height: 1100px;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.poster-row :is(.row-stage, .row-stage canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.row-stage { z-index: 2; pointer-events: none; }
+.row-anchor { position: absolute; pointer-events: none; }
+
+.row-wordmark {
+  position: absolute;
+  top: calc(41% - var(--letters) * 0.8);
+  right: 0;
+  left: 0;
+  margin: 0;
+  /* O brilho do letreiro: azul esmaltado no claro, prata polida no escuro. */
+  background: linear-gradient(100deg, var(--color-primary) 18%, var(--color-sheen-light) 42%, var(--color-primary) 56%, var(--color-sheen-dark) 82%);
+  background-clip: text;
+  color: transparent;
+  font: 400 var(--letters)/1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.row-links {
+  position: absolute;
+  z-index: 1;
+  top: 46%;
+  right: var(--page-gap);
+  left: var(--page-gap);
+  display: flex;
+  justify-content: flex-end;
+  gap: clamp(16px, 2.1vw, 36px);
+}
+
+.row-links :is(button, a) {
+  overflow: hidden;
+  max-width: 17ch;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: 500 0.82rem/1.4 var(--font-body);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.row-links button[aria-current] { color: var(--color-accent); }
+.row-links a { flex-shrink: 0; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Ficha do filme em destaque */
+.row-panel {
+  position: absolute;
+  z-index: 3;
+  bottom: 28px;
+  left: var(--page-gap);
+  width: min(440px, 100% - var(--page-gap) * 2);
+  padding: 24px 26px;
+  border-radius: 28px;
+}
+
+.row-title {
+  overflow: hidden;
+  margin: 0 0 10px;
+  font: 400 clamp(1.8rem, 2.7vw, 2.7rem)/1.14 var(--font-display);
+  text-wrap: balance;
+}
+
+.row-title span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.row-title b { font-weight: inherit; }
+.row-title b[data-mixed] { position: relative; color: transparent; }
+.row-title b[data-mixed]::after { position: absolute; left: 0; color: var(--color-text); content: attr(data-mixed); }
+
+.row-details { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 0.88rem; }
+.row-details strong { color: var(--color-accent); font-weight: 600; }
+.row-panel > .MuiButton-root { min-height: 44px; margin-top: 16px; }
+
+.row-controls { position: absolute; right: 26px; bottom: 24px; display: flex; gap: 8px; }
+
+.row-controls button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.row-controls svg { font-size: 1.1rem; }
+
+@media (max-width: 899px) {
+  .poster-row { --letters: 23.5vw; height: calc(100svh - var(--header-height)); max-height: 820px; }
+  .row-wordmark { top: 3%; }
+  .row-links { top: calc(3% + var(--letters) * 1.1); flex-wrap: wrap; justify-content: center; gap: 0 18px; }
+  .row-panel { bottom: 16px; padding: 20px; }
+  .row-controls { right: 20px; bottom: 20px; }
+}
+
+@media (max-width: 370px) {
+  .row-controls { position: static; margin-top: 12px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row-wordmark { animation: wordmark-in 1.4s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .row-links { animation: links-in 0.9s 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .row-panel { animation: links-in 0.9s 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes wordmark-in { from { opacity: 0; transform: translateY(4vh); filter: blur(14px); } }
+  @keyframes links-in { from { opacity: 0; transform: translateY(1.2vh); } }
+}
+
+/* Cartaz fora da cena 3D */
+.poster { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Cartões da lista: cartaz e dados na mesma placa de vidro. */
+.event-card, .movie-card { display: flex; flex-direction: column; padding: 10px; }
+
+.event-poster-wrap,
+.movie-poster-wrap {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  border-radius: 16px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .poster { transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
+  :is(.event-card, .movie-card):hover .poster { transform: scale(1.04); }
+}
+
+.event-price-badge, .movie-rating-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  color: var(--color-text);
+  font: 600 0.8rem/1.4 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.manage-poster, .dialog-movie-thumb { overflow: hidden; }

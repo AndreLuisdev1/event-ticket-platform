@@ -20,8 +20,22 @@ body {
   font-synthesis: none;
 }
 
+/* Luz difusa atrás do conteúdo, para o vidro ter o que deixar passar. */
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60vw 55vh at 92% 88%, color-mix(in srgb, var(--color-glow-cool) 55%, transparent), transparent 70%),
+    radial-gradient(50vw 50vh at 4% 62%, color-mix(in srgb, var(--color-glow-warm) 55%, transparent), transparent 70%);
+  content: '';
+}
+
+::selection { background: var(--color-primary); color: var(--color-on-primary); }
+input, textarea { caret-color: var(--color-accent); }
+
 :is(a, button):focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
 

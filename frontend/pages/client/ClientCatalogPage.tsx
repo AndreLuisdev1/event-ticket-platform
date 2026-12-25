@@ -21,7 +21,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { dropConfetti, growFrom, readSpots, slideFrom } from '../../components/motion';
 import type { Spots } from '../../components/motion';
-import { HallTitle, Poster, PosterHall } from '../../components/PosterHall';
+import { HallTitle, Poster, PosterRow } from '../../components/PosterRow';
 import { apiFetch } from '../../src/api';
 import './clientCatalog.css';
 
@@ -300,24 +300,23 @@ export default function ClientCatalogPage() {
   return (
     <section className="client-catalog">
       {!isLoading && events.length > 0 && (
-        <PosterHall items={events.map((event) => ({ id: event.id, title: event.title, posterUrl: event.poster_url, note: formatEventDate(event.date) }))}
+        <PosterRow items={events.map((event) => ({ id: event.id, title: event.title, posterUrl: event.poster_url }))}
                     onSelect={handleSelectEvent}>
-          {(index) => {
+          {(index, open) => {
             const event = events[index];
             return (
               <>
-                <p className="hall-kicker">Você está passando por</p>
                 <HallTitle key={event.id} title={event.title} />
-                <div className="hall-details">
+                <div className="row-details">
                   <span>{formatEventDate(event.date)}</span>
                   <span>{event.location}</span>
                   <strong>{formatCurrency(event.price)}</strong>
-                  <Button variant="contained" onClick={(click) => handleSelectEvent(event.id, click.currentTarget.closest('.hall')!.querySelector('.hall-poster-front'))}>Garantir Ingresso</Button>
                 </div>
+                <Button variant="contained" onClick={open}>Garantir Ingresso</Button>
               </>
             );
           }}
-        </PosterHall>
+        </PosterRow>
       )}
 
       {/* ── SUB-CABEÇALHO COM BUSCA E CONTAGEM ── */}
@@ -326,7 +325,7 @@ export default function ClientCatalogPage() {
           <h2 className="catalog-grid-title">Sessões Disponíveis</h2>
           <span className="catalog-count">
             {filteredEvents.length}{' '}
-            {filteredEvents.length === 1 ? 'EVENTO ENCONTRADO' : 'EVENTOS ENCONTRADOS'}
+            {filteredEvents.length === 1 ? 'evento encontrado' : 'eventos encontrados'}
           </span>
         </div>
 
@@ -431,7 +430,6 @@ export default function ClientCatalogPage() {
           <>
             <DialogTitle className="purchase-dialog-title">
               <div>
-                <span className="purchase-dialog-kicker">Comprar ingresso</span>
                 <h2>{selectedEvent.title}</h2>
               </div>
               <IconButton aria-label="Fechar" onClick={closePurchaseDialog} disabled={isBuying}>

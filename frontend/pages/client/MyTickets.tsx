@@ -131,7 +131,7 @@ export default function MyTicketsPage() {
           </p>
         </div>
         <span className="tickets-count-badge">
-          {tickets.length} {tickets.length === 1 ? 'INGRESSO' : 'INGRESSOS'}
+          {tickets.length} {tickets.length === 1 ? 'ingresso' : 'ingressos'}
         </span>
       </div>
 

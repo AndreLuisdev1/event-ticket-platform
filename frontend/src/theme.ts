@@ -5,7 +5,7 @@ const createMode = (mode: keyof typeof palettes, colors = palettes[mode]) => cre
   palette: {
     mode,
     primary: { main: colors.primary, contrastText: colors.onPrimary },
-    secondary: { main: colors.accent },
+    secondary: { main: colors.secondary },
     success: { main: colors.success },
     warning: { main: colors.warning },
     error: { main: colors.danger },
@@ -22,7 +22,7 @@ const createMode = (mode: keyof typeof palettes, colors = palettes[mode]) => cre
       styleOverrides: { root: { borderRadius: 99, paddingInline: 20, whiteSpace: 'nowrap' } },
     },
     MuiOutlinedInput: {
-      styleOverrides: { root: { borderRadius: 12, backgroundColor: 'var(--color-surface)' } },
+      styleOverrides: { root: { borderRadius: 14 } },
     },
   },
 });

@@ -1,38 +1,75 @@
-/* Liquid glass: peças que flutuam sobre o conteúdo. No Chromium, components/liquidGlass.ts
-   soma a refração nas bordas; nos outros navegadores fica o vidro fosco daqui.
+/* Liquid glass, com a receita dos componentes de https://21st.dev/community/components/s/liquid-glass
+   (Liquid Glass Button, de Ali Imam, e Liquid Glass Card, de Kokonut): filete claro em dois cantos,
+   brilho interno e sombra curta. A barra de navegação fica de fora.
    O `:root` na frente vence os fundos definidos no CSS de cada tela. */
-:root :is(.app-header, .hall-controls button, .hall-switch, .event-price-badge, .auth-form-panel,
-          .app-drawer .MuiDrawer-paper, .MuiDialog-root .MuiDialog-paper) {
-  --glass-tint: 52%;
-  --glass-blur: 8px;
+:root {
+  --glass-rim:
+    inset 3px 3px 0.5px -3.5px color-mix(in srgb, var(--color-shine) 95%, transparent),
+    inset -3px -3px 0.5px -3.5px color-mix(in srgb, var(--color-shine) 85%, transparent),
+    inset 1px 1px 1px -0.5px color-mix(in srgb, var(--color-shine) 75%, transparent),
+    inset -1px -1px 1px -0.5px color-mix(in srgb, var(--color-shine) 60%, transparent),
+    inset 0 0 8px 4px color-mix(in srgb, var(--color-shine) 16%, transparent);
+  --glass-line: color-mix(in srgb, var(--color-secondary) 26%, transparent);
+}
+
+/* Placas que flutuam sobre a cena, um cartaz ou a página: desfocam o que está atrás.
+   No Chromium, components/liquidGlass.ts soma a refração nas bordas das maiores. */
+:root :is(.row-panel, .auth-form-panel, .event-price-badge, .movie-rating-badge, .app-drawer .MuiDrawer-paper,
+          .MuiDialog-root .MuiDialog-paper, .MuiSnackbarContent-root) {
+  --glass-tint: 62%;
+  --glass-blur: 10px;
+  border: 1px solid var(--glass-line) !important;
   background: color-mix(in srgb, var(--color-surface) var(--glass-tint), transparent) !important;
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
-  box-shadow:
-    inset 1px 1px 1px color-mix(in srgb, var(--color-shine) 85%, transparent),
-    inset -1px -1px 1px color-mix(in srgb, var(--color-shine) 45%, transparent),
-    inset 0 0 18px color-mix(in srgb, var(--color-shine) 28%, transparent),
-    0 10px 30px color-mix(in srgb, var(--color-shadow) 20%, transparent);
+  color: var(--color-text);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+  box-shadow: var(--glass-rim), 0 18px 44px -12px color-mix(in srgb, var(--color-shadow) 34%, transparent);
 }
 
 /* Onde há texto longo ou formulário, o vidro é mais leitoso. */
-:root :is(.auth-form-panel, .app-drawer .MuiDrawer-paper, .MuiDialog-root .MuiDialog-paper) {
-  --glass-tint: 72%;
-  --glass-blur: 14px;
+:root :is(.auth-form-panel, .app-drawer .MuiDrawer-paper, .MuiDialog-root .MuiDialog-paper) { --glass-tint: 80%; --glass-blur: 16px; }
+:root .app-drawer .MuiDrawer-paper { --glass-tint: 92%; }
+
+/* Placas pousadas no fundo liso: não há o que desfocar, então ficam só o filete e a transparência. */
+:root :is(.event-card, .movie-card, .manage-card, .ticket-card, .scanner-card, .result-card, .history-card,
+          .catalog-empty-state, .tickets-empty-state, .manage-empty-state) {
+  border: 1px solid var(--glass-line) !important;
+  border-radius: 24px !important;
+  background: color-mix(in srgb, var(--color-surface) 58%, transparent) !important;
+  box-shadow: var(--glass-rim), 0 10px 26px -14px color-mix(in srgb, var(--color-shadow) 40%, transparent) !important;
 }
 
-:root .hall-controls button { --glass-tint: 30%; --glass-blur: 2px; }
-:root .hall-controls button:hover { --glass-tint: 85%; color: var(--color-text); }
+/* Controles */
+:root :is(.MuiOutlinedInput-root, .MuiButton-outlined, .MuiButton-text, .row-controls button, .MuiPaginationItem-page,
+          .MuiPaginationItem-previousNext, .tickets-count-badge) {
+  background: color-mix(in srgb, var(--color-surface-raised) 55%, transparent);
+  box-shadow: var(--glass-rim), 0 2px 6px color-mix(in srgb, var(--color-shadow) 14%, transparent);
+}
 
-/* No escuro, texto claro sobre cartaz claro precisa de um vidro mais denso para continuar legível. */
-:root:where([data-theme='dark']) :is(.app-header, .hall-controls button, .hall-switch, .event-price-badge) { --glass-tint: 78%; }
-:root:where([data-theme='dark']) :is(.auth-form-panel, .app-drawer .MuiDrawer-paper, .MuiDialog-root .MuiDialog-paper) { --glass-tint: 84%; }
+:root .row-controls button { border: 1px solid var(--glass-line); }
+
+/* Botão principal: vidro cheio de cor. No escuro, o mesmo degradê vira prata polida. */
+:root .MuiButton-contained:not(.Mui-disabled) {
+  background: linear-gradient(160deg, var(--color-sheen-light), var(--color-primary) 45%, var(--color-sheen-dark)) !important;
+  color: var(--color-on-primary) !important;
+  box-shadow: var(--glass-rim), 0 8px 18px -8px color-mix(in srgb, var(--color-shadow) 60%, transparent) !important;
+}
 
 /* Véu mais claro, para a página continuar aparecendo através da janela. */
-.MuiDialog-root .MuiBackdrop-root { background: color-mix(in srgb, var(--color-shadow) 28%, transparent); }
+.MuiDialog-root .MuiBackdrop-root { background: color-mix(in srgb, var(--color-shadow) 34%, transparent); }
+
+@media (hover: hover) and (pointer: fine) {
+  :root :is(.MuiButton-outlined, .MuiButton-text, .row-controls button):hover { background: var(--color-surface-raised); }
+  :root .MuiButton-contained:hover { filter: brightness(1.08); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root :is(.MuiButton-root, .row-controls button) { transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s ease, filter 0.2s ease; }
+  :root :is(.MuiButton-root, .row-controls button):active { transform: scale(0.97); }
+}
 
 @media (prefers-reduced-transparency: reduce) {
-  :root :is(.app-header, .hall-controls button, .hall-switch, .event-price-badge, .auth-form-panel,
-            .app-drawer .MuiDrawer-paper, .MuiDialog-root .MuiDialog-paper) {
+  :root :is(.row-panel, .auth-form-panel, .event-price-badge, .movie-rating-badge, .app-drawer .MuiDrawer-paper,
+            .MuiDialog-root .MuiDialog-paper, .MuiSnackbarContent-root) {
     --glass-tint: 100%;
     backdrop-filter: none;
   }

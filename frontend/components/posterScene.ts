@@ -1,0 +1,295 @@
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { stageLights } from '../src/tokens.js';
+import { coverFonts, drawCover } from './posterCover';
+
+export type SceneItem = { title: string; posterUrl: string | null };
+
+type Options = {
+  items: SceneItem[];
+  reducedMotion: boolean;
+  /** O filme em destaque mudou por causa do ponteiro ou do passeio. */
+  onFront: (item: number) => void;
+};
+
+const slots = 32;
+/** Posição do primeiro filme: no meio da parte visível da fileira. */
+const home = 8;
+/** Trecho da fileira que o passeio e os botões percorrem, sempre dentro da tela. */
+const near = 3;
+const far = 17;
+/** Com até 15 filmes, todos têm um cartaz nesse trecho. */
+export const sceneLimit = far - near + 1;
+const stiffness = 70;
+const damping = 12.5;
+const tourPause = 4000;
+
+export function createPosterScene(host: HTMLElement, { items, reducedMotion, onFront }: Options) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  host.append(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const environment = pmrem.fromScene(room, 0.04);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = 0.55;
+  const key = new THREE.DirectionalLight(stageLights.key, 2.4);
+  key.position.set(-4, 6, 6);
+  const rim = new THREE.DirectionalLight(stageLights.rim, 1.1);
+  rim.position.set(6, 3, -4);
+  scene.add(key, rim, new THREE.AmbientLight(stageLights.fill, 0.12));
+  const camera = new THREE.PerspectiveCamera(19.5, 1, 0.1, 60);
+
+  const itemAt = (slot: number) => (((slot - home) % items.length) + items.length) % items.length;
+  const textures = new Set<THREE.Texture>();
+  let disposed = false;
+
+  function toTexture(source: HTMLCanvasElement | HTMLImageElement) {
+    const texture = new THREE.Texture(source);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    texture.needsUpdate = true;
+    textures.add(texture);
+    return texture;
+  }
+
+  /** A lateral usa a cor média do cartaz. */
+  function averageColor(source: CanvasImageSource) {
+    const pixel = document.createElement('canvas');
+    pixel.width = pixel.height = 1;
+    const context = pixel.getContext('2d', { willReadFrequently: true })!;
+    context.drawImage(source, 0, 0, 1, 1);
+    const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+    return new THREE.Color().setRGB(red / 255, green / 255, blue / 255, THREE.SRGBColorSpace).multiplyScalar(0.62);
+  }
+
+  const looks = items.map((item) => {
+    const cover = new THREE.MeshPhysicalMaterial({ roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.35 });
+    const edge = new THREE.MeshPhysicalMaterial({ roughness: 0.55, clearcoat: 0.3 });
+    const wear = (source: HTMLCanvasElement | HTMLImageElement) => {
+      cover.map = toTexture(source);
+      cover.needsUpdate = true;
+      edge.color = averageColor(source);
+      wake();
+    };
+    const canvas = document.createElement('canvas');
+    void coverFonts().then(() => {
+      if (disposed || cover.map) return;
+      drawCover(canvas, item.title);
+      wear(canvas);
+    });
+    if (item.posterUrl) {
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      // Sem permissão de CORS ou fora do ar, fica o cartaz desenhado.
+      image.onload = () => { if (!disposed) wear(image); };
+      image.src = item.posterUrl;
+    }
+    return { cover, edge };
+  });
+
+  const geometry = new THREE.BoxGeometry(1, 1.5, 0.12);
+  const books = Array.from({ length: slots }, (_, slot) => {
+    const { cover, edge } = looks[itemAt(slot)];
+    const mesh = new THREE.Mesh(geometry, [edge, edge, edge, edge, cover, edge]);
+    const group = new THREE.Group();
+    group.position.set(1.55 - slot * 0.5, -1.12, 0.9 - slot * 0.2);
+    group.rotation.y = 0.32;
+    group.add(mesh);
+    scene.add(group);
+    const start = reducedMotion ? 0 : -3;
+    mesh.position.y = start;
+    return { mesh, y: start, speedY: 0, z: 0, speedZ: 0 };
+  });
+
+  let width = 1;
+  let height = 1;
+  let frame = 0;
+  let visible = true;
+  let last = 0;
+  const born = performance.now();
+  let pointer: { x: number; y: number } | null = null;
+  /** Posição do passeio na fileira; as teclas e botões também passam por aqui. */
+  let walk = home;
+  let walkTarget = home;
+  let direction = 1;
+  let touring = !reducedMotion;
+  let held = false;
+  let tourTimer = 0;
+  let candidate = home;
+  let candidateSince = 0;
+  let front = 0;
+  const point = new THREE.Vector3();
+
+  function show(slot: number) {
+    const item = itemAt(slot);
+    if (item === front) return;
+    front = item;
+    onFront(item);
+  }
+
+  function scheduleTour() {
+    clearTimeout(tourTimer);
+    if (touring && !held && visible) tourTimer = window.setTimeout(() => {
+      if (pointer) walk = walkTarget = Math.min(Math.max(candidate, near), far);
+      pointer = null;
+      if (walkTarget + direction > far || walkTarget + direction < near) direction = -direction;
+      walkTarget += direction;
+      show(walkTarget);
+      wake();
+      scheduleTour();
+    }, tourPause);
+  }
+
+  function influenceOf(book: (typeof books)[number], slot: number) {
+    if (!pointer) return Math.exp(-(((slot - walk) / 1.5) ** 2));
+    point.set(0, 0.1, 0);
+    book.mesh.localToWorld(point).project(camera);
+    const spread = Math.max(width, height) * 0.085;
+    const x = (point.x + 1) / 2 * width - pointer.x;
+    const y = ((1 - point.y) / 2 * height - pointer.y) * 0.55;
+    return Math.exp(-(x * x + y * y) / (spread * spread));
+  }
+
+  function tick(time: number) {
+    frame = 0;
+    const elapsed = Math.min((time - last) / 1000 || 0.016, 0.05);
+    last = time;
+    walk = reducedMotion ? walkTarget : walk + (walkTarget - walk) * Math.min(elapsed * 5, 1);
+    let moving = Math.abs(walkTarget - walk) > 0.001;
+    let best = 0;
+    let closest = candidate;
+
+    for (const [slot, book] of books.entries()) {
+      const influence = influenceOf(book, slot);
+      if (influence > best) { best = influence; closest = slot; }
+      const waiting = !reducedMotion && (time - born) / 1000 < 0.25 + (slots - slot) * 0.035;
+      const targetY = waiting ? -3 : 0.78 * influence;
+      const targetZ = waiting ? 0 : targetY * 0.35;
+      if (reducedMotion) {
+        book.y = targetY;
+        book.z = targetZ;
+      } else {
+        const step = elapsed / 4;
+        for (let part = 0; part < 4; part++) {
+          book.speedY += ((targetY - book.y) * stiffness - book.speedY * damping) * step;
+          book.y += book.speedY * step;
+          book.speedZ += ((targetZ - book.z) * stiffness - book.speedZ * damping) * step;
+          book.z += book.speedZ * step;
+        }
+      }
+      if (waiting || Math.abs(book.speedY) + Math.abs(targetY - book.y) > 0.001) moving = true;
+      book.mesh.position.set(0, book.y, book.z);
+      book.mesh.rotation.x = -book.speedY * 0.012;
+    }
+
+    if (pointer && best > 0.3) {
+      if (closest !== candidate) { candidate = closest; candidateSince = time; }
+      // O destaque só muda quando o ponteiro para um instante, para dar tempo de chegar ao botão.
+      if (time - candidateSince > 160) show(candidate);
+      else moving = true;
+    }
+    renderer.render(scene, camera);
+    if (moving) wake();
+  }
+
+  function wake() {
+    if (!frame && visible && !disposed) frame = requestAnimationFrame(tick);
+  }
+
+  function hit(x: number, y: number) {
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(x / width * 2 - 1, 1 - y / height * 2), camera);
+    const found = ray.intersectObjects(books.map((book) => book.mesh))[0];
+    return found ? books.findIndex((book) => book.mesh === found.object) : -1;
+  }
+
+  /** Retângulo do cartaz na tela, para a janela nascer dele. */
+  function frameOf(slot: number) {
+    const corners = [[-0.5, -0.75], [0.5, -0.75], [-0.5, 0.75], [0.5, 0.75]].map(([x, y]) => {
+      const corner = books[slot].mesh.localToWorld(new THREE.Vector3(x, y, 0.06)).project(camera);
+      return { x: (corner.x + 1) / 2 * width, y: (1 - corner.y) / 2 * height };
+    });
+    const left = Math.min(...corners.map(({ x }) => x));
+    const top = Math.min(...corners.map(({ y }) => y));
+    return { left, top, width: Math.max(...corners.map(({ x }) => x)) - left, height: Math.max(...corners.map(({ y }) => y)) - top };
+  }
+
+  function slotOf(item: number) {
+    const options = books.map((_, slot) => slot).filter((slot) => itemAt(slot) === item);
+    const inside = options.filter((slot) => slot >= near && slot <= far);
+    return (inside.length ? inside : options).reduce((best, slot) => Math.abs(slot - walkTarget) < Math.abs(best - walkTarget) ? slot : best);
+  }
+
+  const sizes = new ResizeObserver(() => {
+    width = host.clientWidth || 1;
+    height = host.clientHeight || 1;
+    camera.aspect = width / height;
+    camera.fov = width < height ? 40 : 19.5;
+    camera.position.set(3.6, 2.15, 7.4);
+    // Em pé, a câmera mira mais baixo para a fileira subir para perto do letreiro.
+    camera.lookAt(-1.4, width < height ? -0.4 : 0.05, -0.6);
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    cancelAnimationFrame(frame);
+    tick(performance.now());
+  });
+  sizes.observe(host);
+
+  const onScreen = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) wake();
+    scheduleTour();
+  });
+  onScreen.observe(host);
+  scheduleTour();
+
+  return {
+    hit,
+    itemAt,
+    frameOf: (item: number, slot = slotOf(item)) => frameOf(slot),
+    point(next: { x: number; y: number } | null) {
+      pointer = next;
+      if (!next) walk = walkTarget = Math.min(Math.max(candidate, near), far);
+      wake();
+      scheduleTour();
+    },
+    walkTo(item: number) {
+      pointer = null;
+      candidate = walkTarget = slotOf(item);
+      front = item;
+      wake();
+      scheduleTour();
+    },
+    tour(on: boolean) {
+      touring = on && !reducedMotion;
+      scheduleTour();
+    },
+    hold(on: boolean) {
+      held = on;
+      scheduleTour();
+    },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(tourTimer);
+      sizes.disconnect();
+      onScreen.disconnect();
+      for (const texture of textures) texture.dispose();
+      for (const { cover, edge } of looks) { cover.dispose(); edge.dispose(); }
+      geometry.dispose();
+      environment.dispose();
+      room.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      renderer.domElement.remove();
+    },
+  };
+}
+
+export type PosterScene = ReturnType<typeof createPosterScene>;
