@@ -138,8 +138,19 @@ test('compra, ajusta a capacidade e mantém o ingresso cancelado no histórico',
     await card.getByRole('button', { name: 'Editar' }).click();
     const form = operator.getByRole('dialog');
     await form.getByLabel('Capacidade').fill('3');
+    // Os dígitos do preço entram pela direita, como nos apps de banco.
+    const price = form.getByLabel('Preço');
+    await expect(price).toHaveValue('R$ 25,00');
+    await price.press('ControlOrMeta+A');
+    await price.press('Backspace');
+    await expect(price).toHaveValue('');
+    await price.pressSequentially('30');
+    await expect(price).toHaveValue('R$ 0,30');
+    await price.pressSequentially('50');
+    await expect(price).toHaveValue('R$ 30,50');
     await form.getByRole('button', { name: 'Salvar Alterações' }).click();
     await expect(card.getByText('Capacidade: 3 lugares')).toBeVisible();
+    await expect(card.getByText('R$ 30,50')).toBeVisible();
     await card.getByRole('button', { name: 'Cancelar sessão' }).click();
     const confirmation = operator.getByRole('dialog', { name: 'Cancelar sessão?' });
     await expect(confirmation.getByRole('button', { name: 'Voltar' })).toBeFocused();

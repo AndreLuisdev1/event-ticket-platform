@@ -1,4 +1,5 @@
 import { toDateTimeInput } from './eventDate';
+import { maskFromPrice, maskPrice, priceFromMask } from './price';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -110,7 +111,7 @@ export default function ManageEventsPage() {
       description: event.description || '',
       date: toDateTimeInput(new Date(event.date)),
       location: event.location,
-      price: String(event.price),
+      price: maskFromPrice(event.price),
       capacity: String(event.capacity),
     });
     setEditError('');
@@ -136,7 +137,7 @@ export default function ManageEventsPage() {
         ...(editForm.date !== toDateTimeInput(new Date(editingEvent.date))
           ? { date: new Date(editForm.date).toISOString() } : {}),
         location: editForm.location,
-        price: Number(editForm.price),
+        price: priceFromMask(editForm.price),
         capacity: Number(editForm.capacity),
       };
 
@@ -371,8 +372,8 @@ export default function ManageEventsPage() {
                 </div>
 
                 <div className="field-row">
-                  <TextField label="Preço (R$)" type="number" value={editForm.price} onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
-                    required slotProps={{ htmlInput: { min: 0.01, step: 0.01 }, input: { startAdornment: <InputAdornment position="start"><ConfirmationNumberIcon /></InputAdornment> } }}/>
+                  <TextField label="Preço" value={editForm.price} onChange={(e) => setEditForm({ ...editForm, price: maskPrice(e.target.value) })}
+                    required slotProps={{ htmlInput: { inputMode: 'numeric', placeholder: 'R$ 0,00', autoComplete: 'off' }, input: { startAdornment: <InputAdornment position="start"><ConfirmationNumberIcon /></InputAdornment> } }}/>
                   <TextField label="Capacidade" type="number" value={editForm.capacity}
                              onChange={(e) => setEditForm({ ...editForm, capacity: e.target.value })} required
                              helperText="Só assentos livres podem ser retirados."

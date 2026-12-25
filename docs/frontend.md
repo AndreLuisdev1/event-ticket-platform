@@ -47,6 +47,8 @@ No Chromium, as bordas da ficha, das janelas e do formulário de entrada também
 
 O nome fica acima do campo, em Libre Caslon Text, e o valor fica em Inter. O ajuste está em `theme.ts` e `fields.css` e vale para todo `TextField`. Dê a cada campo um ícone no início. Campos de busca não têm nome visível: use `aria-label`. Para pôr dois campos lado a lado, use a classe `field-row`.
 
+No preço, os dígitos entram pela direita, como nos apps de banco: `2050` vira `R$ 20,50`. A conta está em `pages/organizer/price.ts`.
+
 ## Fileira 3D
 
 - A fileira tem 32 cartazes e mostra até 15 filmes, repetidos para preencher o espaço. A lista abaixo traz todos.

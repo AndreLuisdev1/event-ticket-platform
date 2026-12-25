@@ -1,4 +1,5 @@
 import { toDateTimeInput } from './eventDate';
+import { maskPrice, priceFromMask } from './price';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -137,7 +138,7 @@ export default function OrganizerCatalogPage() {
           description: selectedMovie.overview,
           date: new Date(eventForm.date).toISOString(),
           location: eventForm.location,
-          price: Number(eventForm.price),
+          price: priceFromMask(eventForm.price),
           capacity: Number(eventForm.capacity),
           tmdb_id: selectedMovie.tmdb_id,
           poster_url: selectedMovie.poster_url,
@@ -270,8 +271,8 @@ export default function OrganizerCatalogPage() {
                 </div>
 
                 <div className="field-row">
-                  <TextField label="Preço do ingresso (R$)" type="number" value={eventForm.price} onChange={(e) => 
-                             updateEventField('price', e.target.value)} placeholder="0.00" required slotProps={{ htmlInput: { min: 0.01, step: 0.01 }, input: { startAdornment: <InputAdornment position="start"><ConfirmationNumberIcon /></InputAdornment> } }} />
+                  <TextField label="Preço do ingresso" value={eventForm.price} onChange={(e) => 
+                             updateEventField('price', maskPrice(e.target.value))} placeholder="R$ 0,00" required slotProps={{ htmlInput: { inputMode: 'numeric', autoComplete: 'off' }, input: { startAdornment: <InputAdornment position="start"><ConfirmationNumberIcon /></InputAdornment> } }} />
                   <TextField label="Capacidade (máx. 100)" type="number" value={eventForm.capacity} onChange={(e) => 
                              updateEventField('capacity', e.target.value)} placeholder="1 a 100" 
                              required slotProps={{ htmlInput: { min: 1, max: 100, step: 1 }, 
