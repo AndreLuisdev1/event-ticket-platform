@@ -50,28 +50,31 @@ export function spreadFrom(origin: Element, change: () => void) {
 
 export type Spots = Map<string, { x: number; y: number }>;
 
+/** Onde cada cartão aparece agora, mesmo no meio de um deslize anterior. */
 export function readSpots(grid: HTMLElement | null): Spots {
   return new Map([...(grid?.children ?? [])].map((card) => {
-    const { offsetLeft: x, offsetTop: y, dataset } = card as HTMLElement;
-    return [dataset.id!, { x, y }];
+    const { offsetLeft, offsetTop, dataset } = card as HTMLElement;
+    const { e, f } = new DOMMatrix(getComputedStyle(card).transform);
+    return [dataset.id!, { x: offsetLeft + e, y: offsetTop + f }];
   }));
 }
 
 /** FLIP: quem ficou desliza da posição antiga; quem voltou aparece. */
 export function slideFrom(before: Spots, grid: HTMLElement | null) {
   if (!grid || prefersReducedMotion()) return;
-  const after = readSpots(grid);
-  for (const card of grid.children) {
-    const id = (card as HTMLElement).dataset.id!;
-    const now = after.get(id)!;
-    const known = before.get(id);
+  // Lê tudo antes de animar, para o navegador calcular o layout uma vez só.
+  const cards = [...grid.children].map((card) => {
+    const { offsetLeft: x, offsetTop: y, dataset } = card as HTMLElement;
+    return { card, now: { x, y }, known: before.get(dataset.id!) };
+  });
+  for (const { card, now, known } of cards) {
     if (known?.x === now.x && known.y === now.y) continue;
     // Quem vem de fora da tela só aparece: deslizar de longe deixaria a lista vazia por um instante.
     const old = known && Math.abs(known.y - now.y) < window.innerHeight ? known : undefined;
     card.animate(
       old ? [{ transform: `translate(${old.x - now.x}px, ${old.y - now.y}px)` }, { transform: 'none' }]
-        : [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, transform: 'none' }],
-      { duration: 500, easing: settle },
+        : [{ opacity: 0, transform: 'scale(0.95)' }, { opacity: 1, transform: 'none' }],
+      { duration: 300, easing: settle },
     );
   }
 }

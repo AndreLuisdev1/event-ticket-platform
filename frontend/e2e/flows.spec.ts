@@ -354,6 +354,70 @@ test('liquid glass refrata a ficha e a janela, fica fora da barra, e limpa o fil
   await expect(filters).toHaveCount(before);
 });
 
+test('cartaz com imagem entra de pé na fileira 3D', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  const poster = Buffer.from((await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 200; canvas.height = 300;
+    const paint = canvas.getContext('2d')!;
+    paint.fillStyle = 'lime'; paint.fillRect(0, 0, 200, 150);
+    paint.fillStyle = 'magenta'; paint.fillRect(0, 150, 200, 150);
+    return canvas.toDataURL('image/png');
+  })).split(',')[1], 'base64');
+  await page.route('https://posters.test/**', (route) => route.fulfill({
+    body: poster, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' },
+  }));
+  await page.route('**/events', (route) => route.fulfill({ json: [{
+    id: 1, title: 'Filme com imagem', description: null, date: new Date(Date.now() + 86400000).toISOString(),
+    location: 'Sala 3D', price: 20, capacity: 2, tmdb_id: null, poster_url: 'https://posters.test/1.png',
+  }] }));
+  // A primeira cor do cartaz, de cima para baixo, numa coluna da fileira.
+  const firstTone = async () => {
+    const shot = (await page.screenshot()).toString('base64');
+    return page.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width; canvas.height = image.height;
+      const paint = canvas.getContext('2d')!;
+      paint.drawImage(image, 0, 0);
+      const column = paint.getImageData(800, 0, 1, image.height).data;
+      for (let at = 0; at < column.length; at += 4) {
+        const [red, green, blue] = column.slice(at, at + 3);
+        if (green > red + 40 && green > blue + 40) return 'verde';
+        if (red > green + 40 && blue > green + 40) return 'magenta';
+      }
+      return 'nenhuma';
+    }, shot);
+  };
+  try {
+    await signIn(page, buyer);
+    await expect(page.locator('.row-stage canvas')).toBeVisible();
+    await expect.poll(firstTone).toBe('verde');
+  } finally {
+    await context.close();
+  }
+});
+
+test('o passeio da fileira para enquanto a janela de compra está aberta', async ({ page }) => {
+  const event = (id: number, title: string) => ({
+    id, title, description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala Passeio',
+    price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+  });
+  await page.route('**/events', (route) => route.fulfill({ json: [event(1, 'Primeiro filme'), event(2, 'Segundo filme')] }));
+  await page.route('**/events/*/seats', (route) => route.fulfill({ json: [] }));
+  await signIn(page, buyer);
+  await expect(page.locator('.row-stage canvas')).toBeVisible();
+  await page.locator('.event-card').first().getByRole('button', { name: 'Garantir Ingresso' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const title = await page.locator('.row-title').getAttribute('aria-label');
+  // O passeio troca de filme a cada 4 s.
+  await page.waitForTimeout(5000);
+  await expect(page.locator('.row-title')).toHaveAttribute('aria-label', title!);
+});
+
 test('clicar em um cartaz da fileira 3D abre a compra', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
