@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import PauseIcon from '@mui/icons-material/Pause';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import useMediaQuery from '@mui/material/useMediaQuery';
+import { prefersReducedMotion } from './motion';
 import './posterHall.css';
 
 export type HallItem = { id: number; title: string; posterUrl: string | null; note: string };
 
-const tones = ['pink', 'yellow', 'blue', 'orange'];
+const tones = ['pink', 'yellow', 'blue', 'green'];
 
 export function Poster({ title, url }: { title: string; url: string | null }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
@@ -25,10 +26,35 @@ export function Poster({ title, url }: { title: string; url: string | null }) {
   );
 }
 
+const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/** As letras giram como painel de aeroporto e travam da esquerda para a direita (naocodei.com, efeito 15). */
 export function HallTitle({ title }: { title: string }) {
+  const [locked, setLocked] = useState(() => prefersReducedMotion() ? title.length : 0);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const start = performance.now();
+    let frame = requestAnimationFrame(function spin(time) {
+      const next = Math.floor((time - start) / Math.min(50, 900 / title.length));
+      setLocked(next);
+      if (next < title.length) frame = requestAnimationFrame(spin);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [title]);
+
+  // A palavra real guarda o espaço; a embaralhada é desenhada por cima, sem mexer nas linhas.
+  const words = [...title.matchAll(/\S+/g)].map(({ 0: word, index }) => ({
+    word,
+    index,
+    mixed: locked < index + word.length
+      ? [...word].map((letter, place) => index + place < locked ? letter : letters[Math.floor(Math.random() * letters.length)]).join('')
+      : undefined,
+  }));
+
   return (
-    <h1 className="hall-title" style={{ '--letters': Math.min(Math.max(title.length, 11), 30) } as CSSProperties}>
-      <span>{title}</span>
+    <h1 className="hall-title" aria-label={title} style={{ '--letters': Math.min(Math.max(title.length, 11), 30) } as CSSProperties}>
+      <span>{words.map(({ word, index, mixed }) => <Fragment key={index}><b data-mixed={mixed}>{word}</b> </Fragment>)}</span>
     </h1>
   );
 }
@@ -36,7 +62,7 @@ export function HallTitle({ title }: { title: string }) {
 type Props = {
   items: HallItem[];
   /** Sem onSelect, o corredor é só decoração. */
-  onSelect?: (id: number) => void;
+  onSelect?: (id: number, origin: Element) => void;
   children?: (index: number) => ReactNode;
 };
 
@@ -131,7 +157,7 @@ export function PosterHall({ items: allItems, onSelect, children }: Props) {
                 <button key={slot} type="button" className={className} style={place} aria-label={`Ver ${item.title}`}
                         aria-hidden={slot >= count} tabIndex={slot >= count ? -1 : 0}
                         onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) { setPaused(true); walkTo(slot); } }}
-                        onClick={() => { if (!dragged.current) onSelect(item.id); }}>
+                        onClick={(event) => { if (!dragged.current) onSelect(item.id, event.currentTarget); }}>
                   {content}
                 </button>
               ) : <div key={slot} className={className} style={place}>{content}</div>;

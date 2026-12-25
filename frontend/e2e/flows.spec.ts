@@ -278,4 +278,77 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       await context.close();
     }
   });
+
+  test(`busca, troca de tela e confete da compra (movimento: ${reducedMotion})`, async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion });
+    const page = await context.newPage();
+    const event = (id: number, title: string) => ({
+      id, title, description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala Animada',
+      price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+    });
+    await page.route('**/events', (route) => route.fulfill({ json: [event(1, 'Primeiro filme'), event(2, 'Segundo filme')] }));
+    await page.route('**/events/2/seats', (route) => route.fulfill({ json: [{ id: 7, seat_number: '7', status: 'AVAILABLE' }] }));
+    await page.route('**/seats/hold', (route) => route.fulfill({ json: {} }));
+    await page.route('**/tickets/checkout/batch', (route) => route.fulfill({ json: [] }));
+    // Conta os confetes, porque o canvas some sozinho em poucos segundos.
+    await page.addInitScript(() => {
+      new MutationObserver((changes) => {
+        for (const node of changes.flatMap((change) => [...change.addedNodes])) {
+          if ((node as Element).classList?.contains('confetti')) document.documentElement.dataset.confetti = 'sim';
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+    try {
+      await signIn(page, buyer);
+      const cards = page.locator('.event-card');
+      await expect(cards).toHaveCount(2);
+      await page.getByLabel('Buscar sessões').fill('segundo');
+      await expect(cards).toHaveCount(1);
+      await page.getByLabel('Buscar sessões').fill('');
+      await expect(cards).toHaveCount(2);
+
+      await cards.filter({ hasText: 'Segundo filme' }).getByRole('button', { name: 'Garantir Ingresso' }).click();
+      const purchase = page.getByRole('dialog');
+      await purchase.getByRole('button', { name: 'Assento 7, available' }).click();
+      await purchase.getByRole('button', { name: 'Confirmar compra' }).click();
+      await expect(purchase.getByText('1 ingresso comprado com sucesso!')).toBeVisible();
+      const root = page.locator('html');
+      if (reducedMotion === 'reduce') await expect(root).not.toHaveAttribute('data-confetti');
+      else await expect(root).toHaveAttribute('data-confetti', 'sim');
+      await expect(page.locator('.confetti')).toHaveCount(0, { timeout: 15000 });
+      await purchase.getByRole('button', { name: 'Fechar', exact: true }).last().click();
+      await expect(purchase).toHaveCount(0);
+
+      await page.getByRole('button', { name: 'Meus Ingressos', exact: true }).click();
+      await expect(page).toHaveURL(/\/tickets$/);
+      await expect(page.getByRole('heading', { name: 'Meus Ingressos' })).toBeVisible();
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    } finally {
+      await context.close();
+    }
+  });
 }
+
+test('liquid glass refrata o cabeçalho e a janela, e limpa o filtro ao fechar', async ({ page }) => {
+  const session = {
+    id: 1, title: 'Sessão de vidro', description: null, date: new Date(Date.now() + 86400000).toISOString(),
+    location: 'Sala Vidro', price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+  };
+  await page.route('**/events', (route) => route.fulfill({ json: [session] }));
+  await page.route('**/events/1/seats', (route) => route.fulfill({ json: [] }));
+  await signIn(page, buyer);
+
+  const refracted = /url\("?#liquid-glass-\d+/;
+  await expect(page.locator('.app-header')).toHaveAttribute('style', /liquid-glass-\d+/);
+  const filters = page.locator('filter[id^="liquid-glass-"]');
+  await expect(page.locator('.event-card')).toHaveCount(1);
+  const before = await filters.count();
+
+  await page.locator('.event-card').getByRole('button', { name: 'Garantir Ingresso' }).click();
+  const paper = page.getByRole('dialog');
+  await expect.poll(() => paper.evaluate((element) => element.style.backdropFilter)).toMatch(refracted);
+  await expect(filters).toHaveCount(before + 1);
+  await page.keyboard.press('Escape');
+  await expect(paper).toHaveCount(0);
+  await expect(filters).toHaveCount(before);
+});

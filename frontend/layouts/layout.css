@@ -1,14 +1,15 @@
+/* Cápsula flutuante; margem + altura somam --header-height. O vidro vem de glass.css. */
 .app-header {
   position: sticky;
-  top: 0;
+  top: 10px;
   z-index: 1100;
   display: flex;
   align-items: center;
   gap: 32px;
-  height: var(--header-height);
-  padding: 0 var(--page-gap);
-  background: color-mix(in srgb, var(--color-background) 86%, transparent);
-  backdrop-filter: blur(12px);
+  height: calc(var(--header-height) - 10px);
+  margin: 10px 12px 0;
+  padding: 0 24px;
+  border-radius: 99px;
 }
 
 .app-logo { font: 600 1.45rem/1 var(--font-title); letter-spacing: -0.02em; }

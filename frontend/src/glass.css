@@ -1,0 +1,35 @@
+/* Liquid glass: peças que flutuam sobre o conteúdo. No Chromium, components/liquidGlass.ts
+   soma a refração nas bordas; nos outros navegadores fica o vidro fosco daqui.
+   O `:root` na frente vence os fundos definidos no CSS de cada tela. */
+:root :is(.app-header, .hall-controls button, .hall-switch, .event-price-badge, .auth-form-panel,
+          .app-drawer .MuiDrawer-paper, .MuiDialog-root .MuiDialog-paper) {
+  --glass-tint: 52%;
+  --glass-blur: 8px;
+  background: color-mix(in srgb, var(--color-surface) var(--glass-tint), transparent) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.8);
+  box-shadow:
+    inset 1px 1px 1px color-mix(in srgb, var(--color-shine) 85%, transparent),
+    inset -1px -1px 1px color-mix(in srgb, var(--color-shine) 45%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--color-shine) 28%, transparent),
+    0 10px 30px color-mix(in srgb, var(--color-shadow) 20%, transparent);
+}
+
+/* Onde há texto longo ou formulário, o vidro é mais leitoso. */
+:root :is(.auth-form-panel, .app-drawer .MuiDrawer-paper, .MuiDialog-root .MuiDialog-paper) {
+  --glass-tint: 72%;
+  --glass-blur: 14px;
+}
+
+:root .hall-controls button { --glass-tint: 30%; --glass-blur: 2px; }
+:root .hall-controls button:hover { --glass-tint: 85%; color: var(--color-text); }
+
+/* Véu mais claro, para a página continuar aparecendo através da janela. */
+.MuiDialog-root .MuiBackdrop-root { background: color-mix(in srgb, var(--color-shadow) 28%, transparent); }
+
+@media (prefers-reduced-transparency: reduce) {
+  :root :is(.app-header, .hall-controls button, .hall-switch, .event-price-badge, .auth-form-panel,
+            .app-drawer .MuiDrawer-paper, .MuiDialog-root .MuiDialog-paper) {
+    --glass-tint: 100%;
+    backdrop-filter: none;
+  }
+}
