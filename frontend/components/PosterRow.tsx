@@ -23,7 +23,7 @@ export function Poster({ title, url }: { title: string; url: string | null }) {
 
   return drawn
     ? <canvas className="poster" ref={canvas} role="img" aria-label={`Pôster de ${title}`} />
-    : <img className="poster" src={url} alt={`Pôster de ${title}`} draggable={false} onError={() => setFailedUrl(url)} />;
+    : <img className="poster" src={url} alt={`Pôster de ${title}`} draggable={false} loading="lazy" decoding="async" onError={() => setFailedUrl(url)} />;
 }
 
 const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -69,11 +69,13 @@ type Props = {
   items: RowItem[];
   /** Sem onSelect, a fileira é só decoração. */
   onSelect?: (id: number, origin: Element) => void;
+  /** Para o passeio enquanto uma janela cobre a fileira. */
+  covered?: boolean;
   children?: (index: number, open: () => void) => ReactNode;
 };
 
 /** Letreiro gigante com uma fileira de cartazes 3D que sobem em onda perto do ponteiro. */
-export function PosterRow({ items: allItems, onSelect, children }: Props) {
+export function PosterRow({ items: allItems, onSelect, covered = false, children }: Props) {
   // shortcut: a fileira mostra 15 filmes; a lista abaixo traz todos.
   const items = allItems.slice(0, 15);
   const count = items.length;
@@ -85,7 +87,8 @@ export function PosterRow({ items: allItems, onSelect, children }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLSpanElement>(null);
   const scene = useRef<PosterScene | null>(null);
-  const pausedNow = useRef(paused);
+  const still = paused || covered;
+  const stillNow = useRef(still);
 
   useEffect(() => {
     let left = false;
@@ -93,7 +96,7 @@ export function PosterRow({ items: allItems, onSelect, children }: Props) {
     void import('./posterScene').then(({ createPosterScene }) => {
       if (left || !stage.current) return;
       scene.current = createPosterScene(stage.current, { items: JSON.parse(itemsKey) as RowItem[], reducedMotion, onFront: setFront });
-      scene.current.tour(!pausedNow.current);
+      scene.current.tour(!stillNow.current);
     }).catch(() => undefined);
     return () => {
       left = true;
@@ -104,9 +107,9 @@ export function PosterRow({ items: allItems, onSelect, children }: Props) {
   }, [itemsKey, reducedMotion]);
 
   useLayoutEffect(() => {
-    pausedNow.current = paused;
-    scene.current?.tour(!paused);
-  }, [paused]);
+    stillNow.current = still;
+    scene.current?.tour(!still);
+  }, [still]);
 
   function goTo(index: number) {
     setFront(index);

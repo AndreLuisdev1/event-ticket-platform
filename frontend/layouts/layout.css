@@ -39,12 +39,29 @@
   cursor: pointer;
 }
 
-.app-topnav button {
-  background: linear-gradient(var(--color-accent), var(--color-accent)) 0 calc(100% - 8px) / 0 2px no-repeat;
-  transition: background-size 0.3s ease;
+.app-topnav button { position: relative; }
+
+.app-topnav button::after {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  height: 2px;
+  background: var(--color-accent);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
 }
 
-.app-topnav button:is(:hover, [aria-current]) { background-size: 100% 2px; }
+.app-topnav button[aria-current]::after { transform: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .app-topnav button:hover::after { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-topnav button::after { transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+}
 
 .app-account { display: flex; align-items: center; justify-content: flex-end; gap: 18px; font-size: 0.85rem; }
 .app-account small { display: block; color: var(--color-text-muted); font-size: 0.75rem; }
