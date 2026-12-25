@@ -26,7 +26,7 @@ def check(expected):
     try:
         with urlopen(Request("https://cinepass-api.onrender.com/ready", headers=headers), timeout=15) as response:
             api = json.load(response)
-        with urlopen(Request("https://event-ticket-platform-flax.vercel.app/", headers=headers), timeout=15) as response:
+        with urlopen(Request("https://event-ticket-platform-flax.vercel.app/login", headers=headers), timeout=15) as response:
             html = response.read(1_000_000).decode("utf-8")
         parser = RevisionParser()
         parser.feed(html)
