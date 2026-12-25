@@ -342,6 +342,8 @@ test('liquid glass refrata o cabeçalho e a janela, e limpa o filtro ao fechar',
   await expect(page.locator('.app-header')).toHaveAttribute('style', /liquid-glass-\d+/);
   const filters = page.locator('filter[id^="liquid-glass-"]');
   await expect(page.locator('.event-card')).toHaveCount(1);
+  // As peças da galeria ganham o filtro depois do cabeçalho; contar antes delas deixava o teste intermitente.
+  await expect(page.locator('.hall-switch')).toHaveAttribute('style', /liquid-glass-\d+/);
   const before = await filters.count();
 
   await page.locator('.event-card').getByRole('button', { name: 'Garantir Ingresso' }).click();
@@ -351,4 +353,54 @@ test('liquid glass refrata o cabeçalho e a janela, e limpa o filtro ao fechar',
   await page.keyboard.press('Escape');
   await expect(paper).toHaveCount(0);
   await expect(filters).toHaveCount(before);
+});
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`modo escuro troca as cores e continua após recarregar (movimento: ${reducedMotion})`, async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion, colorScheme: 'light' });
+    const page = await context.newPage();
+    // Guarda se o círculo rodou, porque a animação acaba em menos de um segundo.
+    await page.addInitScript(() => {
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (frames, options) {
+        if (typeof options === 'object' && options.pseudoElement === '::view-transition-new(root)') this.setAttribute('data-spread', 'sim');
+        return animate.call(this, frames, options);
+      };
+    });
+    try {
+      await page.goto('/login');
+      const root = page.locator('html');
+      const mode = page.getByRole('switch', { name: 'Modo escuro' });
+      await expect(mode).not.toBeChecked();
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      await mode.focus();
+      await page.keyboard.press('Space');
+      await expect(mode).toBeChecked();
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 17, 32)');
+      if (reducedMotion === 'reduce') await expect(root).not.toHaveAttribute('data-spread');
+      else await expect(root).toHaveAttribute('data-spread', 'sim');
+      await expect(root).not.toHaveAttribute('data-spreading');
+
+      await page.reload();
+      await expect(mode).toBeChecked();
+      await signIn(page, buyer);
+      await expect(mode).toBeChecked();
+      await mode.click();
+      await expect(mode).not.toBeChecked();
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test('sem escolha salva, o modo escuro segue o sistema', async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: 'dark' });
+  const page = await context.newPage();
+  try {
+    await page.goto('/login');
+    await expect(page.getByRole('switch', { name: 'Modo escuro' })).toBeChecked();
+  } finally {
+    await context.close();
+  }
 });

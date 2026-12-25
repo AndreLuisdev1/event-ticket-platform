@@ -6,7 +6,8 @@ import './index.css';
 import './glass.css';
 import { liquidGlass } from '../components/liquidGlass';
 
-applyTokens();
+// O modo inicial é escolhido no index.html, antes da primeira pintura.
+applyTokens(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 liquidGlass();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

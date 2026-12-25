@@ -39,7 +39,6 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  margin-left: auto;
   font-size: 0.85rem;
 }
 
@@ -62,6 +61,8 @@
 
 /* A galeria ocupa a largura toda da página. */
 .app-main .hall { margin: -40px calc(var(--page-gap) * -1) 56px; }
+
+.app-header .mode-switch { margin-left: auto; }
 
 /* Menu do celular */
 .app-drawer .MuiDrawer-paper { width: 270px; background: var(--color-background); }

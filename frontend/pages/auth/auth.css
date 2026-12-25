@@ -30,6 +30,8 @@
   border-radius: 32px;
 }
 
+.auth-form-panel .mode-switch { position: absolute; top: 20px; right: 24px; }
+
 .auth-form-content { width: 100%; }
 
 .auth-form-content h1 {

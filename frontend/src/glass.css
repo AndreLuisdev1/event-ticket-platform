@@ -23,6 +23,10 @@
 :root .hall-controls button { --glass-tint: 30%; --glass-blur: 2px; }
 :root .hall-controls button:hover { --glass-tint: 85%; color: var(--color-text); }
 
+/* No escuro, texto claro sobre cartaz claro precisa de um vidro mais denso para continuar legível. */
+:root:where([data-theme='dark']) :is(.app-header, .hall-controls button, .hall-switch, .event-price-badge) { --glass-tint: 78%; }
+:root:where([data-theme='dark']) :is(.auth-form-panel, .app-drawer .MuiDrawer-paper, .MuiDialog-root .MuiDialog-paper) { --glass-tint: 84%; }
+
 /* Véu mais claro, para a página continuar aparecendo através da janela. */
 .MuiDialog-root .MuiBackdrop-root { background: color-mix(in srgb, var(--color-shadow) 28%, transparent); }
 

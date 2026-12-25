@@ -3,7 +3,10 @@
 :root {
   --header-height: 68px;
   --page-gap: clamp(16px, 3vw, 40px);
+  color-scheme: light;
 }
+
+:root[data-theme='dark'] { color-scheme: dark; }
 
 html { scroll-padding-top: calc(var(--header-height) + 24px); }
 
@@ -38,6 +41,11 @@ body {
   ::view-transition-new(root) { animation: page-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
   @keyframes page-out { to { opacity: 0; transform: translateX(-40px); } }
   @keyframes page-in { from { opacity: 0; transform: translateX(70px); } }
+
+  /* Troca de cores: a página inteira, com o cabeçalho, é revelada pelo círculo de spreadFrom. */
+  :root[data-spreading] .app-header { view-transition-name: none; }
+  :root[data-spreading]::view-transition-old(root),
+  :root[data-spreading]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
   html { scroll-behavior: smooth; }
 

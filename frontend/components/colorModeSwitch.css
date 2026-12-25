@@ -1,0 +1,47 @@
+/* A área de toque tem 44px; o trilho visível é o ::before. */
+.mode-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 58px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  cursor: pointer;
+}
+
+.mode-switch::before {
+  position: absolute;
+  inset: 7px 0;
+  border: 1px solid var(--color-text);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  content: '';
+}
+
+.mode-switch-knob {
+  position: absolute;
+  top: 11px;
+  left: 4px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.mode-switch-knob svg { grid-area: 1 / 1; font-size: 15px; }
+.mode-switch[aria-checked='true'] .mode-switch-knob { translate: 28px; }
+
+/* O sol se põe girando enquanto a lua nasce, e vice-versa. */
+.mode-switch[aria-checked='true'] svg:first-child,
+.mode-switch[aria-checked='false'] svg:last-child { opacity: 0; rotate: 180deg; scale: 0.2; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mode-switch-knob { transition: translate 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .mode-switch-knob svg { transition: opacity 0.35s ease, rotate 0.6s ease, scale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .mode-switch:active .mode-switch-knob { scale: 0.88; }
+}
