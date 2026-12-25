@@ -389,7 +389,7 @@ export default function ClientCatalogPage() {
             input: {
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon sx={{ color: 'rgba(255,255,255,0.45)' }} />
+                  <SearchIcon sx={{ color: 'color-mix(in srgb, var(--color-text) 45%, transparent)' }} />
                 </InputAdornment>
               ),
             },

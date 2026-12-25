@@ -131,7 +131,7 @@ export default function ValidateTicketsPage() {
                 input: {
                   startAdornment: (
                     <InputAdornment position="start">
-                      <QrCode2Icon sx={{ color: '#c084fc' }} />
+                      <QrCode2Icon sx={{ color: 'var(--color-primary-light)' }} />
                     </InputAdornment>
                   ),
                 },
@@ -176,11 +176,11 @@ export default function ValidateTicketsPage() {
             </div>
           ) : (
             <div className="result-card result-idle">
-              <QrCodeScannerIcon sx={{ fontSize: '3rem', color: 'rgba(255,255,255,0.25)', mb: 1.5 }} />
-              <Typography sx={{ fontFamily: 'Playfair Display', fontSize: '1.25rem', color: 'rgba(255,255,255,0.7)' }}>
+              <QrCodeScannerIcon sx={{ fontSize: '3rem', color: 'color-mix(in srgb, var(--color-text) 25%, transparent)', mb: 1.5 }} />
+              <Typography sx={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', color: 'color-mix(in srgb, var(--color-text) 70%, transparent)' }}>
                 Aguardando Leitura
               </Typography>
-              <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.85rem', margin: '4px 0 0' }}>
+              <p style={{ color: 'color-mix(in srgb, var(--color-text) 45%, transparent)', fontSize: '0.85rem', margin: '4px 0 0' }}>
                 Aponte a câmera para o QR Code ou digite o código do ingresso para liberar o cliente.
               </p>
             </div>
@@ -190,21 +190,21 @@ export default function ValidateTicketsPage() {
           <div className="history-card">
             <Typography className="history-title">
               <span>Leituras Recentes</span>
-              <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.45)' }}>
+              <span style={{ fontSize: '0.75rem', color: 'color-mix(in srgb, var(--color-text) 45%, transparent)' }}>
                 {history.length} registradas
               </span>
             </Typography>
 
             <div className="history-list">
               {history.length === 0 ? (
-                <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.8rem', textAlign: 'center', margin: '14px 0' }}>
+                <p style={{ color: 'color-mix(in srgb, var(--color-text) 35%, transparent)', fontSize: '0.8rem', textAlign: 'center', margin: '14px 0' }}>
                   Nenhum ingresso lido nesta sessão ainda.
                 </p>
               ) : (
                 history.map((item, idx) => (
                   <div className="history-item" key={idx}>
                     <span className="history-code">#{item.ticketCode}</span>
-                    <span style={{ color: 'rgba(255,255,255,0.5)' }}>{item.timestamp}</span>
+                    <span style={{ color: 'color-mix(in srgb, var(--color-text) 50%, transparent)' }}>{item.timestamp}</span>
                     <span className={`history-badge ${item.status === 'valid' ? 'success' : 'error'}`}>
                       {item.status === 'valid' ? 'AUTORIZADO' : 'RECUSADO'}
                     </span>

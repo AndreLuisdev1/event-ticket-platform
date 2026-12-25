@@ -239,7 +239,7 @@ export default function ManageEventsPage() {
                          input: {
                             startAdornment: (
                                 <InputAdornment position="start">
-                                    <SearchIcon sx={{ color: 'rgba(255,255,255,0.4)' }} />
+                                    <SearchIcon sx={{ color: 'color-mix(in srgb, var(--color-text) 40%, transparent)' }} />
                                 </InputAdornment>
                             ),
                          },
@@ -268,10 +268,10 @@ export default function ManageEventsPage() {
           <div className="manage-empty-icon">
             <EventBusyIcon />
           </div>
-          <Typography sx={{ fontFamily: 'Playfair Display', fontSize: '1.4rem', fontWeight: 600 }}>
+          <Typography sx={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 600 }}>
             Nenhum evento encontrado
           </Typography>
-          <Typography sx={{ color: 'rgba(255,255,255,0.6)', mt: 1, maxWidth: 440 }}>
+          <Typography sx={{ color: 'color-mix(in srgb, var(--color-text) 60%, transparent)', mt: 1, maxWidth: 440 }}>
             {searchQuery
               ? `Nenhum resultado corresponde à busca "${searchQuery}".`
               : 'Você ainda não cadastrou nenhuma sessão. Escolha um filme no catálogo para criar um novo evento.'}
@@ -304,7 +304,7 @@ export default function ManageEventsPage() {
                     {event.title}
                   </Typography>
                   <span className="manage-card-price">{formatPrice(event.price)}</span>
-                  {event.cancelled_at && <Typography color="#fda4af">Sessão cancelada</Typography>}
+                  {event.cancelled_at && <Typography color="var(--color-danger-soft)">Sessão cancelada</Typography>}
                 </div>
               </div>
 
@@ -405,8 +405,8 @@ export default function ManageEventsPage() {
           Cancelar sessão?
         </DialogTitle>
         <DialogContent className="manage-dialog-content">
-          <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.9rem' }}>
-            A sessão <strong style={{ color: '#fff' }}>{cancellingEvent?.title}</strong> sai do catálogo.
+          <Typography sx={{ color: 'color-mix(in srgb, var(--color-text) 70%, transparent)', fontSize: '0.9rem' }}>
+            A sessão <strong style={{ color: 'var(--color-text)' }}>{cancellingEvent?.title}</strong> sai do catálogo.
             Os ingressos válidos serão cancelados e continuarão no histórico dos clientes.
           </Typography>
           {cancelError && <Alert severity="error" sx={{ mt: 2 }}>{cancelError}</Alert>}
@@ -421,7 +421,7 @@ export default function ManageEventsPage() {
           >
             Voltar
           </Button>
-          <Button onClick={handleCancelEvent} disabled={isCancelling} sx={{ background: '#ef4444 !important', color: '#fff !important',
+          <Button onClick={handleCancelEvent} disabled={isCancelling} sx={{ background: 'var(--color-danger) !important', color: 'var(--color-text) !important',
                                                                           textTransform: 'none', fontWeight: 600, borderRadius: '9px', padding: '6px 18px'}}>
             {isCancelling ? 'Cancelando…' : 'Confirmar cancelamento'}
           </Button>

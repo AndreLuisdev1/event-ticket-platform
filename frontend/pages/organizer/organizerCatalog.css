@@ -4,8 +4,8 @@
 
 .organizer-catalog {
   min-width: 0;
-  color: #fff;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--color-text);
+  font-family: var(--font-body);
 }
 
 /* ============================================================================
@@ -21,9 +21,9 @@
   overflow: hidden;
   display: flex;
   align-items: flex-end;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #080114;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  background: var(--color-background);
+  box-shadow: 0 20px 60px color-mix(in srgb, var(--color-shadow) 65%, transparent);
 }
 
 .catalog-hero-bg {
@@ -50,15 +50,15 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    #080114 0%,
-    #080114 38%,
-    rgba(8, 1, 20, 0.88) 55%,
-    rgba(8, 1, 20, 0.35) 80%,
-    rgba(8, 1, 20, 0.7) 100%
+    var(--color-background) 0%,
+    var(--color-background) 38%,
+    color-mix(in srgb, var(--color-background) 88%, transparent) 55%,
+    color-mix(in srgb, var(--color-background) 35%, transparent) 80%,
+    color-mix(in srgb, var(--color-background) 70%, transparent) 100%
   ),
   linear-gradient(
     0deg,
-    #080114 0%,
+    var(--color-background) 0%,
     transparent 35%
   );
 }
@@ -71,23 +71,23 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  background: rgba(8, 1, 20, 0.75);
+  background: color-mix(in srgb, var(--color-background) 75%, transparent);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
   border-radius: 12px;
   padding: 6px 14px;
-  color: #fff;
+  color: var(--color-text);
   font-size: 0.9rem;
   font-weight: 700;
 }
 
 .catalog-hero-rating .rating-star {
-  color: #fbbf24;
+  color: var(--color-warning);
   font-size: 1.1rem;
 }
 
 .catalog-hero-rating small {
-  color: rgba(255, 255, 255, 0.5);
+  color: color-mix(in srgb, var(--color-text) 50%, transparent);
   font-size: 0.75rem;
   font-weight: 400;
 }
@@ -109,8 +109,8 @@
 }
 
 .badge-highlight {
-  background: linear-gradient(135deg, #a855f7, #ec4899);
-  color: #fff;
+  background: linear-gradient(135deg, var(--color-primary-light), var(--color-accent));
+  color: var(--color-text);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -120,23 +120,23 @@
 }
 
 .badge-sub {
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .catalog-hero-title {
-  font-family: 'Playfair Display', serif !important;
+  font-family: var(--font-display) !important;
   font-size: clamp(2rem, 3.6vw, 3rem) !important;
   font-weight: 700 !important;
   line-height: 1.08 !important;
-  color: #ffffff !important;
+  color: var(--color-text) !important;
   margin-bottom: 10px !important;
 }
 
 .catalog-hero-overview {
-  color: rgba(255, 255, 255, 0.75);
+  color: color-mix(in srgb, var(--color-text) 75%, transparent);
   font-size: 0.88rem;
   line-height: 1.55;
   margin: 0 0 18px;
@@ -154,19 +154,19 @@
 }
 
 .hero-btn-primary {
-  background: linear-gradient(135deg, #7c3aed, #ec4899) !important;
-  color: #fff !important;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent)) !important;
+  color: var(--color-text) !important;
   font-weight: 600 !important;
   text-transform: none !important;
   padding: 8px 22px !important;
   border-radius: 12px !important;
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4) !important;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-primary) 40%, transparent) !important;
   transition: transform 0.18s ease, box-shadow 0.18s ease !important;
 }
 
 .hero-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 26px rgba(236, 72, 153, 0.45) !important;
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--color-accent) 45%, transparent) !important;
 }
 
 .catalog-hero-dots {
@@ -180,7 +180,7 @@
   height: 4px;
   border-radius: 99px;
   border: none;
-  background: rgba(255, 255, 255, 0.25);
+  background: color-mix(in srgb, var(--color-text) 25%, transparent);
   cursor: pointer;
   padding: 0;
   transition: all 0.3s ease;
@@ -188,8 +188,8 @@
 
 .hero-dot.active {
   width: 32px;
-  background: #f472b6;
-  box-shadow: 0 0 8px rgba(244, 114, 182, 0.6);
+  background: var(--color-accent-light);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent-light) 60%, transparent);
 }
 
 /* ============================================================================
@@ -204,17 +204,17 @@
 }
 
 .catalog-grid-title {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--color-text);
   margin: 0;
 }
 
 .catalog-count {
   font-size: 0.7rem;
   letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.45);
+  color: color-mix(in srgb, var(--color-text) 45%, transparent);
   text-transform: uppercase;
 }
 
@@ -228,19 +228,19 @@
 }
 
 .catalog-search-form .MuiOutlinedInput-root {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
   border-radius: 12px 0 0 12px;
 }
 
 .catalog-search-form .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: color-mix(in srgb, var(--color-text) 15%, transparent);
 }
 
 .catalog-search-btn {
   min-height: 40px !important;
   border-radius: 0 12px 12px 0 !important;
-  background: linear-gradient(135deg, #7c3aed, #ec4899) !important;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent)) !important;
   text-transform: none !important;
   font-weight: 600 !important;
 }
@@ -280,8 +280,8 @@
   display: flex !important;
   flex-direction: column !important;
   height: 100% !important;
-  background: rgba(18, 10, 32, 0.78) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent) !important;
   border-radius: 18px !important;
   overflow: hidden !important;
   transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
@@ -289,8 +289,8 @@
 
 .movie-card:hover {
   transform: translateY(-6px);
-  border-color: rgba(244, 114, 182, 0.55) !important;
-  box-shadow: 0 12px 30px rgba(124, 58, 237, 0.3) !important;
+  border-color: color-mix(in srgb, var(--color-accent-light) 55%, transparent) !important;
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--color-primary) 30%, transparent) !important;
 }
 
 .movie-poster-wrap {
@@ -298,7 +298,7 @@
   aspect-ratio: 2 / 3;
   width: 100%;
   overflow: hidden;
-  background: #0d0417;
+  background: var(--color-background);
 }
 
 .movie-poster-wrap img {
@@ -315,7 +315,7 @@
 .movie-card-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 60%, rgba(8, 1, 20, 0.85) 100%);
+  background: linear-gradient(180deg, transparent 60%, color-mix(in srgb, var(--color-background) 85%, transparent) 100%);
 }
 
 /* ============================================================================
@@ -328,10 +328,10 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  background: rgba(8, 1, 20, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--color-background) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent);
   backdrop-filter: blur(8px);
-  color: #fff;
+  color: var(--color-text);
   font-size: 0.7rem;
   font-weight: 800;
   padding: 3px 8px;
@@ -339,7 +339,7 @@
 }
 
 .movie-card-star {
-  color: #fbbf24 !important;
+  color: var(--color-warning) !important;
   font-size: 0.82rem !important;
 }
 
@@ -354,15 +354,15 @@
   font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: #d8b4fe;
+  color: var(--color-primary-soft);
   margin-bottom: 4px;
 }
 
 .movie-title {
-  font-family: 'Playfair Display', serif !important;
+  font-family: var(--font-display) !important;
   font-size: 0.98rem !important;
   font-weight: 600 !important;
-  color: #fff !important;
+  color: var(--color-text) !important;
   line-height: 1.25 !important;
   height: 2.5em;
   display: -webkit-box;
@@ -376,7 +376,7 @@
 .movie-overview {
   font-size: 0.75rem !important;
   line-height: 1.5 !important;
-  color: rgba(255, 255, 255, 0.6) !important;
+  color: color-mix(in srgb, var(--color-text) 60%, transparent) !important;
   height: 4.5em;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -389,8 +389,8 @@
 .movie-action-btn {
   margin-top: auto !important;
   width: 100%;
-  border-color: rgba(244, 114, 182, 0.45) !important;
-  color: #f5d0fe !important;
+  border-color: color-mix(in srgb, var(--color-accent-light) 45%, transparent) !important;
+  color: var(--color-accent-soft) !important;
   font-size: 0.72rem !important;
   font-weight: 600 !important;
   text-transform: none !important;
@@ -400,9 +400,9 @@
 }
 
 .movie-action-btn:hover {
-  border-color: #f472b6 !important;
-  background: rgba(244, 114, 182, 0.15) !important;
-  color: #fff !important;
+  border-color: var(--color-accent-light) !important;
+  background: color-mix(in srgb, var(--color-accent-light) 15%, transparent) !important;
+  color: var(--color-text) !important;
 }
 
 .catalog-loading {
@@ -412,7 +412,7 @@
 }
 
 .catalog-loading .MuiCircularProgress-root {
-  color: #f472b6;
+  color: var(--color-accent-light);
 }
 
 .catalog-pagination {
@@ -422,12 +422,12 @@
 }
 
 .catalog-pagination .MuiPaginationItem-root {
-  color: rgba(255, 255, 255, 0.75);
+  color: color-mix(in srgb, var(--color-text) 75%, transparent);
 }
 
 .catalog-pagination .MuiPaginationItem-root.Mui-selected {
-  background: linear-gradient(135deg, #7c3aed, #ec4899);
-  color: #fff;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  color: var(--color-text);
 }
 
 /* ============================================================================
@@ -435,10 +435,10 @@
    ============================================================================ */
 .event-dialog-paper {
   overflow: hidden;
-  border: 1px solid rgba(240, 171, 252, 0.35);
+  border: 1px solid color-mix(in srgb, var(--color-accent-soft) 35%, transparent);
   border-radius: 18px !important;
-  background: linear-gradient(145deg, #211335, #120b21) !important;
-  color: #fff;
+  background: linear-gradient(145deg, var(--color-surface-raised), var(--color-surface)) !important;
+  color: var(--color-text);
 }
 
 .event-dialog-title {
@@ -446,17 +446,17 @@
   align-items: center;
   justify-content: space-between;
   padding: 22px 24px 14px !important;
-  color: #fff;
-  font: 600 25px/1.1 'Playfair Display', Georgia, serif !important;
+  color: var(--color-text);
+  font: 600 25px/1.1 var(--font-display) !important;
 }
 
 .event-dialog-title .MuiIconButton-root {
-  color: #d8b4fe;
+  color: var(--color-primary-soft);
 }
 
 .event-dialog-title .MuiIconButton-root:hover {
-  color: #f9a8d4;
-  background: rgba(244, 114, 182, 0.12);
+  color: var(--color-accent-light);
+  background: color-mix(in srgb, var(--color-accent-light) 12%, transparent);
 }
 
 .event-dialog-content {
@@ -465,13 +465,13 @@
 
 .event-dialog-movie {
   margin-bottom: 18px !important;
-  color: #f0abfc;
-  font: 600 20px/1.2 'Playfair Display', Georgia, serif !important;
+  color: var(--color-accent-soft);
+  font: 600 20px/1.2 var(--font-display) !important;
 }
 
 .event-dialog-label {
   margin-bottom: 7px !important;
-  color: #d8b4fe;
+  color: var(--color-primary-soft);
   font-size: 11px !important;
   font-weight: 700 !important;
   letter-spacing: 0.1em;
@@ -483,10 +483,10 @@
   margin-bottom: 20px;
   overflow-y: auto;
   padding: 13px 15px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.055);
-  color: rgba(255, 255, 255, 0.74);
+  background: color-mix(in srgb, var(--color-text) 5.5%, transparent);
+  color: color-mix(in srgb, var(--color-text) 74%, transparent);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -496,23 +496,23 @@
 }
 
 .event-dialog-fields .MuiInputBase-root {
-  color: #fff;
+  color: var(--color-text);
 }
 
 .event-dialog-fields .MuiInputLabel-root {
-  color: #c4b5d4;
+  color: var(--color-text-muted);
 }
 
 .event-dialog-fields .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: color-mix(in srgb, var(--color-text) 20%, transparent);
 }
 
 .event-dialog-fields .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(240, 171, 252, 0.65);
+  border-color: color-mix(in srgb, var(--color-accent-soft) 65%, transparent);
 }
 
 .event-dialog-fields .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: #f472b6;
+  border-color: var(--color-accent-light);
 }
 
 .event-dialog-row {
@@ -528,7 +528,7 @@
 
 .event-dialog-actions {
   padding: 16px 28px 24px !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent) !important;
   gap: 10px;
 }
 
@@ -537,7 +537,7 @@
 }
 
 .event-dialog-actions .MuiButton-contained {
-  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
 }
 
 @media (max-width: 760px) {
@@ -573,8 +573,8 @@
 .dialog-movie-preview {
   display: flex;
   gap: 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--color-text) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
   border-radius: 16px;
   padding: 12px;
   margin-bottom: 22px;
@@ -585,7 +585,7 @@
   height: 96px;
   object-fit: cover;
   border-radius: 10px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-shadow) 50%, transparent);
   flex-shrink: 0;
 }
 
@@ -597,10 +597,10 @@
 }
 
 .dialog-movie-name {
-  font-family: 'Playfair Display', serif !important;
+  font-family: var(--font-display) !important;
   font-size: 1.15rem !important;
   font-weight: 600 !important;
-  color: #fff !important;
+  color: var(--color-text) !important;
   line-height: 1.2 !important;
   margin-bottom: 4px !important;
   white-space: nowrap;
@@ -617,19 +617,19 @@
 
 .dialog-movie-year {
   font-size: 0.7rem;
-  color: #d8b4fe;
+  color: var(--color-primary-soft);
   font-weight: 600;
 }
 
 .dialog-movie-rating {
   font-size: 0.72rem;
   font-weight: 700;
-  color: #fbbf24;
+  color: var(--color-warning);
 }
 
 .dialog-movie-synopsis {
   font-size: 0.73rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: color-mix(in srgb, var(--color-text) 60%, transparent);
   line-height: 1.45;
   margin: 0;
   display: -webkit-box;
@@ -647,43 +647,43 @@
 }
 
 .event-dialog-fields .MuiInputLabel-root {
-  color: rgba(255, 255, 255, 0.6) !important;
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  color: color-mix(in srgb, var(--color-text) 60%, transparent) !important;
+  font-family: var(--font-body) !important;
   font-size: 0.88rem !important;
 }
 
 .event-dialog-fields .MuiInputLabel-root.Mui-focused {
-  color: #f472b6 !important;
+  color: var(--color-accent-light) !important;
 }
 
 .event-dialog-fields .MuiOutlinedInput-root {
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
   border-radius: 12px;
-  color: #fff !important;
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  color: var(--color-text) !important;
+  font-family: var(--font-body) !important;
   font-size: 0.88rem !important;
   transition: background 0.2s, box-shadow 0.2s;
 }
 
 .event-dialog-fields .MuiOutlinedInput-root:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 
 .event-dialog-fields .MuiOutlinedInput-root.Mui-focused {
-  background: rgba(168, 85, 247, 0.08);
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+  background: color-mix(in srgb, var(--color-primary-light) 8%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-light) 18%, transparent);
 }
 
 .event-dialog-fields .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: color-mix(in srgb, var(--color-text) 16%, transparent) !important;
 }
 
 .event-dialog-fields .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: #a855f7 !important;
+  border-color: var(--color-primary-light) !important;
 }
 
 .event-dialog-fields .MuiSvgIcon-root {
-  color: #c084fc;
+  color: var(--color-primary-light);
   font-size: 1.15rem;
 }
 
@@ -710,13 +710,13 @@
   ============================================================================ */
 .event-dialog-actions {
   padding: 16px 28px 24px !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent) !important;
   gap: 10px;
 }
 
 .dialog-btn-cancel {
-  color: rgba(255, 255, 255, 0.6) !important;
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  color: color-mix(in srgb, var(--color-text) 60%, transparent) !important;
+  font-family: var(--font-body) !important;
   text-transform: none !important;
   font-weight: 500 !important;
   padding: 8px 18px !important;
@@ -724,25 +724,25 @@
 }
 
 .dialog-btn-cancel:hover {
-  color: #fff !important;
-  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--color-text) !important;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent) !important;
 }
 
 .dialog-btn-submit {
-  background: linear-gradient(135deg, #7c3aed, #ec4899) !important;
-  color: #fff !important;
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent)) !important;
+  color: var(--color-text) !important;
+  font-family: var(--font-body) !important;
   font-weight: 600 !important;
   text-transform: none !important;
   padding: 8px 24px !important;
   border-radius: 10px !important;
-  box-shadow: 0 4px 18px rgba(124, 58, 237, 0.4) !important;
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--color-primary) 40%, transparent) !important;
   transition: transform 0.18s, box-shadow 0.18s !important;
 }
 
 .dialog-btn-submit:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 22px rgba(236, 72, 153, 0.45) !important;
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--color-accent) 45%, transparent) !important;
 }
 
 @media (max-width: 500px) {

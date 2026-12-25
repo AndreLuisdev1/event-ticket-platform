@@ -1,30 +1,31 @@
 import { createTheme } from '@mui/material/styles';
+import { colors, fonts } from '../../src/tokens.js';
 
 export const authTheme = createTheme({
   palette: {
     mode: 'dark',
 
     primary: {
-      main: '#8154ad',
+      main: colors.primary,
     },
 
     secondary: {
-      main: '#f472b6',
+      main: colors.accentLight,
     },
 
     background: {
-      default: '#07030d',
-      paper: '#1b1430',
+      default: colors.background,
+      paper: colors.surfaceRaised,
     },
 
     text: {
-      primary: '#faf5ff',
-      secondary: '#c4b5d4',
+      primary: colors.textSoft,
+      secondary: colors.textMuted,
     },
   },
 
   typography: {
-    fontFamily: 'Outfit, sans-serif',
+    fontFamily: fonts.body,
 
     button: {
       fontWeight: 700,
@@ -46,18 +47,18 @@ export const authTheme = createTheme({
         root: {
         borderRadius: 12,
 
-        backgroundColor: 'rgba(255, 255, 255, 0.055)',
+        backgroundColor: 'color-mix(in srgb, var(--color-text) 5.5%, transparent)',
 
         '& .MuiOutlinedInput-notchedOutline': {
-            borderColor: 'rgba(255, 255, 255, 0.18)',
+            borderColor: 'color-mix(in srgb, var(--color-text) 18%, transparent)',
         },
 
         '&:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: 'rgba(216, 180, 254, 0.7)',
+            borderColor: 'color-mix(in srgb, var(--color-primary-soft) 70%, transparent)',
         },
 
         '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-            borderColor: '#f0abfc',
+            borderColor: colors.accentSoft,
             borderWidth: 2,
         },
 
@@ -67,11 +68,11 @@ export const authTheme = createTheme({
 
         '& input:-webkit-autofill': {
             WebkitBoxShadow:
-            '0 0 0 1000px rgba(255, 255, 255, 0.055) inset',
+            '0 0 0 1000px color-mix(in srgb, var(--color-text) 5.5%, transparent) inset',
 
-            WebkitTextFillColor: '#faf5ff',
+            WebkitTextFillColor: colors.textSoft,
 
-            caretColor: '#faf5ff',
+            caretColor: colors.textSoft,
 
             borderRadius: 'inherit',
 
@@ -81,25 +82,25 @@ export const authTheme = createTheme({
 
         '& input:-webkit-autofill:hover': {
             WebkitBoxShadow:
-            '0 0 0 1000px rgba(255, 255, 255, 0.075) inset',
+            '0 0 0 1000px color-mix(in srgb, var(--color-text) 7.5%, transparent) inset',
 
-            WebkitTextFillColor: '#faf5ff',
+            WebkitTextFillColor: colors.textSoft,
         },
 
         '& input:-webkit-autofill:focus': {
             WebkitBoxShadow:
-            '0 0 0 1000px rgba(255, 255, 255, 0.075) inset',
+            '0 0 0 1000px color-mix(in srgb, var(--color-text) 7.5%, transparent) inset',
 
-            WebkitTextFillColor: '#faf5ff',
+            WebkitTextFillColor: colors.textSoft,
 
-            caretColor: '#faf5ff',
+            caretColor: colors.textSoft,
         },
 
         '& input:-webkit-autofill:active': {
             WebkitBoxShadow:
-            '0 0 0 1000px rgba(255, 255, 255, 0.075) inset',
+            '0 0 0 1000px color-mix(in srgb, var(--color-text) 7.5%, transparent) inset',
 
-            WebkitTextFillColor: '#faf5ff',
+            WebkitTextFillColor: colors.textSoft,
         },
         },
     },
@@ -108,10 +109,10 @@ export const authTheme = createTheme({
     MuiInputLabel: {
       styleOverrides: {
         root: {
-          color: '#c4b5d4',
+          color: colors.textMuted,
 
           '&.Mui-focused': {
-            color: '#f0abfc',
+            color: colors.accentSoft,
           },
         },
       },

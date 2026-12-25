@@ -3,9 +3,9 @@
   display: grid;
   place-items: center;
   padding: 32px 20px;
-  font-family: var(--font-family);
-  color: #faf5ff;
-  background: radial-gradient(ellipse at 25% 15%, #302041, #120d1a 68%);
+  font-family: var(--font-body);
+  color: var(--color-text-soft);
+  background: radial-gradient(ellipse at 25% 15%, var(--color-surface-raised), var(--color-surface) 68%);
 }
 
 .auth-layout {
@@ -16,12 +16,12 @@
   width: min(100%, 1060px);
   min-height: 650px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
   border-radius: 28px;
-  background: rgba(14, 9, 26, 0.72);
+  background: color-mix(in srgb, var(--color-background) 72%, transparent);
   box-shadow: 
-    0 32px 100px rgba(0, 0, 0, 0.7),
-    0 0 60px rgba(126, 34, 206, 0.15);
+    0 32px 100px color-mix(in srgb, var(--color-shadow) 70%, transparent),
+    0 0 60px color-mix(in srgb, var(--color-primary) 15%, transparent);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
 }
@@ -33,7 +33,7 @@
   align-items: flex-end;
   padding: 44px 40px;
   overflow: hidden;
-  background: #140e1e url('/motion/cinema.webp') center / cover;
+  background: var(--color-surface) url('/motion/cinema.webp') center / cover;
 }
 
 .auth-hero video {
@@ -51,18 +51,18 @@
   font-size: clamp(2.7rem, 5vw, 5rem);
   line-height: 1;
   letter-spacing: -0.045em;
-  color: #faf5ff;
+  color: var(--color-text-soft);
 }
 
 .auth-brand span {
-  color: #f5aee4;
+  color: var(--color-accent-soft);
 }
 
 .auth-form-panel {
   display: flex;
   align-items: center;
   padding: 56px 52px;
-  background: rgba(9, 5, 17, 0.58);
+  background: color-mix(in srgb, var(--color-background) 58%, transparent);
 }
 
 .auth-form-content {
@@ -76,7 +76,7 @@
 
 .auth-subtitle {
   margin: 0 0 30px;
-  color: #c4b5d4;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -98,11 +98,11 @@
    ========================================================================== */
 
 .auth-form .MuiInputBase-input {
-  color: #faf5ff;
+  color: var(--color-text-soft);
 }
 
 .auth-form .MuiSvgIcon-root {
-  color: #a78bba;
+  color: var(--color-text-faint);
 }
 
 .auth-error {
@@ -115,13 +115,13 @@
 
 .auth-footer {
   margin: 24px 0 0;
-  color: #a78bba;
+  color: var(--color-text-faint);
   font-size: 13px;
   text-align: center;
 }
 
 .auth-footer a {
-  color: #f0abfc;
+  color: var(--color-accent-soft);
   font-weight: 700;
   text-decoration: none;
 }
@@ -171,6 +171,6 @@
 }
 
 .auth-page :is(a, button):focus-visible {
-  outline: 2px solid #f5aee4;
+  outline: 2px solid var(--color-accent-soft);
   outline-offset: 4px;
 }

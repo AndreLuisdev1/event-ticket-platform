@@ -4,18 +4,16 @@
 
 :root {
   --sidebar-width: 260px;
-  --bg-gradient: linear-gradient(125deg, #160b2d 0%, #3b155d 52%, #711d68 82%, #251039 100%);
-  --bg-surface: rgba(31, 16, 53, 0.82);
-  --border-glass: rgba(255, 255, 255, 0.16);
-  --border-glass-hover: rgba(240, 171, 252, 0.65);
-  --accent-purple: #a855f7;
-  --accent-pink: #f472b6;
-  --accent-gradient: linear-gradient(135deg, #a855f7 0%, #f472b6 100%);
-  --text-primary: #f8f5ff;
-  --text-secondary: #d2c4df;
-  --text-muted: #aa98bc;
-  --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Playfair Display', Georgia, serif;
+  --bg-gradient: linear-gradient(125deg, var(--color-surface) 0%, var(--color-surface-raised) 52%, var(--color-glow) 82%, var(--color-surface-raised) 100%);
+  --bg-surface: color-mix(in srgb, var(--color-surface-raised) 82%, transparent);
+  --border-glass: color-mix(in srgb, var(--color-text) 16%, transparent);
+  --border-glass-hover: color-mix(in srgb, var(--color-accent-soft) 65%, transparent);
+  --accent-purple: var(--color-primary-light);
+  --accent-pink: var(--color-accent-light);
+  --accent-gradient: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent-light) 100%);
+  --text-primary: var(--color-text);
+  --text-secondary: var(--color-text-muted);
+  --text-muted: var(--color-text-faint);
 }
 
 /* ============================================================================
@@ -23,7 +21,7 @@
    ============================================================================ */
 
 .app-layout {
-  font-family: var(--font-family);
+  font-family: var(--font-body);
   min-height: 100vh;
   background: var(--bg-gradient);
   background-attachment: fixed;
@@ -40,7 +38,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: linear-gradient(160deg, rgba(48, 25, 78, .94), rgba(30, 15, 49, .94));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-surface-raised) 94%, transparent), color-mix(in srgb, var(--color-surface-raised) 94%, transparent));
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-right: 1px solid var(--border-glass);
@@ -91,7 +89,7 @@
 .app-navigation-item .MuiListItemIcon-root,
 .app-logout .MuiListItemIcon-root {
   min-width: 42px !important;
-  color: #d0aef5 !important;
+  color: var(--color-primary-soft) !important;
 }
 
 .app-navigation-item .MuiListItemIcon-root .MuiSvgIcon-root,
@@ -101,15 +99,15 @@
 
 .app-navigation-item:hover .MuiListItemIcon,
 .app-logout:hover .MuiListItemIcon {
-  color: #f9a8d4;
+  color: var(--color-accent-light);
 }
 
 .app-navigation-item.Mui-selected .MuiListItemIcon {
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .app-navigation-item.Mui-selected:hover {
-  background: linear-gradient(90deg, rgba(168, 85, 247, 0.28) 0%, rgba(244, 114, 182, 0.18) 100%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-primary-light) 28%, transparent) 0%, color-mix(in srgb, var(--color-accent-light) 18%, transparent) 100%);
 }
 
 /* ============================================================================
@@ -131,7 +129,7 @@
   gap: 12px;
   padding: 8px 10px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.02);
+  background: color-mix(in srgb, var(--color-text) 2%, transparent);
   border: 1px solid var(--border-glass);
   margin-bottom: 12px;
 }
@@ -140,7 +138,7 @@
   width: 36px;
   height: 36px;
   background: var(--accent-gradient);
-  box-shadow: 0 2px 8px rgba(168, 85, 247, 0.4);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary-light) 40%, transparent);
   font-weight: 700;
   font-size: 14px;
 }
@@ -208,7 +206,7 @@
     gap: 10px;
     min-height: 64px;
     padding: 8px 16px;
-    background: #231437;
+    background: var(--color-surface-raised);
     border-bottom: 1px solid var(--border-glass);
     font-weight: 700;
   }
