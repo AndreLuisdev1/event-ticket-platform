@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/Add';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
@@ -20,6 +22,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import InputAdornment from '@mui/material/InputAdornment';
 import Pagination from '@mui/material/Pagination';
+import PaginationItem from '@mui/material/PaginationItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -42,6 +45,11 @@ type Movie = {
 };
 
 type NowPlayingResponse = { results: Movie[]; page: number; total_pages: number };
+
+const pageArrows = {
+  previous: () => <span><ArrowBackIcon /><b>Anterior</b></span>,
+  next: () => <span><b>Próxima</b><ArrowForwardIcon /></span>,
+};
 
 export default function OrganizerCatalogPage() {
   const { user } = useAuth();
@@ -161,8 +169,10 @@ export default function OrganizerCatalogPage() {
               <>
                 <HallTitle key={movie.tmdb_id} title={movie.title} />
                 <div className="row-details">
-                  <span>{movie.release_date?.slice(0, 4) ?? 'Estreia'}</span>
-                  <span>Nota {movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A'}</span>
+                  {movie.vote_average ? (
+                    <strong><StarIcon /><span aria-label={`Nota ${movie.vote_average.toFixed(1)} de 10`} role="img">{movie.vote_average.toFixed(1)}<small>/10</small></span></strong>
+                  ) : <span><StarIcon />Sem nota</span>}
+                  <span><CalendarMonthIcon />{movie.release_date?.slice(0, 4) ?? 'Estreia'}</span>
                 </div>
                 <Button variant="contained" startIcon={<AddIcon />} onClick={open}>Criar Evento</Button>
               </>
@@ -171,7 +181,7 @@ export default function OrganizerCatalogPage() {
         </PosterRow>
       )}
 
-      <div className="catalog-subhead" id="lista">
+      <div className="catalog-subhead">
         <div>
           <h2 className="catalog-grid-title">{isSearching ? 'Resultados da Busca' : 'Catálogo em Cartaz'}</h2>
           <span className="catalog-count">{movies.length} títulos disponíveis</span>
@@ -179,7 +189,7 @@ export default function OrganizerCatalogPage() {
 
         <Stack component="form" className="catalog-search-form" direction="row" onSubmit={handleSearch}>
           <TextField value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar filme..." size="small" 
-                     slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> } }} />
+                     slotProps={{ htmlInput: { 'aria-label': 'Buscar filme' }, input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> } }} />
           <Button type="submit" variant="contained" className="catalog-search-btn">Buscar</Button>
         </Stack>
       </div>
@@ -202,7 +212,7 @@ export default function OrganizerCatalogPage() {
                 </div>
 
                 <CardContent className="movie-card-body">
-                  <span className="movie-year-tag">{movie.release_date?.slice(0, 4) ?? 'Ano não inf.'}</span>
+                  <span className="movie-year-tag"><CalendarMonthIcon />{movie.release_date?.slice(0, 4) ?? 'Ano não inf.'}</span>
                   <Typography className="movie-title" title={movie.title}>{movie.title}</Typography>
                   <Typography className="movie-overview">{movie.overview || 'Sinopse não informada pelo TMDB.'}</Typography>
                     <Button className="movie-action-btn" startIcon={<AddIcon />} variant="outlined" onClick={(click) => openEventDialog(movie, click.currentTarget.closest('.movie-card')!.querySelector('.movie-poster-wrap'))}>
@@ -214,8 +224,10 @@ export default function OrganizerCatalogPage() {
           </div>
 
           {!isSearching && totalPages > 1 && (
-            <Pagination className="catalog-pagination" count={totalPages} page={page} onChange={(_, value) => void loadNowPlaying(value)} 
-                        color="primary" />
+            <Pagination className="catalog-pagination" count={totalPages} page={page} onChange={(_, value) => void loadNowPlaying(value)}
+                        aria-label="Páginas do catálogo"
+                        getItemAriaLabel={(type, target, selected) => type === 'page' ? `${selected ? 'Página' : 'Ir para a página'} ${target}` : type === 'next' ? 'Próxima página' : 'Página anterior'}
+                        renderItem={(item) => <PaginationItem {...item} slots={pageArrows} />} />
           )}
         </>
       )}
@@ -240,22 +252,24 @@ export default function OrganizerCatalogPage() {
                 <div className="dialog-movie-details">
                   <Typography className="dialog-movie-name">{selectedMovie.title}</Typography>
                   <div className="dialog-movie-meta">
-                    <span className="dialog-movie-year">{selectedMovie.release_date?.slice(0, 4) ?? 'N/A'}</span>
-                    <span className="dialog-movie-rating">★ {selectedMovie.vote_average ? selectedMovie.vote_average.toFixed(1) : 'N/A'}</span>
+                    <span className="dialog-movie-year"><CalendarMonthIcon />{selectedMovie.release_date?.slice(0, 4) ?? 'N/A'}</span>
+                    <span className="dialog-movie-rating"><StarIcon />{selectedMovie.vote_average ? selectedMovie.vote_average.toFixed(1) : 'N/A'}</span>
                   </div>
                   <p className="dialog-movie-synopsis">{selectedMovie.overview || 'Sinopse não informada pelo TMDB.'}</p>
                 </div>
               </div>
 
               {/* Campos do formulário */}
-              <Stack className="event-dialog-fields" spacing={2.2}>
-                <TextField label="Data e hora da sessão" type="datetime-local" value={eventForm.date} onChange={(e) => updateEventField('date', e.target.value)} required slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: getMinDateTime() }, input: { startAdornment: <InputAdornment position="start"><CalendarMonthIcon /></InputAdornment> } }} />
+              <Stack className="event-dialog-fields" spacing={2.5}>
+                <div className="field-row">
+                  <TextField label="Data e hora da sessão" type="datetime-local" value={eventForm.date} onChange={(e) => updateEventField('date', e.target.value)} required slotProps={{ htmlInput: { min: getMinDateTime() }, input: { startAdornment: <InputAdornment position="start"><CalendarMonthIcon /></InputAdornment> } }} />
                 
-                <TextField label="Local do evento" value={eventForm.location} onChange={(e) => updateEventField('location', e.target.value)} 
-                           placeholder="Ex.: Cine Roxy - Sala IMAX" 
-                           required slotProps={{ input: { startAdornment: <InputAdornment position="start"><LocationOnIcon /></InputAdornment> } }} />
+                  <TextField label="Local do evento" value={eventForm.location} onChange={(e) => updateEventField('location', e.target.value)} 
+                             placeholder="Ex.: Cine Roxy - Sala IMAX" 
+                             required slotProps={{ input: { startAdornment: <InputAdornment position="start"><LocationOnIcon /></InputAdornment> } }} />
+                </div>
 
-                <div className="event-dialog-row">
+                <div className="field-row">
                   <TextField label="Preço do ingresso (R$)" type="number" value={eventForm.price} onChange={(e) => 
                              updateEventField('price', e.target.value)} placeholder="0.00" required slotProps={{ htmlInput: { min: 0.01, step: 0.01 }, input: { startAdornment: <InputAdornment position="start"><ConfirmationNumberIcon /></InputAdornment> } }} />
                   <TextField label="Capacidade (máx. 100)" type="number" value={eventForm.capacity} onChange={(e) => 
@@ -273,7 +287,7 @@ export default function OrganizerCatalogPage() {
               <Button onClick={closeEventDialog} disabled={isCreatingEvent} className="dialog-btn-cancel">
                 Cancelar
               </Button>
-              <Button type="submit" variant="contained" disabled={isCreatingEvent} className="dialog-btn-submit">
+              <Button type="submit" variant="contained" disabled={isCreatingEvent} startIcon={<AddIcon />} className="dialog-btn-submit">
                 {isCreatingEvent ? 'Criando Sessão...' : 'Criar Evento'}
               </Button>
             </DialogActions>

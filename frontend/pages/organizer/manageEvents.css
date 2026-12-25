@@ -50,14 +50,6 @@
   border-radius: 12px;
 }
 
-.manage-search-input .MuiOutlinedInput-notchedOutline {
-  border-color: color-mix(in srgb, var(--color-text) 14%, transparent);
-}
-
-.manage-search-input .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
-  border-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
-}
-
 .btn-new-session {
   background: var(--color-primary) !important;
   color: var(--color-on-primary) !important;
@@ -232,56 +224,20 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 22px 24px 14px !important;
+  padding: 24px 24px 22px !important;
   color: var(--color-text);
-  font: 600 24px/1.1 var(--font-title) !important;
+  font: 400 2rem/1.1 var(--font-display) !important;
 }
 
 .manage-dialog-title .MuiIconButton-root {
   color: var(--color-text-muted);
 }
 
+.manage-dialog-heading { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.manage-dialog-heading .manage-poster { width: 52px; height: 78px; }
+
 .manage-dialog-content {
   padding: 0 24px 20px !important;
-}
-
-.manage-dialog-fields .MuiTextField-root {
-  width: 100%;
-}
-
-.manage-dialog-fields .MuiInputLabel-root {
-  color: var(--color-text-muted) !important;
-  font-family: var(--font-body) !important;
-}
-
-.manage-dialog-fields .MuiInputLabel-root.Mui-focused {
-  color: var(--color-primary) !important;
-}
-
-.manage-dialog-fields .MuiOutlinedInput-root {
-  background: color-mix(in srgb, var(--color-text) 5%, transparent);
-  border-radius: 12px;
-  color: var(--color-text) !important;
-  font-family: var(--font-body) !important;
-}
-
-.manage-dialog-fields .MuiOutlinedInput-notchedOutline {
-  border-color: color-mix(in srgb, var(--color-text) 16%, transparent) !important;
-}
-
-.manage-dialog-fields .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: var(--color-primary) !important;
-}
-
-.manage-dialog-fields input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-  opacity: 0.6;
-  cursor: pointer;
-}
-
-.manage-dialog-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
 }
 
 .manage-dialog-actions {
@@ -358,8 +314,5 @@
   }
   .manage-search-input {
     width: 100%;
-  }
-  .manage-dialog-row {
-    grid-template-columns: 1fr;
   }
 }

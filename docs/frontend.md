@@ -10,10 +10,12 @@ Como o visual do Cine.Pass é montado e o que manter ao alterá-lo. Para instala
 | `src/theme.ts` | Temas do Material UI, criados a partir dos tokens |
 | `src/glass.css` | Aparência do vidro |
 | `components/liquidGlass.ts` | Refração nas bordas do vidro, só no Chromium |
-| `components/PosterRow.tsx` | Letreiro, atalhos, ficha do filme e controles da fileira |
+| `src/fields.css` | Campos de formulário |
+| `components/PosterRow.tsx` | Letreiro, ficha do filme e controles da fileira |
 | `components/posterScene.ts` | Cena Three.js com os 32 cartazes |
 | `components/posterCover.ts` | Cartaz desenhado para filme sem imagem |
 | `components/motion.ts` | Animações das janelas, da busca, da troca de tema e do confete |
+| `components/ink.ts` | Forma da tinta na troca de tema |
 | `contexts/ColorModeContext.tsx` | Modo atual e troca de tema |
 
 ## Cores e fontes
@@ -33,18 +35,23 @@ Para mudar uma cor, edite só `tokens.js`. Cada item vira uma variável CSS: `te
 
 ## Modo claro e escuro
 
-Um script em `index.html` escolhe o modo antes da primeira pintura. A escolha salva em `localStorage` (`color_mode`) vence; sem ela, vale a preferência do sistema. O botão de tema troca o modo, e as cores novas se espalham em círculo a partir dele.
+Um script em `index.html` escolhe o modo antes da primeira pintura. A escolha salva em `localStorage` (`color_mode`) vence; sem ela, vale a preferência do sistema. O botão de tema troca o modo, e as cores novas se espalham como tinta a partir dele. Durante a troca, o botão fica por cima da tinta e continua se movendo.
 
 ## Vidro
 
-O vidro segue a receita dos componentes [Liquid Glass do 21st.dev](https://21st.dev/community/components/s/liquid-glass). Ele fica na ficha do filme, nas janelas, nos cartões, nos campos e nos botões. A barra de navegação não usa vidro.
+O vidro segue a receita dos componentes [Liquid Glass do 21st.dev](https://21st.dev/community/components/s/liquid-glass). Ele fica na ficha do filme, nas janelas, nos cartões, nos campos e nos botões. A barra de navegação e a paginação não usam vidro.
 
 No Chromium, as bordas da ficha, das janelas e do formulário de entrada também curvam o que está atrás. Nos outros navegadores fica o vidro fosco. Para dar refração a outra peça, inclua o seletor dela em `lensed`, em `liquidGlass.ts`.
+
+## Campos
+
+O nome fica acima do campo, em Libre Caslon Text, e o valor fica em Inter. O ajuste está em `theme.ts` e `fields.css` e vale para todo `TextField`. Dê a cada campo um ícone no início. Campos de busca não têm nome visível: use `aria-label`. Para pôr dois campos lado a lado, use a classe `field-row`.
 
 ## Fileira 3D
 
 - A fileira tem 32 cartazes e mostra até 15 filmes, repetidos para preencher o espaço. A lista abaixo traz todos.
-- Os cartazes perto do ponteiro sobem em onda. Sem interação, um passeio troca o destaque a cada 4 segundos. Ele para com o botão de pausa, com o ponteiro ou o foco na ficha e com a janela de compra aberta.
+- Só a ficha abre um filme: ela inteira recebe o clique, e os cartazes não. As setas da ficha trocam o filme.
+- Os cartazes perto do ponteiro sobem em onda, e o filme muda quando o ponteiro para em um cartaz. A caminho da ficha, o destaque não muda. Sem interação, um passeio troca o destaque a cada 4 segundos. Ele para com o botão de pausa, com o ponteiro ou o foco na ficha e com a janela de compra aberta.
 - As telas de login e cadastro usam a mesma fileira como decoração, com uma vitrine fixa de 15 cartazes do TMDB (`pages/auth/AuthHero.tsx`).
 - Um filme sem imagem, ou com imagem que não carrega, ganha um cartaz desenhado. O mesmo título sempre recebe o mesmo desenho.
 - Sem WebGL, o letreiro, os botões e a lista continuam funcionando.

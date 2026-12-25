@@ -161,6 +161,7 @@
 /* Input Manual / Leitor Óptico */
 .manual-input-form {
   display: flex;
+  align-items: flex-end;
   gap: 10px;
 }
 
@@ -170,19 +171,12 @@
   border-radius: 12px;
 }
 
-.manual-input-form .MuiOutlinedInput-notchedOutline {
-  border-color: color-mix(in srgb, var(--color-text) 16%, transparent);
-}
-
-.manual-input-form .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: var(--color-primary);
-}
-
 .btn-validate-submit {
   background: var(--color-primary) !important;
   color: var(--color-on-primary) !important;
   font-weight: 600 !important;
   text-transform: none !important;
+  min-height: 42px;
   padding: 8px 22px !important;
   border-radius: 99px !important;
 }

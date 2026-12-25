@@ -4,11 +4,15 @@ import type { FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/Add';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
+import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import EventBusyIcon from '@mui/icons-material/EventBusy';
+import LocalMoviesIcon from '@mui/icons-material/LocalMovies';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
+import NotesIcon from '@mui/icons-material/Notes';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import SearchIcon from '@mui/icons-material/Search';
 import Alert from '@mui/material/Alert';
@@ -237,6 +241,7 @@ export default function ManageEventsPage() {
           <TextField size="small" placeholder="Filtrar sessões..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                      className="manage-search-input"
                      slotProps={{
+                         htmlInput: { 'aria-label': 'Filtrar sessões' },
                          input: {
                             startAdornment: (
                                 <InputAdornment position="start">
@@ -339,38 +344,45 @@ export default function ManageEventsPage() {
       )}
 
       {/* ── DIALOG DE EDIÇÃO ── */}
-      <Dialog open={editingEvent !== null} onClose={handleCloseEdit} fullWidth maxWidth="sm" slotProps={{ paper: { className: 'manage-dialog-paper' } }}>
+      <Dialog open={editingEvent !== null} onClose={handleCloseEdit} fullWidth maxWidth="sm" aria-labelledby="edit-session-title" slotProps={{ paper: { className: 'manage-dialog-paper' } }}>
         {editingEvent && (
           <form onSubmit={handleUpdateEvent}>
             <DialogTitle className="manage-dialog-title">
-              <span>Editar Sessão</span>
-              <IconButton onClick={handleCloseEdit} disabled={isSaving}>
+              <div className="manage-dialog-heading">
+                <div className="manage-poster"><Poster title={editingEvent.title} url={editingEvent.poster_url} /></div>
+                <span id="edit-session-title">Editar Sessão</span>
+              </div>
+              <IconButton aria-label="Fechar" onClick={handleCloseEdit} disabled={isSaving}>
                 <CloseIcon />
               </IconButton>
             </DialogTitle>
 
             <DialogContent className="manage-dialog-content">
-              <Stack className="manage-dialog-fields" spacing={2.2} sx={{ mt: 1 }}>
+              <Stack spacing={2.5}>
                 <TextField label="Título do Evento" value={editForm.title} onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                  required/>
+                  required slotProps={{ input: { startAdornment: <InputAdornment position="start"><LocalMoviesIcon /></InputAdornment> } }}/>
 
-                <TextField label="Data e Hora" type="datetime-local" value={editForm.date} onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
-                  required slotProps={{ inputLabel: { shrink: true } }}/>
+                <div className="field-row">
+                  <TextField label="Data e Hora" type="datetime-local" value={editForm.date} onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
+                    required slotProps={{ input: { startAdornment: <InputAdornment position="start"><CalendarMonthIcon /></InputAdornment> } }}/>
 
-                <TextField label="Local da Sessão" value={editForm.location} onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
-                  required/>
+                  <TextField label="Local da Sessão" value={editForm.location} onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                    required slotProps={{ input: { startAdornment: <InputAdornment position="start"><LocationOnIcon /></InputAdornment> } }}/>
+                </div>
 
-                <div className="manage-dialog-row">
+                <div className="field-row">
                   <TextField label="Preço (R$)" type="number" value={editForm.price} onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
-                    required slotProps={{ htmlInput: { min: 0.01, step: 0.01 } }}/>
+                    required slotProps={{ htmlInput: { min: 0.01, step: 0.01 }, input: { startAdornment: <InputAdornment position="start"><ConfirmationNumberIcon /></InputAdornment> } }}/>
                   <TextField label="Capacidade" type="number" value={editForm.capacity}
                              onChange={(e) => setEditForm({ ...editForm, capacity: e.target.value })} required
                              helperText="Só assentos livres podem ser retirados."
-                             slotProps={{ htmlInput: { min: 1, max: Math.max(editingEvent.capacity, 100), step: 1 } }}/>
+                             slotProps={{ htmlInput: { min: 1, max: Math.max(editingEvent.capacity, 100), step: 1 },
+                                          input: { startAdornment: <InputAdornment position="start"><PeopleAltIcon /></InputAdornment> } }}/>
                 </div>
 
                 <TextField label="Descrição / Sinopse" multiline rows={3} value={editForm.description}
-                           onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}/>
+                           onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                           slotProps={{ input: { startAdornment: <InputAdornment position="start"><NotesIcon /></InputAdornment> } }}/>
               </Stack>
 
               {editError && (
@@ -384,7 +396,7 @@ export default function ManageEventsPage() {
               <Button onClick={handleCloseEdit} disabled={isSaving} className="btn-dialog-cancel">
                 Cancelar
               </Button>
-              <Button type="submit" variant="contained" disabled={isSaving} className="btn-dialog-save">
+              <Button type="submit" variant="contained" disabled={isSaving} startIcon={<CheckIcon />} className="btn-dialog-save">
                 {isSaving ? 'Salvando...' : 'Salvar Alterações'}
               </Button>
             </DialogActions>

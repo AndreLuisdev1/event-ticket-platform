@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import PauseIcon from '@mui/icons-material/Pause';
@@ -42,7 +42,7 @@ export function HallTitle({ title }: { title: string }) {
     if (prefersReducedMotion()) return;
     const start = performance.now();
     let frame = requestAnimationFrame(function spin(time) {
-      const next = Math.floor((time - start) / Math.min(50, 900 / title.length));
+      const next = Math.floor((time - start) / Math.min(28, 480 / title.length));
       setLocked(next);
       if (next < title.length) frame = requestAnimationFrame(spin);
     });
@@ -116,48 +116,28 @@ export function PosterRow({ items: allItems, onSelect, covered = false, children
     scene.current?.walkTo(index);
   }
 
-  function open(index: number, slot?: number) {
-    const area = scene.current?.frameOf(index, slot);
+  function open(index: number) {
+    const area = scene.current?.frameOf(index);
     if (area) Object.assign(anchor.current!.style, { left: `${area.left}px`, top: `${area.top}px`, width: `${area.width}px`, height: `${area.height}px` });
     onSelect?.(items[index].id, anchor.current!);
   }
 
-  const place = (event: { clientX: number; clientY: number }) => {
-    const { left, top } = stage.current!.getBoundingClientRect();
-    return { x: event.clientX - left, y: event.clientY - top };
-  };
-
   function follow(event: ReactPointerEvent) {
-    if ((event.target as Element).closest('.row-panel, .row-links')) return;
-    scene.current?.point(place(event));
-  }
-
-  function pick(event: ReactMouseEvent) {
-    if ((event.target as Element).closest('button, a, .row-panel')) return;
-    const { x, y } = place(event);
-    const slot = scene.current?.hit(x, y) ?? -1;
-    if (slot >= 0) open(scene.current!.itemAt(slot), slot);
+    if ((event.target as Element).closest('.row-panel')) return;
+    const { left, top } = stage.current!.getBoundingClientRect();
+    scene.current?.point({ x: event.clientX - left, y: event.clientY - top });
   }
 
   return (
     <section className="poster-row" ref={row} aria-label={onSelect && 'Galeria de cartazes'} aria-hidden={!onSelect}
-             onPointerMove={follow} onPointerLeave={() => scene.current?.point(null)} onClick={onSelect && pick}>
+             onPointerMove={follow} onPointerLeave={() => scene.current?.point(null)}>
       <p className="row-wordmark" aria-hidden="true">Cine.Pass</p>
-      {onSelect && (
-        <nav className="row-links" aria-label="Filmes em cartaz">
-          {items.slice(0, 4).map((item, index) => (
-            <button key={item.id} type="button" aria-label={`Ver ${item.title}`} aria-current={index === front || undefined}
-                    onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) goTo(index); }}
-                    onPointerEnter={(event) => { if (event.pointerType === 'mouse') goTo(index); }}
-                    onClick={() => open(index)}>{item.title}</button>
-          ))}
-          <a href="#lista">Lista completa</a>
-        </nav>
-      )}
       <div className="row-stage" ref={stage} />
       <span className="row-anchor" ref={anchor} />
       {onSelect && children && (
-        <div className="row-panel" onPointerEnter={() => scene.current?.hold(true)} onPointerLeave={() => scene.current?.hold(false)}
+        // Os cartazes não recebem clique: a ficha inteira abre o filme em destaque; o teclado usa o botão dela.
+        <div className="row-panel" onClick={(event) => { if (!(event.target as Element).closest('button')) open(Math.min(front, count - 1)); }}
+             onPointerEnter={() => scene.current?.hold(true)} onPointerLeave={() => scene.current?.hold(false)}
              onFocus={() => scene.current?.hold(true)} onBlur={() => scene.current?.hold(false)}>
           {children(Math.min(front, count - 1), () => open(Math.min(front, count - 1)))}
           <div className="row-controls">

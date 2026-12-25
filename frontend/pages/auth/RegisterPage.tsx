@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import EmailIcon from '@mui/icons-material/Email';
+import LockIcon from '@mui/icons-material/Lock';
+import PersonIcon from '@mui/icons-material/Person';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
+import InputAdornment from '@mui/material/InputAdornment';
 import MuiLink from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -58,16 +62,16 @@ export default function RegisterPage() {
 
             <Stack component="form" className="auth-form" onSubmit={handleSubmit}>
               <TextField fullWidth label="Nome completo" value={form.name} onChange={(event) => updateField('name', event.target.value)} 
-						   required autoComplete="name" />
+						   required autoComplete="name" slotProps={{ input: { startAdornment: <InputAdornment position="start"><PersonIcon /></InputAdornment> } }} />
               <TextField fullWidth label="E-mail" type="email" value={form.email} onChange={(event) => updateField('email', event.target.value)} 
-						   required autoComplete="email" />
+						   required autoComplete="email" slotProps={{ input: { startAdornment: <InputAdornment position="start"><EmailIcon /></InputAdornment> } }} />
               
               <div className="auth-register-fields">
                 <TextField fullWidth label="Senha" type="password" value={form.password} onChange={(event) => updateField('password', event.target.value)} 
-				  			 required autoComplete="new-password" slotProps={{ htmlInput: { minLength: 6 } }} />
+				  			 required autoComplete="new-password" slotProps={{ htmlInput: { minLength: 6 }, input: { startAdornment: <InputAdornment position="start"><LockIcon /></InputAdornment> } }} />
                 <TextField fullWidth label="Confirmar senha" type="password" value={form.confirmation} 
 				  			 onChange={(event) => updateField('confirmation', event.target.value)} required autoComplete="new-password" 
-							 slotProps={{ htmlInput: { minLength: 6 } }} />
+							 slotProps={{ htmlInput: { minLength: 6 }, input: { startAdornment: <InputAdornment position="start"><LockIcon /></InputAdornment> } }} />
               </div>
 
               {error && <Alert className="auth-error" severity="error">{error}</Alert>}

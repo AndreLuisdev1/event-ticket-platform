@@ -56,10 +56,14 @@ input, textarea { caret-color: var(--color-accent); }
   @keyframes page-out { to { opacity: 0; transform: translateX(-40px); } }
   @keyframes page-in { from { opacity: 0; transform: translateX(70px); } }
 
-  /* Troca de cores: a página inteira, com o cabeçalho, é revelada pelo círculo de spreadFrom. */
+  /* Troca de cores: a página inteira, com o cabeçalho, é revelada pela tinta de spreadFrom. */
   :root[data-spreading] .app-header { view-transition-name: none; }
   :root[data-spreading]::view-transition-old(root),
   :root[data-spreading]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  /* O botão fica por cima da tinta, ao vivo, para o movimento dele aparecer inteiro. */
+  :root[data-spreading] .mode-switch { view-transition-name: mode-switch; }
+  ::view-transition-old(mode-switch) { display: none; }
+  ::view-transition-new(mode-switch) { animation: none; }
 
   html { scroll-behavior: smooth; }
 

@@ -30,34 +30,6 @@
   user-select: none;
 }
 
-.row-links {
-  position: absolute;
-  z-index: 1;
-  top: 46%;
-  right: var(--page-gap);
-  left: var(--page-gap);
-  display: flex;
-  justify-content: flex-end;
-  gap: clamp(16px, 2.1vw, 36px);
-}
-
-.row-links :is(button, a) {
-  overflow: hidden;
-  max-width: 17ch;
-  padding: 10px 0;
-  border: 0;
-  background: none;
-  color: var(--color-text);
-  font: 500 0.82rem/1.4 var(--font-body);
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.row-links button[aria-current] { color: var(--color-accent); }
-.row-links a { flex-shrink: 0; text-decoration: underline; text-underline-offset: 4px; }
-
 /* Ficha do filme em destaque */
 .row-panel {
   position: absolute;
@@ -67,6 +39,7 @@
   width: min(440px, 100% - var(--page-gap) * 2);
   padding: 24px 26px;
   border-radius: 28px;
+  cursor: pointer;
 }
 
 .row-title {
@@ -88,8 +61,13 @@
 .row-title b[data-mixed] { position: relative; color: transparent; }
 .row-title b[data-mixed]::after { position: absolute; left: 0; color: var(--color-text); content: attr(data-mixed); }
 
-.row-details { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 0.88rem; }
-.row-details strong { color: var(--color-accent); font-weight: 600; }
+.row-details { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 0.88rem; }
+.row-details > * { display: inline-flex; align-items: center; gap: 7px; }
+.row-details svg { color: var(--color-text-muted); font-size: 1.05rem; }
+/* O dado que decide: a nota para o organizador, o preço para o cliente. */
+.row-details strong { color: var(--color-accent); font: 400 1.9rem/1.1 var(--font-title); font-variant-numeric: lining-nums; }
+.row-details strong svg { color: inherit; font-size: 1.5rem; }
+.row-details small { margin-left: 3px; color: var(--color-text-muted); font: 500 0.8rem/1 var(--font-body); }
 .row-panel > .MuiButton-root { min-height: 44px; margin-top: 16px; }
 
 .row-controls { position: absolute; right: 26px; bottom: 24px; display: flex; gap: 8px; }
@@ -111,7 +89,6 @@
 @media (max-width: 899px) {
   .poster-row { --letters: 23.5vw; height: calc(100svh - var(--header-height)); max-height: 820px; }
   .row-wordmark { top: 3%; }
-  .row-links { top: calc(3% + var(--letters) * 1.1); flex-wrap: wrap; justify-content: center; gap: 0 18px; }
   .row-panel { bottom: 16px; padding: 20px; }
   .row-controls { right: 20px; bottom: 20px; }
 }
@@ -122,10 +99,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .row-wordmark { animation: wordmark-in 1.4s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  .row-links { animation: links-in 0.9s 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  .row-panel { animation: links-in 0.9s 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .row-panel { animation: panel-in 0.9s 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   @keyframes wordmark-in { from { opacity: 0; transform: translateY(4vh); filter: blur(14px); } }
-  @keyframes links-in { from { opacity: 0; transform: translateY(1.2vh); } }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(1.2vh); } }
 }
 
 /* Cartaz fora da cena 3D */

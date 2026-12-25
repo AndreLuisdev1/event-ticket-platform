@@ -271,7 +271,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       else await pause.click();
       await hall.getByRole('button', { name: 'Próximo cartaz' }).click();
       await expect(hall.getByRole('heading', { name: 'Segundo filme' })).toBeVisible();
-      await hall.getByRole('button', { name: 'Ver Segundo filme' }).focus();
+      await hall.getByRole('button', { name: 'Garantir Ingresso' }).focus();
       await page.keyboard.press('Enter');
       await expect(page.getByRole('dialog').getByRole('heading', { name: 'Segundo filme' }).last()).toBeVisible();
     } finally {
@@ -354,6 +354,48 @@ test('liquid glass refrata a ficha e a janela, fica fora da barra, e limpa o fil
   await expect(filters).toHaveCount(before);
 });
 
+test('a ficha guarda o filme em destaque enquanto o ponteiro vai até ela', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const event = (id: number) => ({
+    id, title: `Filme ${id}`, description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala Onda',
+    price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+  });
+  await page.route('**/events', (route) => route.fulfill({ json: Array.from({ length: 15 }, (_, index) => event(index + 1)) }));
+  await signIn(page, buyer);
+  const title = page.locator('.row-title');
+  // O nome aparece só no catálogo; a tela de login também tem uma fileira.
+  await expect(title).toHaveAttribute('aria-label', 'Filme 1');
+  await expect(page.locator('.row-stage canvas')).toBeVisible();
+  await page.mouse.move(800, 620);
+  await expect(title).not.toHaveAttribute('aria-label', 'Filme 1');
+  const featured = await title.getAttribute('aria-label');
+  // Passa por outros cartazes sem parar e entra na ficha.
+  await page.mouse.move(520, 600);
+  await page.mouse.move(200, 700);
+  await page.waitForTimeout(600);
+  await expect(title).toHaveAttribute('aria-label', featured!);
+});
+
+test('formulário de sessão: nomes acima dos campos e paginação sem vidro', async ({ page }) => {
+  const movie = {
+    tmdb_id: 1, title: 'Filme com nota', overview: null, release_date: '2026-05-01', vote_average: 7.04, poster_url: null,
+  };
+  await page.route('**/tmdb/now-playing?*', (route) => route.fulfill({
+    json: { results: [movie], page: Number(new URL(route.request().url()).searchParams.get('page')), total_pages: 3 },
+  }));
+  await signIn(page, organizer);
+  await expect(page.getByRole('img', { name: 'Nota 7.0 de 10' })).toBeVisible();
+  await expect(page.locator('.catalog-pagination .Mui-selected')).toHaveCSS('box-shadow', 'none');
+  await page.getByRole('button', { name: 'Próxima página' }).click();
+  await expect(page.getByRole('button', { name: 'Página 2', exact: true })).toHaveAttribute('aria-current', 'page');
+
+  await page.locator('.movie-card').getByRole('button', { name: 'Criar evento' }).click();
+  const fields = page.getByRole('dialog').locator('.MuiTextField-root');
+  await expect(fields).toHaveCount(4);
+  await expect.poll(() => fields.evaluateAll((all) => all.every((field) =>
+    field.querySelector('label')!.getBoundingClientRect().bottom <= field.querySelector('.MuiOutlinedInput-root')!.getBoundingClientRect().top))).toBe(true);
+});
+
 test('login mostra os cartazes reais e continua usável sem eles', async ({ page }) => {
   let asked = 0;
   await page.route('https://image.tmdb.org/**', (route) => { asked += 1; return route.abort(); });
@@ -427,7 +469,7 @@ test('o passeio da fileira para enquanto a janela de compra está aberta', async
   await expect(page.locator('.row-title')).toHaveAttribute('aria-label', title!);
 });
 
-test('clicar em um cartaz da fileira 3D abre a compra', async ({ browser }) => {
+test('só a ficha abre a compra: os cartazes da fileira 3D não recebem clique', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   const session = {
@@ -440,10 +482,10 @@ test('clicar em um cartaz da fileira 3D abre a compra', async ({ browser }) => {
     await signIn(page, buyer);
     await expect(page.locator('.row-stage canvas')).toBeVisible();
     const row = page.getByRole('region', { name: 'Galeria de cartazes' });
-    // Canto superior direito: só o fundo, nada abre.
-    await row.click({ position: { x: 1240, y: 20 } });
-    await expect(page.getByRole('dialog')).toHaveCount(0);
     await row.click({ position: { x: 800, y: 620 } });
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // Fora dos botões, a ficha também abre.
+    await page.locator('.row-title').click();
     await expect(page.getByRole('dialog').getByRole('heading', { name: 'Filme da fileira' }).last()).toBeVisible();
   } finally {
     await context.close();
@@ -454,11 +496,14 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   test(`modo escuro troca as cores e continua após recarregar (movimento: ${reducedMotion})`, async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion, colorScheme: 'light' });
     const page = await context.newPage();
-    // Guarda se o círculo rodou, porque a animação acaba em menos de um segundo.
+    // Guarda se a tinta rodou, porque a animação acaba em menos de um segundo.
     await page.addInitScript(() => {
       const animate = Element.prototype.animate;
       Element.prototype.animate = function (frames, options) {
-        if (typeof options === 'object' && options.pseudoElement === '::view-transition-new(root)') this.setAttribute('data-spread', 'sim');
+        if (typeof options === 'object' && options.pseudoElement === '::view-transition-new(root)') {
+          const shapes = (frames as { clipPath: string[] }).clipPath;
+          this.setAttribute('data-spread', shapes.every((shape) => CSS.supports('clip-path', shape)) ? 'tinta' : 'inválida');
+        }
         return animate.call(this, frames, options);
       };
     });
@@ -473,7 +518,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       await expect(mode).toBeChecked();
       await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(8, 9, 11)');
       if (reducedMotion === 'reduce') await expect(root).not.toHaveAttribute('data-spread');
-      else await expect(root).toHaveAttribute('data-spread', 'sim');
+      else await expect(root).toHaveAttribute('data-spread', 'tinta');
       await expect(root).not.toHaveAttribute('data-spreading');
 
       await page.reload();
