@@ -10,7 +10,6 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import CardMedia from '@mui/material/CardMedia';
 import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -20,6 +19,7 @@ import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { HallTitle, Poster, PosterHall } from '../../components/PosterHall';
 import { apiFetch } from '../../src/api';
 import './clientCatalog.css';
 
@@ -73,7 +73,6 @@ async function releaseSeats(seatIds: number[]) {
 
 export default function ClientCatalogPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
-  const [featuredIndex, setFeaturedIndex] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -129,18 +128,6 @@ export default function ClientCatalogPage() {
     );
   }, [events, searchQuery]);
 
-  // Carrossel no Banner Hero (primeiros 5 eventos)
-  const featuredEvents = useMemo(() => events.slice(0, 5), [events]);
-  const currentHero = featuredEvents[featuredIndex] ?? null;
-
-  useEffect(() => {
-    if (featuredEvents.length <= 1) return;
-    const interval = setInterval(() => {
-      setFeaturedIndex((prev) => (prev + 1) % featuredEvents.length);
-    }, 6500);
-    return () => clearInterval(interval);
-  }, [featuredEvents.length]);
-
   // Formatação de data/hora amigável pt-BR (ex.: 15 de out., 20:30)
   function formatEventDate(isoDate: string): string {
     try {
@@ -164,8 +151,8 @@ export default function ClientCatalogPage() {
   }
 
   function handleSelectEvent(eventId: number) {
-    const event = events.find((item) => item.id === eventId) ?? currentHero;
-    if (!event || event.id !== eventId) return;
+    const event = events.find((item) => item.id === eventId);
+    if (!event) return;
     setSelectedEvent(event);
     setSeats([]);
     setSelectedSeatIds([]);
@@ -299,77 +286,29 @@ export default function ClientCatalogPage() {
 
   return (
     <section className="client-catalog">
-      {/* ── BANNER PRINCIPAL COM DESTAQUE DA SESSÃO ── */}
-      {!isLoading && currentHero && (
-        <div className="catalog-hero">
-          <div className="catalog-hero-bg">
-            <img
-              src={currentHero.poster_url ?? '/placeholder-poster.svg'}
-              alt={currentHero.title}
-              className="catalog-hero-img"
-            />
-            <div className="catalog-hero-overlay" />
-          </div>
-
-          <div className="catalog-hero-content">
-            <div className="catalog-hero-tags">
-              <span className="badge-highlight">Evento em Destaque</span>
-              <span className="badge-sub">
-                <CalendarMonthIcon sx={{ fontSize: 15 }} />
-                {formatEventDate(currentHero.date)}
-              </span>
-            </div>
-
-            <Typography component="h1" className="catalog-hero-title">
-              {currentHero.title}
-            </Typography>
-
-            <p className="catalog-hero-overview">
-              {currentHero.description || 'Sinopse não cadastrada para este evento.'}
-            </p>
-
-            <div className="hero-meta-strip">
-              <div className="hero-meta-item">
-                <LocationOnIcon />
-                <span>{currentHero.location}</span>
-              </div>
-              <div className="hero-meta-item">
-                <PeopleAltIcon />
-                <span>Capacidade: {currentHero.capacity} pessoas</span>
-              </div>
-            </div>
-
-            <div className="catalog-hero-actions">
-              <span className="hero-price-tag">{formatCurrency(currentHero.price)}</span>
-              <Button
-                variant="contained"
-                className="hero-btn-primary"
-                startIcon={<ConfirmationNumberIcon />}
-                onClick={() => handleSelectEvent(currentHero.id)}
-              >
-                Garantir Ingresso
-              </Button>
-            </div>
-
-            {featuredEvents.length > 1 && (
-              <div className="catalog-hero-dots">
-                {featuredEvents.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-label={`Slide ${idx + 1}`}
-                    className={`hero-dot ${idx === featuredIndex ? 'active' : ''}`}
-                    onClick={() => setFeaturedIndex(idx)}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+      {!isLoading && events.length > 0 && (
+        <PosterHall items={events.map((event) => ({ id: event.id, title: event.title, posterUrl: event.poster_url, note: formatEventDate(event.date) }))}
+                    onSelect={handleSelectEvent}>
+          {(index) => {
+            const event = events[index];
+            return (
+              <>
+                <p className="hall-kicker">Você está passando por</p>
+                <HallTitle key={event.id} title={event.title} />
+                <div className="hall-details">
+                  <span>{formatEventDate(event.date)}</span>
+                  <span>{event.location}</span>
+                  <strong>{formatCurrency(event.price)}</strong>
+                  <Button variant="contained" onClick={() => handleSelectEvent(event.id)}>Garantir Ingresso</Button>
+                </div>
+              </>
+            );
+          }}
+        </PosterHall>
       )}
 
       {/* ── SUB-CABEÇALHO COM BUSCA E CONTAGEM ── */}
-      <div className="catalog-subhead">
+      <div className="catalog-subhead" id="lista">
         <div>
           <h2 className="catalog-grid-title">Sessões Disponíveis</h2>
           <span className="catalog-count">
@@ -389,7 +328,7 @@ export default function ClientCatalogPage() {
             input: {
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon sx={{ color: 'rgba(255,255,255,0.45)' }} />
+                  <SearchIcon sx={{ color: 'var(--color-text-muted)' }} />
                 </InputAdornment>
               ),
             },
@@ -422,12 +361,7 @@ export default function ClientCatalogPage() {
           {filteredEvents.map((event) => (
             <Card className="event-card" key={event.id}>
               <div className="event-poster-wrap">
-                <CardMedia
-                  component="img"
-                  image={event.poster_url ?? '/placeholder-poster.svg'}
-                  alt={`Pôster de ${event.title}`}
-                />
-                <div className="event-card-overlay" />
+                <Poster title={event.title} url={event.poster_url} />
                 <span className="event-price-badge">{formatCurrency(event.price)}</span>
               </div>
 

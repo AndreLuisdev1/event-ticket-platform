@@ -10,9 +10,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import { ThemeProvider } from '@mui/material/styles';
 import { useAuth } from '../../contexts/AuthContext';
-import { authTheme } from './authTheme';
 import AuthHero from './AuthHero';
 import './auth.css';
 
@@ -46,39 +44,37 @@ export default function LoginPage() {
   }
 
   return (
-    <ThemeProvider theme={authTheme}>
-      <main className="auth-page">
-        <div className="auth-layout">
-          <AuthHero />
+    <main className="auth-page">
+      <div className="auth-layout">
+        <AuthHero />
 
-          <section className="auth-form-panel">
-            <div className="auth-form-content">
-              <h1>Entrar</h1>
-              <p className="auth-subtitle">Entre para ver as sessões e seus ingressos.</p>
+        <section className="auth-form-panel">
+          <div className="auth-form-content">
+            <h1>Entrar</h1>
+            <p className="auth-subtitle">Entre para ver as sessões e seus ingressos.</p>
 
-              <Stack component="form" className="auth-form" onSubmit={handleSubmit}>
-                {sessionExpired && <Alert severity="info">Sua sessão expirou. Entre novamente para continuar.</Alert>}
-                <TextField label="E-mail" type="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} 
+            <Stack component="form" className="auth-form" onSubmit={handleSubmit}>
+              {sessionExpired && <Alert severity="info">Sua sessão expirou. Entre novamente para continuar.</Alert>}
+              <TextField fullWidth label="E-mail" type="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} 
 						   placeholder="seu@email.com" required autoComplete="email" />
-                <TextField label="Senha" type={showPassword ? 'text' : 'password'} value={password}
+              <TextField fullWidth label="Senha" type={showPassword ? 'text' : 'password'} value={password}
 						   onChange={(event) => { setPassword(event.target.value); setError(''); }} placeholder="••••••••" 
 						   required autoComplete="current-password" 
 						   slotProps={{ htmlInput: { minLength: 6 }, input: { endAdornment: (<InputAdornment position="end"><IconButton 
 						   aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} onClick={() => setShowPassword((current) => !current)} 
 						   edge="end">{showPassword ? <VisibilityOff /> : <Visibility />}</IconButton></InputAdornment>) } }} />
-                {error && <Alert className="auth-error" severity="error">{error}</Alert>}
-                <Button variant="contained" color="primary" type="submit" disabled={isLoading}>
-                  {isLoading ? 'Entrando...' : 'Entrar'}
-                </Button>
-              </Stack>
+              {error && <Alert className="auth-error" severity="error">{error}</Alert>}
+              <Button variant="contained" color="primary" type="submit" disabled={isLoading}>
+                {isLoading ? 'Entrando...' : 'Entrar'}
+              </Button>
+            </Stack>
 
-              <p className="auth-footer">
-                Ainda não tem uma conta? <MuiLink component={Link} to="/register">Criar conta</MuiLink>
-              </p>
-            </div>
-          </section>
-        </div>
-      </main>
-    </ThemeProvider>
+            <p className="auth-footer">
+              Ainda não tem uma conta? <MuiLink component={Link} to="/register">Criar conta</MuiLink>
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }
