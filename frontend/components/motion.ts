@@ -68,7 +68,7 @@ export function dropConfetti() {
   canvas.height = window.innerHeight;
   document.body.append(canvas);
 
-  const tones = [colors.posterPink, colors.posterYellow, colors.posterBlue, colors.posterOrange, colors.accent];
+  const tones = [colors.posterPink, colors.posterYellow, colors.posterBlue, colors.posterGreen, colors.accent];
   const papers = Array.from({ length: 140 }, (_, index) => ({
     x: canvas.width / 2, y: canvas.height * 0.45,
     speedX: (Math.random() - 0.5) * 18, speedY: -4 - Math.random() * 13,
