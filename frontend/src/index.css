@@ -56,6 +56,10 @@ input, textarea { caret-color: var(--color-accent); }
   @keyframes page-out { to { opacity: 0; transform: translateX(-40px); } }
   @keyframes page-in { from { opacity: 0; transform: translateX(70px); } }
 
+  /* O cabeçalho aparece ao vivo, para a aba deslizar durante a troca de tela. */
+  ::view-transition-old(app-header) { display: none; }
+  ::view-transition-new(app-header) { animation: none; }
+
   /* Troca de cores: a página inteira, com o cabeçalho, é revelada pela tinta de spreadFrom. */
   :root[data-spreading] .app-header { view-transition-name: none; }
   :root[data-spreading]::view-transition-old(root),
@@ -64,8 +68,6 @@ input, textarea { caret-color: var(--color-accent); }
   :root[data-spreading] .mode-switch { view-transition-name: mode-switch; }
   ::view-transition-old(mode-switch) { display: none; }
   ::view-transition-new(mode-switch) { animation: none; }
-
-  html { scroll-behavior: smooth; }
 
   /* Os cartões surgem conforme a página rola. */
   @supports (animation-timeline: view()) {

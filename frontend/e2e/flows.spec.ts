@@ -154,8 +154,15 @@ test('compra, ajusta a capacidade e mantém o ingresso cancelado no histórico',
     await card.getByRole('button', { name: 'Cancelar sessão' }).click();
     const confirmation = operator.getByRole('dialog', { name: 'Cancelar sessão?' });
     await expect(confirmation.getByRole('button', { name: 'Voltar' })).toBeFocused();
-    await confirmation.getByRole('button', { name: 'Confirmar cancelamento' }).click();
+    // Um clique rápido não cancela; é preciso segurar.
+    const hold = confirmation.getByRole('button', { name: 'Segure para cancelar' });
+    await hold.click();
+    await operator.waitForTimeout(400);
+    await expect(confirmation).toBeVisible();
+    await hold.hover();
+    await operator.mouse.down();
     await expect(card.getByText('Sessão cancelada', { exact: true })).toBeVisible();
+    await operator.mouse.up();
     await expect(card.getByRole('button', { name: 'Editar' })).toHaveCount(0);
   } finally {
     await operator.close();
@@ -554,4 +561,83 @@ test('sem escolha salva, o modo escuro segue o sistema', async ({ browser }) => 
   } finally {
     await context.close();
   }
+});
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`esqueleto, busca que abre, aba, barra e ponteiro (movimento: ${reducedMotion})`, async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion, viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    const event = (id: number) => ({
+      id, title: `Filme ${id}`, description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala Ponteiro',
+      price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+    });
+    let answer = () => {};
+    const answered = new Promise<void>((resolve) => { answer = resolve; });
+    await page.route('**/events', async (route) => { await answered; await route.fulfill({ json: [1, 2, 3, 4, 5, 6].map(event) }); });
+    try {
+      await signIn(page, buyer);
+      await expect(page.locator('.event-grid[role="status"] .MuiSkeleton-root').first()).toBeVisible();
+      answer();
+      await expect(page.locator('.event-grid[role="status"]')).toHaveCount(0);
+
+      const header = page.locator('.app-header');
+      await expect(header).not.toHaveAttribute('data-scrolled');
+      await page.mouse.move(640, 400);
+      await page.mouse.wheel(0, 700);
+      await expect(header).toHaveAttribute('data-scrolled');
+      await expect(header).toHaveCSS('background-color', /\/ 0\.55\)|, 0\.55\)/);
+
+      // Fechada, só a lupa recebe o clique.
+      const search = page.getByLabel('Buscar sessões');
+      await search.evaluate((input) => input.scrollIntoView({ block: 'center' }));
+      const box = (await page.locator('.search-reveal').boundingBox())!;
+      await page.mouse.click(box.x + 40, box.y + box.height / 2);
+      await expect(search).not.toBeFocused();
+      await page.mouse.click(box.x + box.width - 20, box.y + box.height / 2);
+      await expect(search).toBeFocused();
+      await page.keyboard.type('Filme 2');
+      await expect(page.locator('.event-card')).toHaveCount(1);
+
+      const card = page.locator('.event-card');
+      await card.hover({ position: { x: 20, y: 60 } });
+      const buy = card.getByRole('button', { name: 'Garantir Ingresso' });
+      const moved = () => card.evaluate((element) => element.style.transform);
+      if (reducedMotion === 'reduce') expect(await moved()).toBe('');
+      else expect(await moved()).toContain('rotateX');
+      await buy.hover({ position: { x: 12, y: 8 } });
+      const pulled = await buy.evaluate((element) => element.style.translate);
+      if (reducedMotion === 'reduce') expect(pulled).toBe('');
+      else expect(pulled).not.toBe('');
+
+      const active = page.locator('.app-topnav-active');
+      const before = await active.evaluate((element) => element.style.clipPath);
+      // Sai da página no meio da inércia: a tela nova começa no topo e fica lá.
+      await page.mouse.wheel(0, 400);
+      await page.getByRole('button', { name: 'Meus Ingressos', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Meus Ingressos' })).toBeVisible();
+      await expect.poll(() => active.evaluate((element) => element.style.clipPath)).not.toBe(before);
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test('cancelamento pelo teclado dispensa segurar', async ({ page }) => {
+  const session = {
+    id: 1, title: 'Sessão teclado', description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala',
+    price: 20, capacity: 2, tmdb_id: null, poster_url: null, cancelled_at: null, organizer_id: 1,
+  };
+  await page.route('**/tmdb/now-playing?*', (route) => route.fulfill({ json: { results: [], page: 1, total_pages: 1 } }));
+  await page.route('**/events/mine', (route) => route.fulfill({ json: [session] }));
+  await page.route('**/events/1', (route) => route.fulfill({ json: { cancelled_at: new Date().toISOString() } }));
+  await signIn(page, organizer);
+  await page.goto('/manage-events');
+  await page.getByRole('button', { name: 'Cancelar sessão' }).click();
+  await expect(page.getByRole('button', { name: 'Voltar' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Sessão cancelada', { exact: true })).toBeVisible();
+  await expect(page.locator('.MuiAlert-root .drawn-check')).toBeVisible();
 });

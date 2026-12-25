@@ -93,7 +93,7 @@
   .row-controls { right: 20px; bottom: 20px; }
 }
 
-@media (max-width: 370px) {
+@media (max-width: 410px) {
   .row-controls { position: static; margin-top: 12px; }
 }
 

@@ -1,4 +1,4 @@
-/* A barra não é de vidro: tem a cor da página e some no letreiro logo abaixo. */
+/* A barra não é de vidro: no topo tem a cor da página e some no letreiro logo abaixo. */
 .app-header {
   position: sticky;
   top: 0;
@@ -10,6 +10,17 @@
   height: var(--header-height);
   padding: 0 var(--page-gap);
   background: var(--color-background);
+  transition: background-color 0.25s ease;
+}
+
+/* Ao descer, fica transparente; o desfoque mantém os nomes legíveis sobre os cartazes. */
+.app-header[data-scrolled] {
+  background: color-mix(in srgb, var(--color-background) 55%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-header[data-scrolled] { background: var(--color-background); backdrop-filter: none; }
 }
 
 .app-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--color-text); font: 400 1.5rem/1 var(--font-display); }
@@ -27,11 +38,10 @@
 
 .app-header .app-menu-button { display: none; }
 
-.app-topnav { display: flex; gap: clamp(20px, 2.3vw, 40px); }
+.app-topnav { position: relative; display: flex; gap: 4px; }
 
 .app-topnav button,
 .app-logout-button {
-  padding: 12px 2px;
   border: 0;
   background: none;
   color: var(--color-text);
@@ -39,37 +49,29 @@
   cursor: pointer;
 }
 
-.app-topnav button { position: relative; }
+.app-topnav button { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 99px; }
+.app-topnav svg { color: var(--color-text-muted); font-size: 1.1rem; }
+.app-topnav button[aria-current] svg { color: var(--color-accent); }
 
-.app-topnav button::after {
-  position: absolute;
-  right: 0;
-  bottom: 8px;
-  left: 0;
-  height: 2px;
-  background: var(--color-accent);
-  content: '';
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.app-topnav button[aria-current]::after { transform: none; }
+/* Aba deslizante: uma faixa inteira recortada no formato da aba atual. */
+.app-topnav-active { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-primary) 14%, transparent); }
 
 @media (hover: hover) and (pointer: fine) {
-  .app-topnav button:hover::after { transform: none; }
+  .app-topnav button:not([aria-current]):hover, .app-topnav button:hover svg { color: var(--color-accent); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .app-topnav button::after { transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+  .app-topnav button, .app-topnav svg { transition: color 0.2s ease; }
+  .app-topnav-active { transition: clip-path 0.3s cubic-bezier(0.77, 0, 0.175, 1); }
 }
 
 .app-account { display: flex; align-items: center; justify-content: flex-end; gap: 18px; font-size: 0.85rem; }
 .app-account small { display: block; color: var(--color-text-muted); font-size: 0.75rem; }
 .app-logout-button { padding: 10px 20px; border-radius: 10px; background: var(--color-text); color: var(--color-background); }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .app-logout-button { transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1); }
-  .app-logout-button:hover { transform: translateY(-1px); }
+@media (prefers-reduced-motion: no-preference) {
+  .app-logout-button { transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), translate 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
+  .app-logout-button:active { transform: scale(0.97); }
 }
 
 .app-main { padding: 40px var(--page-gap) 80px; }

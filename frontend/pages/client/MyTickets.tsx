@@ -10,13 +10,13 @@ import EventSeatIcon from '@mui/icons-material/EventSeat';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
+import { LoadingTickets } from '../../components/Loading';
 import { growFrom } from '../../components/motion';
 import { apiFetch } from '../../src/api';
 import './myTickets.css';
@@ -130,18 +130,18 @@ export default function MyTicketsPage() {
             Apresente o QR Code na entrada da sessão para validação
           </p>
         </div>
-        <span className="tickets-count-badge">
-          {tickets.length} {tickets.length === 1 ? 'ingresso' : 'ingressos'}
-        </span>
+        {!isLoading && (
+          <span className="tickets-count-badge">
+            {tickets.length} {tickets.length === 1 ? 'ingresso' : 'ingressos'}
+          </span>
+        )}
       </div>
 
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
 
       {/* ── ESTADOS DA LISTAGEM ── */}
       {isLoading ? (
-        <div className="tickets-loading">
-          <CircularProgress />
-        </div>
+        <LoadingTickets />
       ) : tickets.length === 0 ? (
         /* Estado Vazio */
         <div className="tickets-empty-state">
