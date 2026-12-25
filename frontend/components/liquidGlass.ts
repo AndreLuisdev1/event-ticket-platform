@@ -1,6 +1,6 @@
 // Refração do liquid glass (referência: https://21st.dev/community/components/s/liquid-glass).
 // Cada peça ganha um filtro SVG do seu tamanho: o meio fica nítido e as bordas curvam o que está atrás.
-const lensed = '.app-header, .hall-controls button, .hall-switch, .auth-form-panel, .MuiDialog-paper';
+const lensed = '.row-panel, .auth-form-panel, .MuiDialog-paper';
 const svgNS = 'http://www.w3.org/2000/svg';
 
 /** Mapa de deslocamento, não são cores da interface: vermelho empurra em x, verde em y, meio-tom não mexe. */
@@ -62,7 +62,7 @@ export function liquidGlass() {
       const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, width / 2, height / 2);
       const edge = Math.round(Math.min(22, width / 4, height / 4));
       filter.innerHTML = lensFilter(lensMap(width, height, radius, edge), width, height, edge);
-      element.style.backdropFilter = `url(#${filter.id}) blur(calc(var(--glass-blur) / 2)) saturate(1.8)`;
+      element.style.backdropFilter = `url(#${filter.id}) blur(calc(var(--glass-blur) / 2)) saturate(1.6)`;
     }
   });
 

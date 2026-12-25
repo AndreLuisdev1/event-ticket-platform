@@ -103,10 +103,10 @@ export default function AppLayout() {
                     onClick={() => goTo(item.path)}>{item.label}</button>
           ))}
         </nav>
-        <ColorModeSwitch />
         <div className="app-account">
-          <span>{user?.name || 'Usuário'}<small>{roleLabel}</small></span>
-          <button type="button" onClick={handleLogout}>Sair</button>
+          <ColorModeSwitch />
+          <span className="app-user-name">{user?.name || 'Usuário'}<small>{roleLabel}</small></span>
+          <button type="button" className="app-logout-button" onClick={handleLogout}>Sair</button>
         </div>
       </Box>
       <Drawer className="app-drawer" variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} 

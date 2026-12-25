@@ -1,6 +1,7 @@
 // Animações adaptadas de https://naocodei.com/free-code/ (efeitos 21, 22 e 29).
 import type { RefObject } from 'react';
 import { flushSync } from 'react-dom';
+import { covers } from '../src/tokens.js';
 
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -86,8 +87,7 @@ export function dropConfetti() {
   canvas.height = window.innerHeight;
   document.body.append(canvas);
 
-  const root = getComputedStyle(document.documentElement);
-  const tones = ['poster-pink', 'poster-yellow', 'poster-blue', 'poster-green', 'accent'].map((name) => root.getPropertyValue(`--color-${name}`));
+  const tones = covers.map(([paper, , front]) => [paper, front]).flat();
   const papers = Array.from({ length: 140 }, (_, index) => ({
     x: canvas.width / 2, y: canvas.height * 0.45,
     speedX: (Math.random() - 0.5) * 18, speedY: -4 - Math.random() * 13,

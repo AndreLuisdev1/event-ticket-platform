@@ -26,7 +26,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useAuth } from '../../contexts/AuthContext';
-import { Poster } from '../../components/PosterHall';
+import { Poster } from '../../components/PosterRow';
 import { apiFetch } from '../../src/api';
 import './manageEvents.css';
 

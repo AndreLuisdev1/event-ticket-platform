@@ -22,15 +22,12 @@
 .catalog-grid-title {
   margin: 0 0 6px;
   color: var(--color-text);
-  font: 400 clamp(2.4rem, 5vw, 4.2rem)/1.3 var(--font-display);
-  text-transform: uppercase;
+  font: 400 clamp(2.4rem, 5vw, 4.2rem)/1.1 var(--font-display);
 }
 
 .catalog-count {
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
+  font-size: 0.8rem;
   color: var(--color-text-muted);
-  text-transform: uppercase;
 }
 
 .organizer-catalog .catalog-search-form {
@@ -102,7 +99,7 @@
   border: 1px solid color-mix(in srgb, var(--color-text) 20%, transparent);
   backdrop-filter: blur(8px);
   color: var(--color-text);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 800;
   padding: 3px 8px;
   border-radius: 8px;
@@ -121,9 +118,8 @@
 }
 
 .movie-year-tag {
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
   color: var(--color-text-muted);
   margin-bottom: 4px;
 }
@@ -144,7 +140,7 @@
 }
 
 .movie-overview {
-  font-size: 0.75rem !important;
+  font-size: 0.8rem !important;
   line-height: 1.5 !important;
   color: var(--color-text-muted) !important;
   height: 4.5em;
@@ -159,19 +155,19 @@
 .movie-action-btn {
   margin-top: auto !important;
   width: 100%;
-  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent) !important;
-  color: var(--color-accent) !important;
-  font-size: 0.72rem !important;
+  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent) !important;
+  color: var(--color-primary) !important;
+  font-size: 0.8rem !important;
   font-weight: 600 !important;
   text-transform: none !important;
   border-radius: 99px !important;
   padding: 6px 0 !important;
-  transition: all 0.2s ease !important;
+  transition: transform 0.2s ease, background-color 0.2s ease !important;
 }
 
 .movie-action-btn:hover {
-  border-color: var(--color-accent) !important;
-  background: color-mix(in srgb, var(--color-accent) 15%, transparent) !important;
+  border-color: var(--color-primary) !important;
+  background: color-mix(in srgb, var(--color-primary) 15%, transparent) !important;
   color: var(--color-text) !important;
 }
 
@@ -182,7 +178,7 @@
 }
 
 .catalog-loading .MuiCircularProgress-root {
-  color: var(--color-accent);
+  color: var(--color-primary);
 }
 
 .catalog-pagination {
@@ -205,7 +201,7 @@
    ============================================================================ */
 .event-dialog-paper {
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
   border-radius: 18px !important;
   background: var(--color-surface) !important;
   color: var(--color-text);
@@ -225,8 +221,8 @@
 }
 
 .event-dialog-title .MuiIconButton-root:hover {
-  color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
 
 .event-dialog-content {
@@ -250,11 +246,11 @@
 }
 
 .event-dialog-fields .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
-  border-color: color-mix(in srgb, var(--color-accent) 65%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 65%, transparent);
 }
 
 .event-dialog-fields .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: var(--color-accent);
+  border-color: var(--color-primary);
 }
 
 .event-dialog-row {
@@ -346,19 +342,19 @@
 }
 
 .dialog-movie-year {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   color: var(--color-text-muted);
   font-weight: 600;
 }
 
 .dialog-movie-rating {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--color-warning);
 }
 
 .dialog-movie-synopsis {
-  font-size: 0.73rem;
+  font-size: 0.8rem;
   color: var(--color-text-muted);
   line-height: 1.45;
   margin: 0;
@@ -383,7 +379,7 @@
 }
 
 .event-dialog-fields .MuiInputLabel-root.Mui-focused {
-  color: var(--color-accent) !important;
+  color: var(--color-primary) !important;
 }
 
 .event-dialog-fields .MuiOutlinedInput-root {
@@ -478,10 +474,3 @@
 }
 
 .event-dialog-title h2 { margin: 4px 0 0; font: inherit; }
-
-.event-dialog-kicker {
-  color: var(--color-accent);
-  font: 700 0.68rem/1.4 var(--font-body);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}

@@ -329,7 +329,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   });
 }
 
-test('liquid glass refrata o cabeçalho e a janela, e limpa o filtro ao fechar', async ({ page }) => {
+test('liquid glass refrata a ficha e a janela, fica fora da barra, e limpa o filtro ao fechar', async ({ page }) => {
   const session = {
     id: 1, title: 'Sessão de vidro', description: null, date: new Date(Date.now() + 86400000).toISOString(),
     location: 'Sala Vidro', price: 20, capacity: 2, tmdb_id: null, poster_url: null,
@@ -339,11 +339,10 @@ test('liquid glass refrata o cabeçalho e a janela, e limpa o filtro ao fechar',
   await signIn(page, buyer);
 
   const refracted = /url\("?#liquid-glass-\d+/;
-  await expect(page.locator('.app-header')).toHaveAttribute('style', /liquid-glass-\d+/);
+  await expect(page.locator('.row-panel')).toHaveAttribute('style', /liquid-glass-\d+/);
+  await expect(page.locator('.app-header')).toHaveCSS('backdrop-filter', 'none');
   const filters = page.locator('filter[id^="liquid-glass-"]');
   await expect(page.locator('.event-card')).toHaveCount(1);
-  // As peças da galeria ganham o filtro depois do cabeçalho; contar antes delas deixava o teste intermitente.
-  await expect(page.locator('.hall-switch')).toHaveAttribute('style', /liquid-glass-\d+/);
   const before = await filters.count();
 
   await page.locator('.event-card').getByRole('button', { name: 'Garantir Ingresso' }).click();
@@ -353,6 +352,29 @@ test('liquid glass refrata o cabeçalho e a janela, e limpa o filtro ao fechar',
   await page.keyboard.press('Escape');
   await expect(paper).toHaveCount(0);
   await expect(filters).toHaveCount(before);
+});
+
+test('clicar em um cartaz da fileira 3D abre a compra', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  const session = {
+    id: 1, title: 'Filme da fileira', description: null, date: new Date(Date.now() + 86400000).toISOString(),
+    location: 'Sala 3D', price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+  };
+  await page.route('**/events', (route) => route.fulfill({ json: [session] }));
+  await page.route('**/events/1/seats', (route) => route.fulfill({ json: [] }));
+  try {
+    await signIn(page, buyer);
+    await expect(page.locator('.row-stage canvas')).toBeVisible();
+    const row = page.getByRole('region', { name: 'Galeria de cartazes' });
+    // Canto superior direito: só o fundo, nada abre.
+    await row.click({ position: { x: 1240, y: 20 } });
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await row.click({ position: { x: 800, y: 620 } });
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Filme da fileira' }).last()).toBeVisible();
+  } finally {
+    await context.close();
+  }
 });
 
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
@@ -372,11 +394,11 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       const root = page.locator('html');
       const mode = page.getByRole('switch', { name: 'Modo escuro' });
       await expect(mode).not.toBeChecked();
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 239, 225)');
       await mode.focus();
       await page.keyboard.press('Space');
       await expect(mode).toBeChecked();
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 17, 32)');
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(8, 9, 11)');
       if (reducedMotion === 'reduce') await expect(root).not.toHaveAttribute('data-spread');
       else await expect(root).toHaveAttribute('data-spread', 'sim');
       await expect(root).not.toHaveAttribute('data-spreading');
@@ -387,7 +409,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       await expect(mode).toBeChecked();
       await mode.click();
       await expect(mode).not.toBeChecked();
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 239, 225)');
     } finally {
       await context.close();
     }

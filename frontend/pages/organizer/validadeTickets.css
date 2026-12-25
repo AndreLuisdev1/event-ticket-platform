@@ -25,8 +25,7 @@
 .validate-title {
   margin: 0 0 12px !important;
   color: var(--color-text) !important;
-  font: 400 clamp(2.4rem, 5vw, 4.2rem)/1.3 var(--font-display) !important;
-  text-transform: uppercase;
+  font: 400 clamp(2.4rem, 5vw, 4.2rem)/1.1 var(--font-display) !important;
 }
 
 .validate-subtitle {
@@ -67,6 +66,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
+  max-height: 46svh;
   background: var(--color-background);
   border-radius: 16px;
   overflow: hidden;
@@ -91,7 +91,7 @@
   position: absolute;
   width: 60%;
   aspect-ratio: 1;
-  border: 2px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
+  border: 2px solid color-mix(in srgb, var(--color-primary) 60%, transparent);
   border-radius: 14px;
   box-shadow: 0 0 0 9999px color-mix(in srgb, var(--color-shadow) 45%, transparent);
   display: flex;
@@ -103,8 +103,8 @@
   position: absolute;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--color-accent), var(--color-primary), transparent);
-  box-shadow: 0 0 12px var(--color-accent);
+  background: linear-gradient(90deg, transparent, var(--color-primary), var(--color-primary), transparent);
+  box-shadow: 0 0 12px var(--color-primary);
   animation: scanLaser 2.2s infinite ease-in-out;
 }
 
@@ -136,8 +136,8 @@
 }
 
 .btn-camera-toggle {
-  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent) !important;
-  color: var(--color-accent) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent) !important;
+  color: var(--color-primary) !important;
   text-transform: none !important;
   font-weight: 600 !important;
   border-radius: 99px !important;
@@ -145,8 +145,8 @@
 }
 
 .btn-camera-toggle:hover {
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent) !important;
-  border-color: var(--color-accent) !important;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent) !important;
+  border-color: var(--color-primary) !important;
 }
 
 /* Input Manual / Leitor Óptico */
@@ -280,10 +280,8 @@
 }
 
 .result-detail-label {
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .result-detail-value {
@@ -339,7 +337,7 @@
 }
 
 .history-badge {
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   padding: 2px 8px;
   border-radius: 99px;
   font-weight: 700;
