@@ -1,6 +1,10 @@
 // Fonte única de cores e fontes. main.tsx publica cada item como variável CSS:
 // colors.textMuted vira --color-text-muted; fonts.body vira --font-body.
 // Transparência no CSS: color-mix(in srgb, var(--color-text) 60%, transparent).
+/** 'light' ou 'dark': ajusta os componentes do MUI e os controles do navegador.
+ * @type {{ mode: 'light' | 'dark' }} */
+export const scheme = { mode: 'light' };
+
 export const colors = {
   // Paredes e chão da galeria
   background: '#fdf3e3',
@@ -29,6 +33,8 @@ export const colors = {
   posterYellow: '#fbd549',
   posterBlue: '#8fb4f2',
   posterOrange: '#f58a4b',
+  posterLight: '#fffaf1',
+  onPoster: '#3a2b4f',
 };
 
 export const fonts = {
@@ -42,6 +48,7 @@ export const fonts = {
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
 export function applyTokens(root = document.documentElement) {
+  root.style.colorScheme = scheme.mode;
   for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--color-${kebab(name)}`, value);
   for (const [name, value] of Object.entries(fonts)) root.style.setProperty(`--font-${kebab(name)}`, value);
 }

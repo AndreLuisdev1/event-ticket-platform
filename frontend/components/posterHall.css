@@ -121,8 +121,8 @@ button.hall-poster:focus-visible { outline: 5px solid var(--color-accent); outli
   align-items: flex-end;
   overflow: hidden;
   padding: 9%;
-  background: radial-gradient(circle at 68% 30%, var(--color-surface) 0 24%, transparent 24.5%), var(--tone);
-  color: var(--color-text);
+  background: radial-gradient(circle at 68% 30%, var(--color-poster-light) 0 24%, transparent 24.5%), var(--tone);
+  color: var(--color-on-poster);
   container-type: inline-size;
 }
 

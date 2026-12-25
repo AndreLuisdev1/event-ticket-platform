@@ -1,8 +1,9 @@
 import { createTheme } from '@mui/material/styles';
-import { colors, fonts } from './tokens.js';
+import { colors, fonts, scheme } from './tokens.js';
 
 export const theme = createTheme({
   palette: {
+    mode: scheme.mode,
     primary: { main: colors.primary, contrastText: colors.onPrimary },
     secondary: { main: colors.accent },
     success: { main: colors.success },
@@ -21,7 +22,7 @@ export const theme = createTheme({
       styleOverrides: { root: { borderRadius: 99, paddingInline: 20, whiteSpace: 'nowrap' } },
     },
     MuiOutlinedInput: {
-      styleOverrides: { root: { borderRadius: 12, backgroundColor: colors.surface } },
+      styleOverrides: { root: { borderRadius: 12, backgroundColor: 'var(--color-surface)' } },
     },
   },
 });
