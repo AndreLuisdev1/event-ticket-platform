@@ -308,11 +308,11 @@ export default function ClientCatalogPage() {
               <>
                 <HallTitle key={event.id} title={event.title} />
                 <div className="row-details">
-                  <span>{formatEventDate(event.date)}</span>
-                  <span>{event.location}</span>
                   <strong>{formatCurrency(event.price)}</strong>
+                  <span><CalendarMonthIcon />{formatEventDate(event.date)}</span>
+                  <span><LocationOnIcon />{event.location}</span>
                 </div>
-                <Button variant="contained" onClick={open}>Garantir Ingresso</Button>
+                <Button variant="contained" startIcon={<ConfirmationNumberIcon />} onClick={open}>Garantir Ingresso</Button>
               </>
             );
           }}
@@ -320,7 +320,7 @@ export default function ClientCatalogPage() {
       )}
 
       {/* ── SUB-CABEÇALHO COM BUSCA E CONTAGEM ── */}
-      <div className="catalog-subhead" id="lista">
+      <div className="catalog-subhead">
         <div>
           <h2 className="catalog-grid-title">Sessões Disponíveis</h2>
           <span className="catalog-count">
@@ -330,13 +330,13 @@ export default function ClientCatalogPage() {
         </div>
 
         <TextField
-          label="Buscar sessões"
           value={searchQuery}
           onChange={(e) => { spots.current = readSpots(grid.current); setSearchQuery(e.target.value); }}
           placeholder="Buscar por filme ou cinema..."
           size="small"
           className="catalog-search-form"
           slotProps={{
+            htmlInput: { 'aria-label': 'Buscar sessões' },
             input: {
               startAdornment: (
                 <InputAdornment position="start">
@@ -439,9 +439,9 @@ export default function ClientCatalogPage() {
 
             <DialogContent className="purchase-dialog-content">
               <div className="purchase-dialog-summary">
-                <span>{formatEventDate(selectedEvent.date)}</span>
-                <span>{selectedEvent.location}</span>
-                <strong>{formatCurrency(selectedEvent.price)} por assento</strong>
+                <span><CalendarMonthIcon />{formatEventDate(selectedEvent.date)}</span>
+                <span><LocationOnIcon />{selectedEvent.location}</span>
+                <strong><ConfirmationNumberIcon />{formatCurrency(selectedEvent.price)} por assento</strong>
               </div>
 
               <Typography className="seat-selection-label">

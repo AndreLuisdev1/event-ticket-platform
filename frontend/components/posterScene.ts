@@ -140,12 +140,16 @@ export function createPosterScene(host: HTMLElement, { items, reducedMotion, onF
   let held = false;
   let tourTimer = 0;
   let candidate = home;
+  /** Cartaz do filme em destaque: é para ele que a fileira volta quando o ponteiro sai. */
+  let shown = home;
   let candidateSince = 0;
   let front = 0;
-  const point = new THREE.Vector3();
+  /** Onde cada cartaz descansa na tela. O cartaz que sobe não muda a conta, então a onda não treme. */
+  let spots: { x: number; y: number }[] = [];
 
   function show(slot: number) {
     const item = itemAt(slot);
+    shown = slot;
     if (item === front) return;
     front = item;
     onFront(item);
@@ -154,8 +158,7 @@ export function createPosterScene(host: HTMLElement, { items, reducedMotion, onF
   function scheduleTour() {
     clearTimeout(tourTimer);
     if (touring && !held && visible) tourTimer = window.setTimeout(() => {
-      if (pointer) walk = walkTarget = Math.min(Math.max(candidate, near), far);
-      pointer = null;
+      if (pointer) settle();
       if (walkTarget + direction > far || walkTarget + direction < near) direction = -direction;
       walkTarget += direction;
       show(walkTarget);
@@ -164,13 +167,16 @@ export function createPosterScene(host: HTMLElement, { items, reducedMotion, onF
     }, tourPause);
   }
 
-  function influenceOf(book: (typeof books)[number], slot: number) {
+  function settle() {
+    pointer = null;
+    walk = walkTarget = shown >= near && shown <= far ? shown : slotOf(front);
+  }
+
+  function influenceOf(slot: number) {
     if (!pointer) return Math.exp(-(((slot - walk) / 1.5) ** 2));
-    point.set(0, 0.1, 0);
-    book.mesh.localToWorld(point).project(camera);
     const spread = Math.max(width, height) * 0.085;
-    const x = (point.x + 1) / 2 * width - pointer.x;
-    const y = ((1 - point.y) / 2 * height - pointer.y) * 0.55;
+    const x = spots[slot].x - pointer.x;
+    const y = (spots[slot].y - pointer.y) * 0.55;
     return Math.exp(-(x * x + y * y) / (spread * spread));
   }
 
@@ -192,7 +198,7 @@ export function createPosterScene(host: HTMLElement, { items, reducedMotion, onF
     let closest = candidate;
 
     for (const [slot, book] of books.entries()) {
-      const influence = influenceOf(book, slot);
+      const influence = influenceOf(slot);
       if (influence > best) { best = influence; closest = slot; }
       const waiting = !reducedMotion && (time - born) / 1000 < 0.25 + (slots - slot) * 0.035;
       const targetY = waiting ? -3 : 0.78 * influence;
@@ -217,7 +223,7 @@ export function createPosterScene(host: HTMLElement, { items, reducedMotion, onF
     if (pointer && best > 0.3) {
       if (closest !== candidate) { candidate = closest; candidateSince = time; }
       // O destaque só muda quando o ponteiro para um instante, para dar tempo de chegar ao botão.
-      if (time - candidateSince > 160) show(candidate);
+      if (time - candidateSince > 220) show(candidate);
       else moving = true;
     }
     renderer.render(scene, camera);
@@ -226,13 +232,6 @@ export function createPosterScene(host: HTMLElement, { items, reducedMotion, onF
 
   function wake() {
     if (!frame && ready && visible && !disposed) frame = requestAnimationFrame(tick);
-  }
-
-  function hit(x: number, y: number) {
-    const ray = new THREE.Raycaster();
-    ray.setFromCamera(new THREE.Vector2(x / width * 2 - 1, 1 - y / height * 2), camera);
-    const found = ray.intersectObjects(books.map((book) => book.mesh))[0];
-    return found ? books.findIndex((book) => book.mesh === found.object) : -1;
   }
 
   /** Retângulo do cartaz na tela, para a janela nascer dele. */
@@ -261,6 +260,12 @@ export function createPosterScene(host: HTMLElement, { items, reducedMotion, onF
     // Em pé, a câmera mira mais baixo para a fileira subir para perto do letreiro.
     camera.lookAt(-1.4, width < height ? -0.4 : 0.05, -0.6);
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    spots = books.map(({ mesh }) => {
+      mesh.parent!.updateWorldMatrix(true, false);
+      const { x, y } = new THREE.Vector3(0, 0.3, 0).applyMatrix4(mesh.parent!.matrixWorld).project(camera);
+      return { x: (x + 1) / 2 * width, y: (1 - y) / 2 * height };
+    });
     renderer.setSize(width, height, false);
     if (!ready) return;
     cancelAnimationFrame(frame);
@@ -286,18 +291,16 @@ export function createPosterScene(host: HTMLElement, { items, reducedMotion, onF
   });
 
   return {
-    hit,
-    itemAt,
-    frameOf: (item: number, slot = slotOf(item)) => frameOf(slot),
+    frameOf: (item: number) => frameOf(slotOf(item)),
     point(next: { x: number; y: number } | null) {
-      pointer = next;
-      if (!next) walk = walkTarget = Math.min(Math.max(candidate, near), far);
+      if (next) pointer = next;
+      else settle();
       wake();
       scheduleTour();
     },
     walkTo(item: number) {
       pointer = null;
-      candidate = walkTarget = slotOf(item);
+      candidate = shown = walkTarget = slotOf(item);
       front = item;
       wake();
       scheduleTour();
@@ -308,6 +311,8 @@ export function createPosterScene(host: HTMLElement, { items, reducedMotion, onF
     },
     hold(on: boolean) {
       held = on;
+      // Sem isto, o último cartaz do caminho até a ficha ainda trocaria o filme dela.
+      if (on && pointer) { settle(); wake(); }
       scheduleTour();
     },
     dispose() {

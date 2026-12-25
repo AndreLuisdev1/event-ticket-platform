@@ -8,6 +8,8 @@ import InputAdornment from '@mui/material/InputAdornment';
 import MuiLink from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
+import EmailIcon from '@mui/icons-material/Email';
+import LockIcon from '@mui/icons-material/Lock';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { ColorModeSwitch } from '../../components/ColorModeSwitch';
@@ -58,11 +60,11 @@ export default function LoginPage() {
             <Stack component="form" className="auth-form" onSubmit={handleSubmit}>
               {sessionExpired && <Alert severity="info">Sua sessão expirou. Entre novamente para continuar.</Alert>}
               <TextField fullWidth label="E-mail" type="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} 
-						   placeholder="seu@email.com" required autoComplete="email" />
+						   placeholder="seu@email.com" required autoComplete="email" slotProps={{ input: { startAdornment: <InputAdornment position="start"><EmailIcon /></InputAdornment> } }} />
               <TextField fullWidth label="Senha" type={showPassword ? 'text' : 'password'} value={password}
 						   onChange={(event) => { setPassword(event.target.value); setError(''); }} placeholder="••••••••" 
 						   required autoComplete="current-password" 
-						   slotProps={{ htmlInput: { minLength: 6 }, input: { endAdornment: (<InputAdornment position="end"><IconButton 
+						   slotProps={{ htmlInput: { minLength: 6 }, input: { startAdornment: <InputAdornment position="start"><LockIcon /></InputAdornment>, endAdornment: (<InputAdornment position="end"><IconButton 
 						   aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} onClick={() => setShowPassword((current) => !current)} 
 						   edge="end">{showPassword ? <VisibilityOff /> : <Visibility />}</IconButton></InputAdornment>) } }} />
               {error && <Alert className="auth-error" severity="error">{error}</Alert>}

@@ -22,8 +22,10 @@ const createMode = (mode: keyof typeof palettes, colors = palettes[mode]) => cre
       styleOverrides: { root: { borderRadius: 99, paddingInline: 20, whiteSpace: 'nowrap' } },
     },
     MuiOutlinedInput: {
-      styleOverrides: { root: { borderRadius: 14 } },
+      // O nome do campo fica acima dele, então a borda não abre espaço para o texto.
+      styleOverrides: { root: { borderRadius: 14 }, notchedOutline: { top: 0, '& legend': { display: 'none' } } },
     },
+    MuiInputLabel: { defaultProps: { shrink: true } },
   },
 });
 

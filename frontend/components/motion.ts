@@ -2,6 +2,7 @@
 import type { RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { covers } from '../src/tokens.js';
+import { inkFrames } from './ink';
 
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -30,20 +31,20 @@ export function growFrom(origin: RefObject<Element | null>) {
   };
 }
 
-/** As cores novas se espalham em círculo a partir do elemento clicado. */
+/** As cores novas se espalham como tinta a partir do elemento clicado. */
 export function spreadFrom(origin: Element, change: () => void) {
   const root = document.documentElement;
   if (!document.startViewTransition || prefersReducedMotion() || 'spreading' in root.dataset) return change();
   const { left, top, width, height } = origin.getBoundingClientRect();
   const x = left + width / 2;
   const y = top + height / 2;
-  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  const clipPath = inkFrames(x, y, window.innerWidth, window.innerHeight);
 
   root.dataset.spreading = '';
   const transition = document.startViewTransition(() => flushSync(change));
   transition.ready.then(() => root.animate(
-    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-    { duration: 800, easing: 'cubic-bezier(0.6, 0, 0.3, 1)', pseudoElement: '::view-transition-new(root)' },
+    { clipPath },
+    { duration: 1100, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
   )).catch(() => undefined); // O navegador pula a animação com a aba escondida; a troca acontece mesmo assim.
   void transition.finished.finally(() => { delete root.dataset.spreading; });
 }
