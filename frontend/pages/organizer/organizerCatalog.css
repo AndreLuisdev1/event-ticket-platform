@@ -30,28 +30,7 @@
   color: var(--color-text-muted);
 }
 
-.organizer-catalog .catalog-search-form {
-  width: min(100%, 360px);
-  align-items: center;
-}
-
-.organizer-catalog .catalog-search-form .MuiTextField-root {
-  flex: 1;
-}
-
-.organizer-catalog .catalog-search-form .MuiOutlinedInput-root {
-  color: var(--color-text);
-  background: color-mix(in srgb, var(--color-text) 6%, transparent);
-  border-radius: 12px 0 0 12px;
-}
-
-.organizer-catalog .catalog-search-btn {
-  min-height: 40px !important;
-  border-radius: 0 12px 12px 0 !important;
-  background: var(--color-primary) !important;
-  text-transform: none !important;
-  font-weight: 600 !important;
-}
+.organizer-catalog .catalog-search-form .MuiTextField-root { width: 100%; }
 
 /* ============================================================================
   GRID DE FILMES
@@ -169,16 +148,6 @@
   color: var(--color-text) !important;
 }
 
-.catalog-loading {
-  display: grid;
-  min-height: 320px;
-  place-items: center;
-}
-
-.catalog-loading .MuiCircularProgress-root {
-  color: var(--color-primary);
-}
-
 /* Paginação em texto: números em serifa sobre um filete, com traço na página atual. */
 .catalog-pagination {
   margin-top: 48px;
@@ -292,9 +261,6 @@
     flex-direction: column;
     align-items: stretch;
   }
-  .organizer-catalog .catalog-search-form {
-    width: 100%;
-  }
 }
 
 @media (max-width: 520px) {
@@ -407,10 +373,6 @@
   text-transform: none !important;
   padding: 8px 24px !important;
   border-radius: 99px !important;
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .dialog-btn-submit:hover { transform: translateY(-2px); }
 }
 
 .event-dialog-title h2 { margin: 0; font: inherit; }

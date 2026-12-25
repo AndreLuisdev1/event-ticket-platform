@@ -12,6 +12,9 @@ const buyer = {
   password: 'Cliente@123',
 };
 
+// A fileira 3D só mostra filme com cartaz.
+const poster = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
 async function signIn(page: Page, account: typeof buyer) {
   await page.goto('/login');
   await page.getByLabel('E-mail').fill(account.email);
@@ -154,8 +157,15 @@ test('compra, ajusta a capacidade e mantém o ingresso cancelado no histórico',
     await card.getByRole('button', { name: 'Cancelar sessão' }).click();
     const confirmation = operator.getByRole('dialog', { name: 'Cancelar sessão?' });
     await expect(confirmation.getByRole('button', { name: 'Voltar' })).toBeFocused();
-    await confirmation.getByRole('button', { name: 'Confirmar cancelamento' }).click();
+    // Um clique rápido não cancela; é preciso segurar.
+    const hold = confirmation.getByRole('button', { name: 'Segure para cancelar' });
+    await hold.click();
+    await operator.waitForTimeout(400);
+    await expect(confirmation).toBeVisible();
+    await hold.hover();
+    await operator.mouse.down();
     await expect(card.getByText('Sessão cancelada', { exact: true })).toBeVisible();
+    await operator.mouse.up();
     await expect(card.getByRole('button', { name: 'Editar' })).toHaveCount(0);
   } finally {
     await operator.close();
@@ -269,7 +279,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     const page = await context.newPage();
     const event = (id: number, title: string) => ({
       id, title, description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala Galeria',
-      price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+      price: 20, capacity: 2, tmdb_id: null, poster_url: poster,
     });
     await page.route('**/events', (route) => route.fulfill({ json: [event(1, 'Primeiro filme'), event(2, 'Segundo filme')] }));
     await page.route('**/events/2/seats', (route) => route.fulfill({ json: [] }));
@@ -295,7 +305,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     const page = await context.newPage();
     const event = (id: number, title: string) => ({
       id, title, description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala Animada',
-      price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+      price: 20, capacity: 2, tmdb_id: null, poster_url: poster,
     });
     await page.route('**/events', (route) => route.fulfill({ json: [event(1, 'Primeiro filme'), event(2, 'Segundo filme')] }));
     await page.route('**/events/2/seats', (route) => route.fulfill({ json: [{ id: 7, seat_number: '7', status: 'AVAILABLE' }] }));
@@ -343,7 +353,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
 test('liquid glass refrata a ficha e a janela, fica fora da barra, e limpa o filtro ao fechar', async ({ page }) => {
   const session = {
     id: 1, title: 'Sessão de vidro', description: null, date: new Date(Date.now() + 86400000).toISOString(),
-    location: 'Sala Vidro', price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+    location: 'Sala Vidro', price: 20, capacity: 2, tmdb_id: null, poster_url: poster,
   };
   await page.route('**/events', (route) => route.fulfill({ json: [session] }));
   await page.route('**/events/1/seats', (route) => route.fulfill({ json: [] }));
@@ -369,7 +379,7 @@ test('a ficha guarda o filme em destaque enquanto o ponteiro vai até ela', asyn
   await page.setViewportSize({ width: 1280, height: 800 });
   const event = (id: number) => ({
     id, title: `Filme ${id}`, description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala Onda',
-    price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+    price: 20, capacity: 2, tmdb_id: null, poster_url: poster,
   });
   await page.route('**/events', (route) => route.fulfill({ json: Array.from({ length: 15 }, (_, index) => event(index + 1)) }));
   await signIn(page, buyer);
@@ -389,7 +399,7 @@ test('a ficha guarda o filme em destaque enquanto o ponteiro vai até ela', asyn
 
 test('formulário de sessão: nomes acima dos campos e paginação sem vidro', async ({ page }) => {
   const movie = {
-    tmdb_id: 1, title: 'Filme com nota', overview: null, release_date: '2026-05-01', vote_average: 7.04, poster_url: null,
+    tmdb_id: 1, title: 'Filme com nota', overview: null, release_date: '2026-05-01', vote_average: 7.04, poster_url: poster,
   };
   await page.route('**/tmdb/now-playing?*', (route) => route.fulfill({
     json: { results: [movie], page: Number(new URL(route.request().url()).searchParams.get('page')), total_pages: 3 },
@@ -466,7 +476,7 @@ test('cartaz com imagem entra de pé na fileira 3D', async ({ browser }) => {
 test('o passeio da fileira para enquanto a janela de compra está aberta', async ({ page }) => {
   const event = (id: number, title: string) => ({
     id, title, description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala Passeio',
-    price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+    price: 20, capacity: 2, tmdb_id: null, poster_url: poster,
   });
   await page.route('**/events', (route) => route.fulfill({ json: [event(1, 'Primeiro filme'), event(2, 'Segundo filme')] }));
   await page.route('**/events/*/seats', (route) => route.fulfill({ json: [] }));
@@ -485,7 +495,7 @@ test('só a ficha abre a compra: os cartazes da fileira 3D não recebem clique',
   const page = await context.newPage();
   const session = {
     id: 1, title: 'Filme da fileira', description: null, date: new Date(Date.now() + 86400000).toISOString(),
-    location: 'Sala 3D', price: 20, capacity: 2, tmdb_id: null, poster_url: null,
+    location: 'Sala 3D', price: 20, capacity: 2, tmdb_id: null, poster_url: poster,
   };
   await page.route('**/events', (route) => route.fulfill({ json: [session] }));
   await page.route('**/events/1/seats', (route) => route.fulfill({ json: [] }));
@@ -554,4 +564,112 @@ test('sem escolha salva, o modo escuro segue o sistema', async ({ browser }) => 
   } finally {
     await context.close();
   }
+});
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`esqueleto, busca que abre, aba, barra e ponteiro (movimento: ${reducedMotion})`, async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion, viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    const event = (id: number) => ({
+      id, title: `Filme ${id}`, description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala Ponteiro',
+      price: 20, capacity: 2, tmdb_id: null, poster_url: poster,
+    });
+    let answer = () => {};
+    const answered = new Promise<void>((resolve) => { answer = resolve; });
+    await page.route('**/events', async (route) => { await answered; await route.fulfill({ json: [1, 2, 3, 4, 5, 6].map(event) }); });
+    try {
+      await signIn(page, buyer);
+      await expect(page.locator('.event-grid[role="status"] .MuiSkeleton-root').first()).toBeVisible();
+      answer();
+      await expect(page.locator('.event-grid[role="status"]')).toHaveCount(0);
+
+      const header = page.locator('.app-header');
+      await expect(header).not.toHaveAttribute('data-scrolled');
+      await page.mouse.move(640, 400);
+      await page.mouse.wheel(0, 700);
+      await expect(header).toHaveAttribute('data-scrolled');
+      await expect(header).toHaveCSS('background-color', /\/ 0\.55\)|, 0\.55\)/);
+
+      // Espera a inércia da roda acabar antes de medir posições.
+      await expect.poll(async () => {
+        const start = await page.evaluate(() => window.scrollY);
+        await page.waitForTimeout(150);
+        return await page.evaluate(() => window.scrollY) - start;
+      }).toBe(0);
+      // Fechada, só a lupa recebe o clique.
+      const search = page.getByLabel('Buscar sessões');
+      await search.evaluate((input) => input.scrollIntoView({ block: 'center' }));
+      const box = (await page.locator('.search-reveal').boundingBox())!;
+      await page.mouse.click(box.x + 40, box.y + box.height / 2);
+      await expect(search).not.toBeFocused();
+      await page.mouse.click(box.x + box.width - 20, box.y + box.height / 2);
+      await expect(search).toBeFocused();
+      await page.keyboard.type('Filme 2');
+      await expect(page.locator('.event-card')).toHaveCount(1);
+
+      const card = page.locator('.event-card');
+      await card.hover({ position: { x: 20, y: 60 } });
+      const buy = card.getByRole('button', { name: 'Garantir Ingresso' });
+      const moved = () => card.evaluate((element) => element.style.transform);
+      if (reducedMotion === 'reduce') expect(await moved()).toBe('');
+      else expect(await moved()).toContain('rotateX');
+      await buy.hover({ position: { x: 12, y: 8 } });
+      const pulled = await buy.evaluate((element) => element.style.translate);
+      if (reducedMotion === 'reduce') expect(pulled).toBe('');
+      else expect(pulled).not.toBe('');
+
+      const active = page.locator('.app-topnav-active');
+      const before = await active.evaluate((element) => element.style.clipPath);
+      // Sai da página no meio da inércia: a tela nova começa no topo e fica lá.
+      await page.mouse.wheel(0, 400);
+      await page.getByRole('button', { name: 'Meus Ingressos', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Meus Ingressos' })).toBeVisible();
+      await expect.poll(() => active.evaluate((element) => element.style.clipPath)).not.toBe(before);
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test('cancelamento pelo teclado dispensa segurar', async ({ page }) => {
+  const session = {
+    id: 1, title: 'Sessão teclado', description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala',
+    price: 20, capacity: 2, tmdb_id: null, poster_url: null, cancelled_at: null, organizer_id: 1,
+  };
+  await page.route('**/tmdb/now-playing?*', (route) => route.fulfill({ json: { results: [], page: 1, total_pages: 1 } }));
+  await page.route('**/events/mine', (route) => route.fulfill({ json: [session] }));
+  await page.route('**/events/1', (route) => route.fulfill({ json: { cancelled_at: new Date().toISOString() } }));
+  await signIn(page, organizer);
+  await page.goto('/manage-events');
+  await page.getByRole('button', { name: 'Cancelar sessão' }).click();
+  await expect(page.getByRole('button', { name: 'Voltar' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Sessão cancelada', { exact: true })).toBeVisible();
+  await expect(page.locator('.MuiAlert-root .drawn-check')).toBeVisible();
+});
+
+test('a fileira só mostra filmes com cartaz, e a lista mostra todos', async ({ page }) => {
+  const event = (id: number, title: string, poster_url: string | null) => ({
+    id, title, description: null, date: new Date(Date.now() + 86400000).toISOString(), location: 'Sala Cartaz',
+    price: 20, capacity: 2, tmdb_id: null, poster_url,
+  });
+  await page.route('https://posters.test/**', (route) => route.fulfill({ status: 404 }));
+  await page.route('**/events', (route) => route.fulfill({ json: [
+    event(1, 'Sem imagem', null), event(2, 'Imagem quebrada', 'https://posters.test/2.png'),
+    event(3, 'Com cartaz', poster), event(4, 'Também com cartaz', poster),
+  ] }));
+  await signIn(page, buyer);
+  await expect(page.locator('.event-card:not([aria-hidden])')).toHaveCount(4);
+  const title = page.locator('.row-title');
+  await expect(title).toHaveAttribute('aria-label', 'Com cartaz');
+  await page.getByRole('button', { name: 'Pausar passeio' }).click();
+  await page.getByRole('button', { name: 'Próximo cartaz' }).click();
+  await expect(title).toHaveAttribute('aria-label', 'Também com cartaz');
+  await page.getByRole('button', { name: 'Próximo cartaz' }).click();
+  await expect(title).toHaveAttribute('aria-label', 'Com cartaz');
+  await page.locator('.row-title').click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Com cartaz' }).last()).toBeVisible();
 });

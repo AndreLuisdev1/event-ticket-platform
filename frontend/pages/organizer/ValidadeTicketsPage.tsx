@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
@@ -12,6 +11,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useAuth } from '../../contexts/AuthContext';
 import { apiFetch } from '../../src/api';
+import { DrawnCheck } from '../../components/DrawnCheck';
 import CameraScanner from './CameraScanner';
 import './validadeTickets.css';
 
@@ -147,8 +147,8 @@ export default function ValidateTicketsPage() {
         <div className="validate-side">
           {latestResult ? (
             <div role="status" aria-live="polite" className={`result-card ${latestResult.status === 'valid' ? 'result-valid' : 'result-invalid'}`}>
-              <div className="result-icon">
-                {latestResult.status === 'valid' ? <CheckCircleIcon /> : <ErrorIcon />}
+              <div className="result-icon" key={history.length}>
+                {latestResult.status === 'valid' ? <DrawnCheck /> : <ErrorIcon />}
               </div>
 
               <Typography className="result-status-title">

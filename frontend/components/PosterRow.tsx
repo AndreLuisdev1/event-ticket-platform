@@ -71,13 +71,16 @@ type Props = {
   onSelect?: (id: number, origin: Element) => void;
   /** Para o passeio enquanto uma janela cobre a fileira. */
   covered?: boolean;
-  children?: (index: number, open: () => void) => ReactNode;
+  children?: (id: number, open: () => void) => ReactNode;
 };
 
 /** Letreiro gigante com uma fileira de cartazes 3D que sobem em onda perto do ponteiro. */
 export function PosterRow({ items: allItems, onSelect, covered = false, children }: Props) {
+  const [missing, setMissing] = useState<string[]>([]);
+  const withPoster = allItems.filter(({ posterUrl }) => posterUrl && !missing.includes(posterUrl));
+  // Só entra filme com cartaz. A decoração do login não pode sumir: sem nenhuma imagem, ela usa os desenhos.
   // shortcut: a fileira mostra 15 filmes; a lista abaixo traz todos.
-  const items = allItems.slice(0, 15);
+  const items = (withPoster.length || onSelect ? withPoster : allItems).slice(0, 15);
   const count = items.length;
   const itemsKey = JSON.stringify(items);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -95,7 +98,7 @@ export function PosterRow({ items: allItems, onSelect, covered = false, children
     // O three.js vem em arquivo separado; sem ele ou sem WebGL, letreiro, botões e lista seguem funcionando.
     void import('./posterScene').then(({ createPosterScene }) => {
       if (left || !stage.current) return;
-      scene.current = createPosterScene(stage.current, { items: JSON.parse(itemsKey) as RowItem[], reducedMotion, onFront: setFront });
+      scene.current = createPosterScene(stage.current, { items: JSON.parse(itemsKey) as RowItem[], reducedMotion, onFront: setFront, onMissing: (urls) => setMissing((known) => [...new Set([...known, ...urls])]) });
       scene.current.tour(!stillNow.current);
     }).catch(() => undefined);
     return () => {
@@ -128,6 +131,8 @@ export function PosterRow({ items: allItems, onSelect, covered = false, children
     scene.current?.point({ x: event.clientX - left, y: event.clientY - top });
   }
 
+  if (count === 0) return null;
+
   return (
     <section className="poster-row" ref={row} aria-label={onSelect && 'Galeria de cartazes'} aria-hidden={!onSelect}
              onPointerMove={follow} onPointerLeave={() => scene.current?.point(null)}>
@@ -139,7 +144,7 @@ export function PosterRow({ items: allItems, onSelect, covered = false, children
         <div className="row-panel" onClick={(event) => { if (!(event.target as Element).closest('button')) open(Math.min(front, count - 1)); }}
              onPointerEnter={() => scene.current?.hold(true)} onPointerLeave={() => scene.current?.hold(false)}
              onFocus={() => scene.current?.hold(true)} onBlur={() => scene.current?.hold(false)}>
-          {children(Math.min(front, count - 1), () => open(Math.min(front, count - 1)))}
+          {children(items[Math.min(front, count - 1)].id, () => open(Math.min(front, count - 1)))}
           <div className="row-controls">
             <button type="button" aria-label="Cartaz anterior" onClick={() => goTo((front - 1 + count) % count)}><ArrowBackIcon /></button>
             <button type="button" aria-label="Próximo cartaz" onClick={() => goTo((front + 1) % count)}><ArrowForwardIcon /></button>

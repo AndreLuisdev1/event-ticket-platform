@@ -45,3 +45,26 @@
 @media (max-width: 560px) {
   .field-row { grid-template-columns: 1fr; }
 }
+
+/* Busca que abre: fechada, só a lupa aparece, na ponta direita; o foco abre o campo no lugar.
+   O campo ocupa a largura inteira desde o início, então nada em volta se mexe. */
+:root .search-reveal .MuiOutlinedInput-root { height: 44px; border-radius: 22px; }
+
+@media (min-width: 761px) {
+  .search-reveal { container-type: inline-size; }
+  :root .search-reveal .MuiOutlinedInput-root { clip-path: inset(0 round 22px); }
+
+  .search-reveal:not(:focus-within):has(input:placeholder-shown) {
+    .MuiOutlinedInput-root { background: var(--color-primary); clip-path: inset(0 0 0 calc(100% - 44px) round 22px); }
+    .MuiOutlinedInput-notchedOutline { opacity: 0; }
+    input { cursor: pointer; }
+    /* O clique na lupa cai no campo, que está embaixo dela. */
+    .MuiInputAdornment-positionStart { color: var(--color-on-primary); pointer-events: none; transform: translateX(calc(100cqw - 46px)); }
+    .MuiInputAdornment-positionEnd { visibility: hidden; }
+  }
+}
+
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .search-reveal .MuiOutlinedInput-root { transition: clip-path 0.3s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s ease; }
+  .search-reveal .MuiInputAdornment-positionStart { transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), color 0.2s ease; }
+}

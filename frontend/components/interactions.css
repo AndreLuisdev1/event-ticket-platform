@@ -1,0 +1,100 @@
+/* Luz que acompanha o cursor. Fica atrás do conteúdo e atravessa o vidro dos cartões. */
+.spotlight {
+  position: fixed;
+  top: -320px;
+  left: -320px;
+  z-index: -1;
+  width: 640px;
+  height: 640px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-sheen-light) 30%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.spotlight.is-on { opacity: 1; }
+
+/* Brilho que atravessa o botão principal e ícone que responde. */
+.MuiButton-contained::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--color-shine) 45%, transparent) 50%, transparent 65%) no-repeat;
+  clip-path: inset(0 round 99px);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .MuiButton-contained:hover::after { animation: button-shine 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
+  @keyframes button-shine {
+    from { opacity: 1; background-position: -300px 0; }
+    to { opacity: 1; background-position: 300px 0; }
+  }
+
+  .MuiButton-startIcon, .row-controls svg { transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+  .MuiButton-root:hover .MuiButton-startIcon { transform: scale(1.18) rotate(-8deg); }
+  .row-controls button:hover svg { transform: scale(1.2); }
+
+  :is(.event-card, .movie-card, .manage-card, .ticket-card) { transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1) !important; }
+}
+
+/* Esqueleto: a página já nasce com o tamanho do conteúdo que está carregando. */
+.loading { animation: loading-in 0.2s 0.12s ease-out backwards; }
+@keyframes loading-in { from { opacity: 0; } }
+.loading .MuiSkeleton-root { background-color: color-mix(in srgb, var(--color-text) 10%, transparent); }
+.loading .MuiSkeleton-root::after { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-shine) 42%, transparent), transparent); }
+:root[data-theme='dark'] .loading .MuiSkeleton-root::after { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-shine) 9%, transparent), transparent); }
+.loading-lines { display: grid; flex: 1; align-content: start; gap: 10px; padding: 16px; }
+.loading-posters { position: absolute; right: var(--page-gap); bottom: 8%; left: 38%; display: flex; align-items: flex-end; gap: 1.4vw; }
+.loading-posters .MuiSkeleton-root { flex: 1; height: auto; aspect-ratio: 2 / 3; }
+
+@media (max-width: 899px) {
+  .loading-posters { bottom: 34%; left: var(--page-gap); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading .MuiSkeleton-root::after { animation: none; }
+}
+
+/* Confirmação que se desenha: primeiro o círculo, depois o traço. */
+.drawn-check { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.drawn-check > * { stroke-dasharray: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawn-check > * { animation: draw 0.5s cubic-bezier(0.77, 0, 0.175, 1) backwards; }
+  .drawn-check > path { animation-duration: 0.3s; animation-delay: 0.4s; }
+  /* A opacidade esconde o ponto que a ponta redonda deixaria antes do traço começar. */
+  @keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } }
+}
+
+.MuiAlert-icon:has(.drawn-check) { align-items: center; font-size: 2rem; }
+.MuiAlert-icon:has(.drawn-check) + .MuiAlert-message { align-self: center; }
+
+/* Segurar para confirmar: o preenchimento anda devagar ao segurar e volta rápido ao soltar. */
+:root .hold-button {
+  overflow: hidden;
+  border: 1px solid var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  color: var(--color-danger);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hold-button.Mui-disabled { opacity: 0.6; }
+
+/* A cópia do texto por cima muda de cor junto com o preenchimento. */
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-danger);
+  color: var(--color-surface);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.hold-button[data-holding] .hold-fill { clip-path: inset(0); transition: clip-path 1.2s linear; }

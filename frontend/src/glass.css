@@ -62,7 +62,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root :is(.MuiButton-root, .row-controls button) { transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s ease, filter 0.2s ease; }
+  :root :is(.MuiButton-root, .row-controls button) { transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s ease, filter 0.2s ease, translate 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
   :root :is(.MuiButton-root, .row-controls button):active { transform: scale(0.97); }
 }
 

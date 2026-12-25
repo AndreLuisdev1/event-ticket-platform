@@ -20,7 +20,6 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -31,6 +30,9 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useAuth } from '../../contexts/AuthContext';
+import { DrawnCheck } from '../../components/DrawnCheck';
+import { HoldButton } from '../../components/HoldButton';
+import { LoadingSessions } from '../../components/Loading';
 import { Poster } from '../../components/PosterRow';
 import { apiFetch } from '../../src/api';
 import './manageEvents.css';
@@ -240,13 +242,13 @@ export default function ManageEventsPage() {
 
         <div className="manage-toolbar">
           <TextField size="small" placeholder="Filtrar sessões..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
-                     className="manage-search-input"
+                     className="manage-search-input search-reveal"
                      slotProps={{
                          htmlInput: { 'aria-label': 'Filtrar sessões' },
                          input: {
                             startAdornment: (
                                 <InputAdornment position="start">
-                                    <SearchIcon sx={{ color: 'var(--color-text-muted)' }} />
+                                    <SearchIcon />
                                 </InputAdornment>
                             ),
                          },
@@ -260,16 +262,14 @@ export default function ManageEventsPage() {
 
       {error && <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError('')}>{error}</Alert>}
       {feedbackSuccess && (
-        <Alert severity="success" sx={{ mb: 3 }} onClose={() => setFeedbackSuccess('')}>
+        <Alert severity="success" icon={<DrawnCheck />} sx={{ mb: 3 }} onClose={() => setFeedbackSuccess('')}>
           {feedbackSuccess}
         </Alert>
       )}
 
       {/* ── CORPO DA LISTAGEM ── */}
       {isLoading ? (
-        <div className="manage-loading">
-          <CircularProgress />
-        </div>
+        <LoadingSessions />
       ) : filteredEvents.length === 0 ? (
         <div className="manage-empty-state">
           <div className="manage-empty-icon">
@@ -431,10 +431,7 @@ export default function ManageEventsPage() {
           >
             Voltar
           </Button>
-          <Button onClick={handleCancelEvent} disabled={isCancelling} sx={{ background: 'var(--color-danger) !important', color: 'var(--color-on-primary) !important',
-                                                                          textTransform: 'none', fontWeight: 600, borderRadius: '9px', padding: '6px 18px'}}>
-            {isCancelling ? 'Cancelando…' : 'Confirmar cancelamento'}
-          </Button>
+          <HoldButton label="Segure para cancelar" busyLabel="Cancelando…" busy={isCancelling} onConfirm={() => void handleCancelEvent()} />
         </DialogActions>
       </Dialog>
     </section>

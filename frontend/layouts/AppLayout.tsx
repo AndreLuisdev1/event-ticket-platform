@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -18,6 +18,7 @@ import AddIcon from '@mui/icons-material/Add';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import { ColorModeSwitch } from '../components/ColorModeSwitch';
 import { prefersReducedMotion } from '../components/motion';
+import { scrollToTop } from '../components/smoothScroll';
 import { useAuth } from '../contexts/AuthContext';
 import './layout.css';
 
@@ -26,12 +27,37 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const tabs = useRef<HTMLElement>(null);
+  const activeTab = useRef<HTMLSpanElement>(null);
   const screenReady = useRef<(() => void) | null>(null);
 
   useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    scrollToTop();
     screenReady.current?.();
     screenReady.current = null;
+  }, [location.pathname]);
+
+  useEffect(() => {
+    // Direto no elemento: a rolagem não renderiza a página de novo.
+    const update = () => header.current?.toggleAttribute('data-scrolled', window.scrollY > 8);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  useLayoutEffect(() => {
+    // O recorte desliza até a aba atual. Também se ajusta quando a fonte carrega e muda as larguras.
+    const place = () => {
+      const tab = tabs.current!.querySelector<HTMLElement>('[aria-current]');
+      const left = tab?.offsetLeft ?? 0;
+      const right = tab ? tabs.current!.offsetWidth - left - tab.offsetWidth : tabs.current!.offsetWidth;
+      activeTab.current!.style.clipPath = `inset(0 ${right}px 0 ${left}px round 99px)`;
+    };
+    place();
+    const sizes = new ResizeObserver(place);
+    sizes.observe(tabs.current!);
+    return () => sizes.disconnect();
   }, [location.pathname]);
 
   function goTo(path: string) {
@@ -91,16 +117,17 @@ export default function AppLayout() {
 
   return (
     <Box className="app-layout">
-      <Box component="header" className="app-header">
+      <Box component="header" className="app-header" ref={header}>
         <IconButton className="app-menu-button" color="inherit" aria-label="Abrir menu"
                     aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
           <MenuIcon />
         </IconButton>
         <span className="app-logo">Cine.Pass</span>
-        <nav className="app-topnav" aria-label="Principal">
+        <nav className="app-topnav" aria-label="Principal" ref={tabs}>
+          <span className="app-topnav-active" ref={activeTab} />
           {navigation.map((item) => (
             <button key={item.path} type="button" aria-current={location.pathname === item.path ? 'page' : undefined}
-                    onClick={() => goTo(item.path)}>{item.label}</button>
+                    onClick={() => goTo(item.path)}>{item.icon}{item.label}</button>
           ))}
         </nav>
         <div className="app-account">

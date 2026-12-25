@@ -16,7 +16,6 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -31,6 +30,8 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import { useAuth } from '../../contexts/AuthContext';
 import { growFrom } from '../../components/motion';
+import { DrawnCheck } from '../../components/DrawnCheck';
+import { LoadingPosters, LoadingRow } from '../../components/Loading';
 import { HallTitle, Poster, PosterRow } from '../../components/PosterRow';
 import { apiFetch } from '../../src/api';
 import './organizerCatalog.css';
@@ -161,11 +162,12 @@ export default function OrganizerCatalogPage() {
 
   return (
     <section className="organizer-catalog">
+      {isLoading && !isSearching && movies.length === 0 && <LoadingRow />}
       {!isSearching && movies.length > 0 && (
         <PosterRow covered={selectedMovie !== null} items={movies.map((movie) => ({ id: movie.tmdb_id, title: movie.title, posterUrl: movie.poster_url }))}
                     onSelect={(id, origin) => { const movie = movies.find((item) => item.tmdb_id === id); if (movie) openEventDialog(movie, origin); }}>
-          {(index, open) => {
-            const movie = movies[index];
+          {(id, open) => {
+            const movie = movies.find((item) => item.tmdb_id === id)!;
             return (
               <>
                 <HallTitle key={movie.tmdb_id} title={movie.title} />
@@ -185,20 +187,22 @@ export default function OrganizerCatalogPage() {
       <div className="catalog-subhead">
         <div>
           <h2 className="catalog-grid-title">{isSearching ? 'Resultados da Busca' : 'Catálogo em Cartaz'}</h2>
-          <span className="catalog-count">{movies.length} títulos disponíveis</span>
+          <span className="catalog-count">{isLoading ? 'Carregando títulos…' : `${movies.length} títulos disponíveis`}</span>
         </div>
 
-        <Stack component="form" className="catalog-search-form" direction="row" onSubmit={handleSearch}>
-          <TextField value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar filme..." size="small" 
-                     slotProps={{ htmlInput: { 'aria-label': 'Buscar filme' }, input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> } }} />
-          <Button type="submit" variant="contained" className="catalog-search-btn">Buscar</Button>
-        </Stack>
+        <form className="catalog-search-form" onSubmit={handleSearch}>
+          <TextField value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar filme..." size="small" className="search-reveal"
+                     slotProps={{ htmlInput: { 'aria-label': 'Buscar filme' }, input: {
+                       startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment>,
+                       endAdornment: <InputAdornment position="end"><IconButton type="submit" aria-label="Buscar" edge="end"><ArrowForwardIcon /></IconButton></InputAdornment>,
+                     } }} />
+        </form>
       </div>
 
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
 
       {isLoading ? (
-        <div className="catalog-loading"><CircularProgress /></div>
+        <LoadingPosters kind="movie" count={20} />
       ) : (
         <>
           <div className="movie-grid">
@@ -281,7 +285,7 @@ export default function OrganizerCatalogPage() {
               </Stack>
 
               {eventError && <Alert className="event-dialog-alert" severity="error">{eventError}</Alert>}
-              {eventSuccess && <Alert className="event-dialog-alert" severity="success">{eventSuccess}</Alert>}
+              {eventSuccess && <Alert className="event-dialog-alert" severity="success" icon={<DrawnCheck />}>{eventSuccess}</Alert>}
             </DialogContent>
 
             <DialogActions className="event-dialog-actions">

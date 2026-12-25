@@ -10,7 +10,6 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -21,6 +20,8 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { dropConfetti, growFrom, readSpots, slideFrom } from '../../components/motion';
 import type { Spots } from '../../components/motion';
+import { DrawnCheck } from '../../components/DrawnCheck';
+import { LoadingPosters, LoadingRow, LoadingSeats } from '../../components/Loading';
 import { HallTitle, Poster, PosterRow } from '../../components/PosterRow';
 import { apiFetch } from '../../src/api';
 import './clientCatalog.css';
@@ -62,6 +63,9 @@ async function sendSimulatedOrder(path: string, payload: object): Promise<Simula
   }
   return response.json();
 }
+
+/** A confirmação nasce no fim da janela, que pode estar rolada para cima. */
+const showAlert = (alert: HTMLElement | null) => alert?.scrollIntoView({ block: 'nearest' });
 
 async function releaseSeats(seatIds: number[]) {
   for (const seatId of seatIds) {
@@ -299,11 +303,12 @@ export default function ClientCatalogPage() {
 
   return (
     <section className="client-catalog">
+      {isLoading && <LoadingRow />}
       {!isLoading && events.length > 0 && (
         <PosterRow items={events.map((event) => ({ id: event.id, title: event.title, posterUrl: event.poster_url }))}
                     onSelect={handleSelectEvent} covered={selectedEvent !== null}>
-          {(index, open) => {
-            const event = events[index];
+          {(id, open) => {
+            const event = events.find((item) => item.id === id)!;
             return (
               <>
                 <HallTitle key={event.id} title={event.title} />
@@ -324,8 +329,7 @@ export default function ClientCatalogPage() {
         <div>
           <h2 className="catalog-grid-title">Sessões Disponíveis</h2>
           <span className="catalog-count">
-            {filteredEvents.length}{' '}
-            {filteredEvents.length === 1 ? 'evento encontrado' : 'eventos encontrados'}
+            {isLoading ? 'Carregando sessões…' : `${filteredEvents.length} ${filteredEvents.length === 1 ? 'evento encontrado' : 'eventos encontrados'}`}
           </span>
         </div>
 
@@ -334,13 +338,13 @@ export default function ClientCatalogPage() {
           onChange={(e) => { spots.current = readSpots(grid.current); setSearchQuery(e.target.value); }}
           placeholder="Buscar por filme ou cinema..."
           size="small"
-          className="catalog-search-form"
+          className="catalog-search-form search-reveal"
           slotProps={{
             htmlInput: { 'aria-label': 'Buscar sessões' },
             input: {
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon sx={{ color: 'var(--color-text-muted)' }} />
+                  <SearchIcon />
                 </InputAdornment>
               ),
             },
@@ -351,9 +355,7 @@ export default function ClientCatalogPage() {
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
 
       {isLoading ? (
-        <div className="catalog-loading">
-          <CircularProgress />
-        </div>
+        <LoadingPosters kind="event" count={8} />
       ) : filteredEvents.length === 0 ? (
         /* ── ESTADO VAZIO: NENHUM EVENTO ENCONTRADO OU CADASTRADO ── */
         <div className="catalog-empty-state">
@@ -449,7 +451,7 @@ export default function ClientCatalogPage() {
               </Typography>
 
               {isLoadingSeats ? (
-                <div className="seat-grid-loading"><CircularProgress /></div>
+                <LoadingSeats />
               ) : seats.length === 0 ? (
                 <Alert severity="info">Nenhum assento foi cadastrado para este evento.</Alert>
               ) : (
@@ -487,7 +489,7 @@ export default function ClientCatalogPage() {
               )}
 
               {purchaseError && <Alert className="purchase-alert" severity="error">{purchaseError}</Alert>}
-              {purchaseMessage && <Alert className="purchase-alert" severity="success">{purchaseMessage}</Alert>}
+              {purchaseMessage && <Alert className="purchase-alert" severity="success" icon={<DrawnCheck />} ref={showAlert}>{purchaseMessage}</Alert>}
               {simulationEnabled && (
                 <Alert className="purchase-alert" severity="info" role="status">
                   {simulatedOrder?.status === 'PENDING'
