@@ -10,7 +10,7 @@ import './posterHall.css';
 
 export type HallItem = { id: number; title: string; posterUrl: string | null; note: string };
 
-const tones = ['pink', 'yellow', 'blue', 'orange'];
+const tones = ['pink', 'yellow', 'blue', 'green'];
 
 export function Poster({ title, url }: { title: string; url: string | null }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);

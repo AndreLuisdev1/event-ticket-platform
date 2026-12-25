@@ -7,36 +7,36 @@ export const scheme = { mode: 'light' };
 
 export const colors = {
   // Paredes e chão da galeria
-  background: '#fdf3e3',
-  surface: '#fffaf1',
+  background: '#ffffff',
+  surface: '#f3f6fb',
   surfaceRaised: '#ffffff',
-  floor: '#f0d6ad',
-  frame: '#cfa066',
+  floor: '#d3def2',
+  frame: '#1c2b4a',
 
-  text: '#3a2b4f',
-  textMuted: '#6a5a7d',
+  text: '#111a2e',
+  textMuted: '#4a566e',
 
-  primary: '#3a2b4f',
-  onPrimary: '#fffaf1',
-  accent: '#b8420f',
+  primary: '#1d4ed8',
+  onPrimary: '#ffffff',
+  accent: '#1d4ed8',
 
-  success: '#1d6b3c',
-  successSurface: '#e2f2e0',
-  warning: '#8f4d00',
-  danger: '#ab1f2d',
-  dangerSurface: '#fbe3dd',
+  success: '#1a6b3f',
+  successSurface: '#e0f3e7',
+  warning: '#8a4b00',
+  danger: '#b3202e',
+  dangerSurface: '#fde5e6',
 
-  shadow: '#5b3d1a',
+  shadow: '#1c2b4a',
   // Reflexo do liquid glass: branco em qualquer paleta.
   shine: '#ffffff',
 
   // Cartazes sem imagem
-  posterPink: '#f4a3b5',
-  posterYellow: '#fbd549',
-  posterBlue: '#8fb4f2',
-  posterOrange: '#f58a4b',
-  posterLight: '#fffaf1',
-  onPoster: '#3a2b4f',
+  posterPink: '#ff8fa3',
+  posterYellow: '#ffd166',
+  posterBlue: '#7cc4fe',
+  posterGreen: '#7ddfb3',
+  posterLight: '#ffffff',
+  onPoster: '#111a2e',
 };
 
 export const fonts = {
