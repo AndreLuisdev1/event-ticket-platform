@@ -3,10 +3,24 @@
 // Transparência no CSS: color-mix(in srgb, var(--color-text) 60%, transparent).
 /** @typedef {'light' | 'dark'} Mode */
 
+// O botão de tema mostra sempre as mesmas duas cenas: dia à esquerda, noite à direita.
+const toggle = {
+  daySky: '#3c62c2',
+  dayHorizon: '#a9c0ea',
+  cloud: '#fffdf8',
+  sun: '#ffd48a',
+  sunDeep: '#e07a4f',
+  nightSky: '#08090b',
+  nightHorizon: '#39414f',
+  moon: '#f1f3f6',
+  moonDeep: '#9ba3ae',
+};
+
 // Claro: creme com azul; a terceira cor é terracota, o tom quente oposto ao azul.
 // Escuro: preto com prata; a terceira é cobre, um metal quente que se destaca da prata.
 // A terceira cor aparece pouco (preço, seleção, aviso de foco): perto de 10% da tela.
 const light = {
+  ...toggle,
   background: '#f6efe1',
   surface: '#fcf8ef',
   surfaceRaised: '#fffdf8',
@@ -39,6 +53,7 @@ const light = {
 export const palettes = {
   light,
   dark: {
+    ...toggle,
     background: '#08090b',
     surface: '#131519',
     surfaceRaised: '#1d2026',
