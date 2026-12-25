@@ -16,6 +16,7 @@ import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import LogoutIcon from '@mui/icons-material/Logout';
 import AddIcon from '@mui/icons-material/Add';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
+import { ColorModeSwitch } from '../components/ColorModeSwitch';
 import { prefersReducedMotion } from '../components/motion';
 import { useAuth } from '../contexts/AuthContext';
 import './layout.css';
@@ -102,6 +103,7 @@ export default function AppLayout() {
                     onClick={() => goTo(item.path)}>{item.label}</button>
           ))}
         </nav>
+        <ColorModeSwitch />
         <div className="app-account">
           <span>{user?.name || 'Usuário'}<small>{roleLabel}</small></span>
           <button type="button" onClick={handleLogout}>Sair</button>

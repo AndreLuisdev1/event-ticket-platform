@@ -1,17 +1,16 @@
 import { BrowserRouter } from 'react-router-dom';
-import { ThemeProvider } from '@mui/material/styles';
 import { AppRouter } from '../app/router';
 import { AuthProvider } from '../contexts/AuthContext';
-import { theme } from './theme';
+import { ColorModeProvider } from '../contexts/ColorModeContext';
 
 export default function App() {
   return (
-    <ThemeProvider theme={theme}>
+    <ColorModeProvider>
       <BrowserRouter>
         <AuthProvider>
           <AppRouter />
         </AuthProvider>
       </BrowserRouter>
-    </ThemeProvider>
+    </ColorModeProvider>
   );
 }

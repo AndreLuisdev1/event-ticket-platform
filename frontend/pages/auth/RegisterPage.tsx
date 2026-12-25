@@ -6,6 +6,7 @@ import Button from '@mui/material/Button';
 import MuiLink from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
+import { ColorModeSwitch } from '../../components/ColorModeSwitch';
 import { useAuth } from '../../contexts/AuthContext';
 import AuthHero from './AuthHero';
 import './auth.css';
@@ -50,6 +51,7 @@ export default function RegisterPage() {
         <AuthHero />
 
         <section className="auth-form-panel">
+          <ColorModeSwitch />
           <div className="auth-form-content">
             <h1>Criar conta</h1>
             <p className="auth-subtitle">Cadastre-se para comprar ingressos.</p>

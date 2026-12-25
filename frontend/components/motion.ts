@@ -1,6 +1,6 @@
 // Animações adaptadas de https://naocodei.com/free-code/ (efeitos 21, 22 e 29).
 import type { RefObject } from 'react';
-import { colors } from '../src/tokens.js';
+import { flushSync } from 'react-dom';
 
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -27,6 +27,24 @@ export function growFrom(origin: RefObject<Element | null>) {
     onEnter: (container: HTMLElement) => play(container, false),
     onExit: (container: HTMLElement) => play(container, true),
   };
+}
+
+/** As cores novas se espalham em círculo a partir do elemento clicado. */
+export function spreadFrom(origin: Element, change: () => void) {
+  const root = document.documentElement;
+  if (!document.startViewTransition || prefersReducedMotion() || 'spreading' in root.dataset) return change();
+  const { left, top, width, height } = origin.getBoundingClientRect();
+  const x = left + width / 2;
+  const y = top + height / 2;
+  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+  root.dataset.spreading = '';
+  const transition = document.startViewTransition(() => flushSync(change));
+  transition.ready.then(() => root.animate(
+    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+    { duration: 800, easing: 'cubic-bezier(0.6, 0, 0.3, 1)', pseudoElement: '::view-transition-new(root)' },
+  )).catch(() => undefined); // O navegador pula a animação com a aba escondida; a troca acontece mesmo assim.
+  void transition.finished.finally(() => { delete root.dataset.spreading; });
 }
 
 export type Spots = Map<string, { x: number; y: number }>;
@@ -68,7 +86,8 @@ export function dropConfetti() {
   canvas.height = window.innerHeight;
   document.body.append(canvas);
 
-  const tones = [colors.posterPink, colors.posterYellow, colors.posterBlue, colors.posterGreen, colors.accent];
+  const root = getComputedStyle(document.documentElement);
+  const tones = ['poster-pink', 'poster-yellow', 'poster-blue', 'poster-green', 'accent'].map((name) => root.getPropertyValue(`--color-${name}`));
   const papers = Array.from({ length: 140 }, (_, index) => ({
     x: canvas.width / 2, y: canvas.height * 0.45,
     speedX: (Math.random() - 0.5) * 18, speedY: -4 - Math.random() * 13,

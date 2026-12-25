@@ -1,9 +1,9 @@
 import { createTheme } from '@mui/material/styles';
-import { colors, fonts, scheme } from './tokens.js';
+import { fonts, palettes } from './tokens.js';
 
-export const theme = createTheme({
+const createMode = (mode: keyof typeof palettes, colors = palettes[mode]) => createTheme({
   palette: {
-    mode: scheme.mode,
+    mode,
     primary: { main: colors.primary, contrastText: colors.onPrimary },
     secondary: { main: colors.accent },
     success: { main: colors.success },
@@ -26,3 +26,5 @@ export const theme = createTheme({
     },
   },
 });
+
+export const themes = { light: createMode('light'), dark: createMode('dark') };

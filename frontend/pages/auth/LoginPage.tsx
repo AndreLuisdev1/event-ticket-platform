@@ -10,6 +10,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import { ColorModeSwitch } from '../../components/ColorModeSwitch';
 import { useAuth } from '../../contexts/AuthContext';
 import AuthHero from './AuthHero';
 import './auth.css';
@@ -49,6 +50,7 @@ export default function LoginPage() {
         <AuthHero />
 
         <section className="auth-form-panel">
+          <ColorModeSwitch />
           <div className="auth-form-content">
             <h1>Entrar</h1>
             <p className="auth-subtitle">Entre para ver as sessões e seus ingressos.</p>
