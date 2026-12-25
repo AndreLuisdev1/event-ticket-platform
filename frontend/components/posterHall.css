@@ -199,6 +199,10 @@ button.hall-poster:focus-visible { outline: 5px solid var(--color-accent); outli
   line-clamp: 2;
 }
 
+.hall-title b { font-weight: inherit; }
+.hall-title b[data-mixed] { position: relative; color: transparent; }
+.hall-title b[data-mixed]::after { position: absolute; left: 0; color: var(--color-text); content: attr(data-mixed); }
+
 .hall-details {
   display: flex;
   flex-wrap: wrap;
@@ -235,11 +239,6 @@ button.hall-poster:focus-visible { outline: 5px solid var(--color-accent); outli
   .hall-hint { display: none; }
   .hall-controls { top: auto; right: var(--page-gap); bottom: 28px; left: auto; }
   .hall-caption { right: calc(var(--page-gap) + 60px); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hall-title span { animation: hall-title-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  @keyframes hall-title-in { from { transform: translateY(105%); } }
 }
 
 @media (prefers-reduced-motion: reduce) {

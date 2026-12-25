@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { useNavigate } from 'react-router-dom';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
@@ -17,6 +17,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
+import { growFrom } from '../../components/motion';
 import { apiFetch } from '../../src/api';
 import './myTickets.css';
 
@@ -44,6 +45,7 @@ export default function MyTicketsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedTicketQr, setSelectedTicketQr] = useState<TicketItem | null>(null);
+  const qrOrigin = useRef<Element | null>(null);
   const [copiedNotification, setCopiedNotification] = useState(false);
 
   useEffect(() => {
@@ -222,7 +224,7 @@ export default function MyTicketsPage() {
                 ) : (
                   <>
                     <button type="button" className="ticket-qr-wrapper" aria-label="Ampliar QR Code"
-                            onClick={() => setSelectedTicketQr(ticket)}>
+                            onClick={(click) => { qrOrigin.current = click.currentTarget; setSelectedTicketQr(ticket); }}>
                       <QRCodeCanvas value={ticket.qr_code_hash || ticket.ticket_code} size={120}
                                     marginSize={4} className="ticket-qr-img" aria-hidden="true" />
                     </button>
@@ -243,7 +245,7 @@ export default function MyTicketsPage() {
 
       {/* ── MODAL PARA EXIBIÇÃO AMPLIADA DO QR CODE ── */}
       <Dialog open={selectedTicketQr !== null} onClose={() => setSelectedTicketQr(null)} maxWidth="xs" 
-              fullWidth slotProps={{ paper: { className: 'qr-dialog-paper' } }}>
+              fullWidth slotProps={{ paper: { className: 'qr-dialog-paper' }, transition: growFrom(qrOrigin) }}>
         {selectedTicketQr && (
           <>
             <DialogTitle className="qr-dialog-header">

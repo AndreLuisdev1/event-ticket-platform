@@ -1,5 +1,5 @@
 import { toDateTimeInput } from './eventDate';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/Add';
@@ -26,6 +26,7 @@ import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import { useAuth } from '../../contexts/AuthContext';
+import { growFrom } from '../../components/motion';
 import { HallTitle, Poster, PosterHall } from '../../components/PosterHall';
 import { apiFetch } from '../../src/api';
 import './organizerCatalog.css';
@@ -56,6 +57,8 @@ export default function OrganizerCatalogPage() {
   const [isCreatingEvent, setIsCreatingEvent] = useState(false);
   const [eventError, setEventError] = useState('');
   const [eventSuccess, setEventSuccess] = useState('');
+
+  const dialogOrigin = useRef<Element | null>(null);
 
   useEffect(() => { void loadNowPlaying(1); }, []);
 
@@ -95,7 +98,8 @@ export default function OrganizerCatalogPage() {
     return toDateTimeInput(now);
   }
 
-  function openEventDialog(movie: Movie) {
+  function openEventDialog(movie: Movie, origin: Element | null) {
+    dialogOrigin.current = origin;
     setSelectedMovie(movie);
     setEventForm({ date: '', location: '', price: '', capacity: '' });
     setEventError('');
@@ -150,7 +154,7 @@ export default function OrganizerCatalogPage() {
     <section className="organizer-catalog">
       {!isSearching && movies.length > 0 && (
         <PosterHall items={movies.map((movie) => ({ id: movie.tmdb_id, title: movie.title, posterUrl: movie.poster_url, note: movie.release_date?.slice(0, 4) ?? 'Estreia' }))}
-                    onSelect={(id) => { const movie = movies.find((item) => item.tmdb_id === id); if (movie) openEventDialog(movie); }}>
+                    onSelect={(id, origin) => { const movie = movies.find((item) => item.tmdb_id === id); if (movie) openEventDialog(movie, origin); }}>
           {(index) => {
             const movie = movies[index];
             return (
@@ -160,7 +164,7 @@ export default function OrganizerCatalogPage() {
                 <div className="hall-details">
                   <span>{movie.release_date?.slice(0, 4) ?? 'Estreia'}</span>
                   <span>Nota {movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A'}</span>
-                  <Button variant="contained" startIcon={<AddIcon />} onClick={() => openEventDialog(movie)}>Criar Evento</Button>
+                  <Button variant="contained" startIcon={<AddIcon />} onClick={(click) => openEventDialog(movie, click.currentTarget.closest('.hall')!.querySelector('.hall-poster-front'))}>Criar Evento</Button>
                 </div>
               </>
             );
@@ -202,7 +206,7 @@ export default function OrganizerCatalogPage() {
                   <span className="movie-year-tag">{movie.release_date?.slice(0, 4) ?? 'Ano não inf.'}</span>
                   <Typography className="movie-title" title={movie.title}>{movie.title}</Typography>
                   <Typography className="movie-overview">{movie.overview || 'Sinopse não informada pelo TMDB.'}</Typography>
-                    <Button className="movie-action-btn" startIcon={<AddIcon />} variant="outlined" onClick={() => openEventDialog(movie)}>
+                    <Button className="movie-action-btn" startIcon={<AddIcon />} variant="outlined" onClick={(click) => openEventDialog(movie, click.currentTarget.closest('.movie-card')!.querySelector('.movie-poster-wrap'))}>
                     Criar evento
                   </Button>
                 </CardContent>
@@ -218,7 +222,7 @@ export default function OrganizerCatalogPage() {
       )}
 
       {/* ── DIALOG PERSONALIZADO DE CRIAR EVENTO ── */}
-      <Dialog open={selectedMovie !== null} onClose={closeEventDialog} fullWidth maxWidth="sm" slotProps={{ paper: { className: 'event-dialog-paper' } }}>
+      <Dialog open={selectedMovie !== null} onClose={closeEventDialog} fullWidth maxWidth="sm" slotProps={{ paper: { className: 'event-dialog-paper' }, transition: growFrom(dialogOrigin) }}>
         {selectedMovie && (
           <form onSubmit={handleCreateEvent}>
             <DialogTitle className="event-dialog-title">

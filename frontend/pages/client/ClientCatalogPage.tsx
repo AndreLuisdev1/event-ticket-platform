@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import EventBusyIcon from '@mui/icons-material/EventBusy';
@@ -19,6 +19,8 @@ import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { dropConfetti, growFrom, readSpots, slideFrom } from '../../components/motion';
+import type { Spots } from '../../components/motion';
 import { HallTitle, Poster, PosterHall } from '../../components/PosterHall';
 import { apiFetch } from '../../src/api';
 import './clientCatalog.css';
@@ -85,6 +87,9 @@ export default function ClientCatalogPage() {
   const [purchaseError, setPurchaseError] = useState('');
   const [simulatedOrder, setSimulatedOrder] = useState<SimulatedOrder | null>(null);
   const approveButton = useRef<HTMLButtonElement>(null);
+  const dialogOrigin = useRef<Element | null>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const spots = useRef<Spots | null>(null);
 
   useEffect(() => {
     if (simulatedOrder?.status === 'PENDING' && !isBuying) approveButton.current?.focus();
@@ -128,6 +133,11 @@ export default function ClientCatalogPage() {
     );
   }, [events, searchQuery]);
 
+  useLayoutEffect(() => {
+    if (spots.current) slideFrom(spots.current, grid.current);
+    spots.current = null;
+  }, [filteredEvents]);
+
   // Formatação de data/hora amigável pt-BR (ex.: 15 de out., 20:30)
   function formatEventDate(isoDate: string): string {
     try {
@@ -150,9 +160,10 @@ export default function ClientCatalogPage() {
     }).format(val);
   }
 
-  function handleSelectEvent(eventId: number) {
+  function handleSelectEvent(eventId: number, origin: Element | null) {
     const event = events.find((item) => item.id === eventId);
     if (!event) return;
+    dialogOrigin.current = origin;
     setSelectedEvent(event);
     setSeats([]);
     setSelectedSeatIds([]);
@@ -239,6 +250,7 @@ export default function ClientCatalogPage() {
       }
 
       setPurchaseMessage(`${heldSeatIds.length} ${heldSeatIds.length === 1 ? 'ingresso comprado' : 'ingressos comprados'} com sucesso!`);
+      dropConfetti();
       setSelectedSeatIds([]);
       await loadSeats(selectedEvent.id);
     } catch (requestError) {
@@ -259,6 +271,7 @@ export default function ClientCatalogPage() {
     if (order.status === 'APPROVED') {
       const count = selectedSeatIds.length;
       setPurchaseMessage(`Simulação aprovada. ${count} ${count === 1 ? 'ingresso de teste emitido' : 'ingressos de teste emitidos'}.`);
+      dropConfetti();
     } else {
       await releaseSeats(selectedSeatIds);
       setPurchaseError(order.status === 'DECLINED'
@@ -299,7 +312,7 @@ export default function ClientCatalogPage() {
                   <span>{formatEventDate(event.date)}</span>
                   <span>{event.location}</span>
                   <strong>{formatCurrency(event.price)}</strong>
-                  <Button variant="contained" onClick={() => handleSelectEvent(event.id)}>Garantir Ingresso</Button>
+                  <Button variant="contained" onClick={(click) => handleSelectEvent(event.id, click.currentTarget.closest('.hall')!.querySelector('.hall-poster-front'))}>Garantir Ingresso</Button>
                 </div>
               </>
             );
@@ -320,7 +333,7 @@ export default function ClientCatalogPage() {
         <TextField
           label="Buscar sessões"
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => { spots.current = readSpots(grid.current); setSearchQuery(e.target.value); }}
           placeholder="Buscar por filme ou cinema..."
           size="small"
           className="catalog-search-form"
@@ -357,9 +370,9 @@ export default function ClientCatalogPage() {
         </div>
       ) : (
         /* ── GRID DOS EVENTOS ── */
-        <div className="event-grid">
+        <div className="event-grid" ref={grid}>
           {filteredEvents.map((event) => (
-            <Card className="event-card" key={event.id}>
+            <Card className="event-card" key={event.id} data-id={event.id}>
               <div className="event-poster-wrap">
                 <Poster title={event.title} url={event.poster_url} />
                 <span className="event-price-badge">{formatCurrency(event.price)}</span>
@@ -397,7 +410,7 @@ export default function ClientCatalogPage() {
                   className="event-buy-btn"
                   variant="contained"
                   startIcon={<ConfirmationNumberIcon />}
-                  onClick={() => handleSelectEvent(event.id)}
+                  onClick={(click) => handleSelectEvent(event.id, click.currentTarget.closest('.event-card')!.querySelector('.event-poster-wrap'))}
                 >
                   Garantir Ingresso
                 </Button>
@@ -412,7 +425,7 @@ export default function ClientCatalogPage() {
         onClose={closePurchaseDialog}
         fullWidth
         maxWidth="sm"
-        slotProps={{ paper: { className: 'purchase-dialog-paper' } }}
+        slotProps={{ paper: { className: 'purchase-dialog-paper' }, transition: growFrom(dialogOrigin) }}
       >
         {selectedEvent && (
           <>

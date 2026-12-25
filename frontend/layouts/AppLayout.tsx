@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -16,6 +16,7 @@ import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import LogoutIcon from '@mui/icons-material/Logout';
 import AddIcon from '@mui/icons-material/Add';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
+import { prefersReducedMotion } from '../components/motion';
 import { useAuth } from '../contexts/AuthContext';
 import './layout.css';
 
@@ -24,6 +25,14 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const screenReady = useRef<(() => void) | null>(null);
+
+  useLayoutEffect(() => { screenReady.current?.(); screenReady.current = null; }, [location.pathname]);
+
+  function goTo(path: string) {
+    if (path === location.pathname || !document.startViewTransition || prefersReducedMotion()) return navigate(path);
+    document.startViewTransition(() => new Promise<void>((resolve) => { screenReady.current = resolve; navigate(path); }));
+  }
 
   const navigation = user?.role === 'ORGANIZER'? 
     [
@@ -52,7 +61,7 @@ export default function AppLayout() {
       <List className="app-navigation">
         {navigation.map((item) => (
           <ListItemButton className="app-navigation-item" key={item.path} selected={location.pathname === item.path} 
-                          onClick={() => { navigate(item.path); setMobileOpen(false); }}>
+                          onClick={() => { goTo(item.path); setMobileOpen(false); }}>
             <ListItemIcon>{item.icon}</ListItemIcon>
             <ListItemText primary={item.label} />
           </ListItemButton>
@@ -86,7 +95,7 @@ export default function AppLayout() {
         <nav className="app-topnav" aria-label="Principal">
           {navigation.map((item) => (
             <button key={item.path} type="button" aria-current={location.pathname === item.path ? 'page' : undefined}
-                    onClick={() => navigate(item.path)}>{item.label}</button>
+                    onClick={() => goTo(item.path)}>{item.label}</button>
           ))}
         </nav>
         <div className="app-account">
