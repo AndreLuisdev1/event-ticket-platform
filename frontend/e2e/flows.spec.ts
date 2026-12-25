@@ -322,6 +322,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       await page.getByRole('button', { name: 'Meus Ingressos', exact: true }).click();
       await expect(page).toHaveURL(/\/tickets$/);
       await expect(page.getByRole('heading', { name: 'Meus Ingressos' })).toBeVisible();
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
     } finally {
       await context.close();
     }

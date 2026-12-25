@@ -27,7 +27,11 @@ export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const screenReady = useRef<(() => void) | null>(null);
 
-  useLayoutEffect(() => { screenReady.current?.(); screenReady.current = null; }, [location.pathname]);
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    screenReady.current?.();
+    screenReady.current = null;
+  }, [location.pathname]);
 
   function goTo(path: string) {
     if (path === location.pathname || !document.startViewTransition || prefersReducedMotion()) return navigate(path);
